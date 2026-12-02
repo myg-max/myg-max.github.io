@@ -13,7 +13,7 @@
   }
   @media (prefers-color-scheme: dark){
     :root{ --bg:#0e141c; --surface:#16202e; --ink:#e7edf5; --muted:#9dabb9; --line:#2a3648;
-      --c1:#4cc983; --c2:#3ec9bd; --c3:#7ea2f5; --c4:#c9a2ef; --c5:#f08aa4; --c6:#7ea2f5; --c7:#f06ba8; --c8:#fb923c --c9:#d29a3f;; --navy:#e7edf5; }
+      --c1:#4cc983; --c2:#3ec9bd; --c3:#7ea2f5; --c4:#c9a2ef; --c5:#f08aa4; --c6:#7ea2f5; --c7:#f06ba8; --c8:#fb923c; --c9:#d29a3f; --navy:#e7edf5; }
   }
   *{ box-sizing:border-box; }
   body{ margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
@@ -34,6 +34,28 @@
   .app .chip{ margin-top:6px; flex:none; }
   .app p{ margin:2px 0 0; color:var(--muted); font-size:.92rem; }
   .app b{ color:var(--navy); }
+
+  /* Per-card visual identity, mirroring each app's design language */
+  .k1{ font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif; border-radius:3px; box-shadow:none; border-top:3px solid var(--c1); }
+  .k1 h3{ border-bottom:2px solid var(--c1); padding-bottom:4px; }
+  .k2{ font-family:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif; border-radius:18px; box-shadow:0 8px 26px rgba(14,143,134,.12); }
+  .k2 h3{ font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; letter-spacing:-.02em; font-size:1.02rem; }
+  .k2 .tag{ border:1.5px solid var(--c2); border-radius:999px; padding:0 8px; }
+  .k3{ font-family:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif; border-radius:2px; box-shadow:none;
+       background-image:linear-gradient(rgba(20,40,75,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(20,40,75,.05) 1px,transparent 1px); background-size:22px 22px; }
+  .k3 h3{ text-transform:uppercase; letter-spacing:.08em; font-size:.98rem; }
+  .k4{ border:2px solid var(--c4); border-radius:14px; box-shadow:0 6px 22px rgba(42,19,80,.12); }
+  .k4 h3{ color:var(--c4); }
+  .k5{ border-left:5px solid var(--c5); border-radius:6px; background:rgba(143,29,58,.05); }
+  .k5 .tag{ letter-spacing:.08em; }
+  .k6{ background:rgba(30,64,175,.045); border:1px dashed #b9c4e4; border-radius:8px; }
+  .k6 h3{ font-family:Georgia,"Times New Roman",serif; }
+  .k7{ font-family:"Avenir Next","Avenir","Segoe UI",system-ui,sans-serif; border-radius:16px; }
+  .k7 .chip{ width:14px; height:14px; border-radius:999px; }
+  .k8{ font-family:"Public Sans",system-ui,sans-serif; border-radius:12px; position:relative; }
+  .k8::before{ content:""; position:absolute; top:-1px; left:18px; width:56px; height:9px; background:var(--c8); border-radius:0 0 6px 6px; }
+  .k9{ font-family:Georgia,"Times New Roman",serif; background:rgba(146,88,10,.09); border-left:4px solid var(--c9); border-radius:6px; }
+  .k9 h3{ font-family:inherit; }
   footer{ margin-top:40px; border-top:1px solid var(--line); padding-top:16px; text-align:center; color:var(--muted); font-size:.9rem; }
   .cr{ display:flex; align-items:center; justify-content:center; gap:8px; font-weight:700; margin:6px 0; }
   .cr i{ width:9px; height:9px; border-radius:50%; background:var(--teal); display:inline-block; }
@@ -47,47 +69,47 @@
 
   <h2>Web tools</h2>
   <div class="grid">
-    <a class="card" href="https://myg-max.github.io/guidelines/1-pregnancy-breastfeeding-drug-reference.html">
+    <a class="card k1" href="https://myg-max.github.io/guidelines/1-pregnancy-breastfeeding-drug-reference.html">
       <span class="chip" style="background:var(--c1)"></span><span class="tag" style="color:var(--c1)">Reference</span>
       <h3>Drugs in Pregnancy &amp; Breastfeeding</h3>
       <p>Searchable reference of medications in pregnancy and lactation, with guidance sources per entry.</p>
     </a>
-    <a class="card" href="https://myg-max.github.io/guidelines/2-vte-risk-calculator-pregnancy.html">
+    <a class="card k2" href="https://myg-max.github.io/guidelines/2-vte-risk-calculator-pregnancy.html">
       <span class="chip" style="background:var(--c2)"></span><span class="tag" style="color:var(--c2)">Calculator</span>
       <h3>VTE Risk Calculator — Pregnancy &amp; Gynaecology</h3>
       <p>RCOG GTG 37a risk factors with the September 2026 position-statement updates, including LMWH dosing by weight and the gynaecology pathway.</p>
     </a>
-    <a class="card" href="https://myg-max.github.io/guidelines/3-digital-partograph.html">
+    <a class="card k3" href="https://myg-max.github.io/guidelines/3-digital-partograph.html">
       <span class="chip" style="background:var(--c3)"></span><span class="tag" style="color:var(--c3)">Charting</span>
       <h3>Digital Partograph</h3>
       <p>Labour progress against WHO alert and action lines, maternal and fetal observations, and clinical alerts aligned to NICE NG235. Entries stay on the device.</p>
     </a>
-    <a class="card" href="https://myg-max.github.io/guidelines/4-ctg-interpretation-trainer.html">
+    <a class="card k4" href="https://myg-max.github.io/guidelines/4-ctg-interpretation-trainer.html">
       <span class="chip" style="background:var(--c4)"></span><span class="tag" style="color:var(--c4)">Training</span>
       <h3>CTG Interpretation Trainer</h3>
       <p>Twelve simulated traces to practise the NICE NG229 classification, with explanations and management. For clinician education.</p>
     </a>
-    <a class="card" href="https://myg-max.github.io/guidelines/5-shock-index-blood-loss-calculator.html">
+    <a class="card k5" href="https://myg-max.github.io/guidelines/5-shock-index-blood-loss-calculator.html">
       <span class="chip" style="background:var(--c5)"></span><span class="tag" style="color:var(--c5)">Emergency</span>
       <h3>Shock Index &amp; Blood Loss Calculator</h3>
       <p>Live shock index, percentage of blood volume lost and haemorrhage class, with RCOG GTG 52 actions and transfusion targets.</p>
     </a>
-    <a class="card" href="https://myg-max.github.io/guidelines/6-obstetric-drug-dose-calculator.html">
+    <a class="card k6" href="https://myg-max.github.io/guidelines/6-obstetric-drug-dose-calculator.html">
       <span class="chip" style="background:var(--c6)"></span><span class="tag" style="color:var(--c6)">Calculator</span>
       <h3>Obstetric Drug Dose Calculator</h3>
       <p>Doses, dilutions and infusion rates for 17 obstetric drugs, weight-adjusted where relevant, cross-checked against RCOG, NICE and the BNF.</p>
     </a>
-    <a class="card" href="https://myg-max.github.io/guidelines/7-pregnancy-tests-by-week.html">
+    <a class="card k7" href="https://myg-max.github.io/guidelines/7-pregnancy-tests-by-week.html">
       <span class="chip" style="background:var(--c7)"></span><span class="tag" style="color:var(--c7)">Timeline</span>
       <h3>Pregnancy Tests by Week</h3>
       <p>Which screening tests, bloods, scans, vaccines and reviews fall due at each week of pregnancy, per NICE and the UK screening programme. Risk factors add the extra surveillance each one triggers, with the guideline reason.</p>
     </a>
-    <a class="card" href="https://myg-max.github.io/guidelines/8-gynaecological-cancer-staging.html">
+    <a class="card k8" href="https://myg-max.github.io/guidelines/8-gynaecological-cancer-staging.html">
       <span class="chip" style="background:var(--c8)"></span><span class="tag" style="color:var(--c8)">Reference</span>
       <h3>Gynaecological Cancer Staging</h3>
       <p>Every FIGO stage and sub-stage for cervix, endometrium, ovary / tube / peritoneum, vulva, vagina and GTN — each with its edition, schematic diagrams and a WHO prognostic score calculator.</p>
     </a>
-    <a class="card" href="https://myg-max.github.io/guidelines/9-mrcog-question-bank.html">
+    <a class="card k9" href="https://myg-max.github.io/guidelines/9-mrcog-question-bank.html">
       <span class="chip" style="background:var(--c9)"></span><span class="tag" style="color:var(--c9)">Question bank</span>
       <h3>MRCOG Question Bank</h3>
       <p>100 single-best-answer and 105 extended-matching questions for MRCOG Part 2 revision, each with an explanation and its NICE / RCOG guideline source. CTG content verified against the current NICE NG229 classification.</p>
