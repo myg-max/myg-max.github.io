@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dr. Mostafa ElGendy — Clinical Tools & Resources</title>
+<style>
+  :root{
+    --bg:#f4f6f9; --surface:#ffffff; --ink:#16202e; --muted:#5c6a7c; --line:#dde3ec;
+    --navy:#14284b; --teal:#0e8f86;
+    --c1:#1a7f4b; --c2:#0e8f86; --c3:#14284b; --c4:#5b2a86; --c5:#8f1d3a; --c6:#1e40af;
+    --radius:14px; --shadow:0 1px 3px rgba(16,28,46,.08),0 10px 28px rgba(16,28,46,.06);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0e141c; --surface:#16202e; --ink:#e7edf5; --muted:#9dabb9; --line:#2a3648;
+      --c1:#4cc983; --c2:#3ec9bd; --c3:#7ea2f5; --c4:#c9a2ef; --c5:#f08aa4; --c6:#7ea2f5; --navy:#e7edf5; }
+  }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
+  .wrap{ max-width:980px; margin:0 auto; padding:28px 18px 60px; }
+  h1{ font-size:1.7rem; margin:6px 0 2px; color:var(--navy); }
+  .byline{ margin:0 0 4px; color:var(--muted); font-size:.98rem; }
+  .byline strong, .cr strong{ color:var(--navy); }
+  .intro{ color:var(--muted); margin:10px 0 26px; }
+  h2{ font-size:1.05rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:30px 0 12px; }
+  .grid{ display:grid; gap:14px; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); }
+  a.card{ display:block; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; text-decoration:none; color:var(--ink); box-shadow:var(--shadow); }
+  a.card:hover{ border-color:var(--muted); }
+  .card h3{ margin:4px 0 6px; font-size:1.08rem; color:var(--navy); }
+  .card p{ margin:0; color:var(--muted); font-size:.92rem; }
+  .chip{ display:inline-block; width:11px; height:11px; border-radius:50%; vertical-align:middle; }
+  .tag{ font-size:.72rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; margin-left:8px; }
+  .app{ display:flex; gap:12px; align-items:flex-start; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; box-shadow:var(--shadow); }
+  .app .chip{ margin-top:6px; flex:none; }
+  .app p{ margin:2px 0 0; color:var(--muted); font-size:.92rem; }
+  .app b{ color:var(--navy); }
+  footer{ margin-top:40px; border-top:1px solid var(--line); padding-top:16px; text-align:center; color:var(--muted); font-size:.9rem; }
+  .cr{ display:flex; align-items:center; justify-content:center; gap:8px; font-weight:700; margin:6px 0; }
+  .cr i{ width:9px; height:9px; border-radius:50%; background:var(--teal); display:inline-block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Clinical Tools &amp; Resources</h1>
+  <p class="byline">Made by <strong>Dr. Mostafa ElGendy</strong>, MRCOG</p>
+  <p class="intro">Free, open clinical tools for obstetrics and gynaecology, plus the channels where new videos and updates appear. Every tool states its sources and its limits — they support, never replace, clinical judgement and local protocols.</p>
+
+  <h2>Web tools</h2>
+  <div class="grid">
+    <a class="card" href="https://myg-max.github.io/guidelines/1-pregnancy-breastfeeding-drug-reference.html">
+      <span class="chip" style="background:var(--c1)"></span><span class="tag" style="color:var(--c1)">Reference</span>
+      <h3>Drugs in Pregnancy &amp; Breastfeeding</h3>
+      <p>Searchable reference of medications in pregnancy and lactation, with guidance sources per entry.</p>
+    </a>
+    <a class="card" href="https://myg-max.github.io/guidelines/2-vte-risk-calculator-pregnancy.html">
+      <span class="chip" style="background:var(--c2)"></span><span class="tag" style="color:var(--c2)">Calculator</span>
+      <h3>VTE Risk Calculator — Pregnancy &amp; Gynaecology</h3>
+      <p>RCOG GTG 37a risk factors with the September 2026 position-statement updates, including LMWH dosing by weight and the gynaecology pathway.</p>
+    </a>
+    <a class="card" href="https://myg-max.github.io/guidelines/3-digital-partograph.html">
+      <span class="chip" style="background:var(--c3)"></span><span class="tag" style="color:var(--c3)">Charting</span>
+      <h3>Digital Partograph</h3>
+      <p>Labour progress against WHO alert and action lines, maternal and fetal observations, and clinical alerts aligned to NICE NG235. Entries stay on the device.</p>
+    </a>
+    <a class="card" href="https://myg-max.github.io/guidelines/4-ctg-interpretation-trainer.html">
+      <span class="chip" style="background:var(--c4)"></span><span class="tag" style="color:var(--c4)">Training</span>
+      <h3>CTG Interpretation Trainer</h3>
+      <p>Twelve simulated traces to practise the NICE NG229 classification, with explanations and management. For clinician education.</p>
+    </a>
+    <a class="card" href="https://myg-max.github.io/guidelines/5-shock-index-blood-loss-calculator.html">
+      <span class="chip" style="background:var(--c5)"></span><span class="tag" style="color:var(--c5)">Emergency</span>
+      <h3>Shock Index &amp; Blood Loss Calculator</h3>
+      <p>Live shock index, percentage of blood volume lost and haemorrhage class, with RCOG GTG 52 actions and transfusion targets.</p>
+    </a>
+    <a class="card" href="https://myg-max.github.io/guidelines/6-obstetric-drug-dose-calculator.html">
+      <span class="chip" style="background:var(--c6)"></span><span class="tag" style="color:var(--c6)">Calculator</span>
+      <h3>Obstetric Drug Dose Calculator</h3>
+      <p>Doses, dilutions and infusion rates for 17 obstetric drugs, weight-adjusted where relevant, cross-checked against RCOG, NICE and the BNF.</p>
+    </a>
+  </div>
+
+  <h2>Android apps</h2>
+  <div class="grid">
+    <div class="app">
+      <span class="chip" style="background:var(--c1)"></span>
+      <div><b>OB Emergency</b>
+      <p>Obstetric emergency protocols and checklists. Installed on Dr. ElGendy's phone; ask him about it directly — there is no public download.</p></div>
+    </div>
+    <div class="app">
+      <span class="chip" style="background:var(--c4)"></span>
+      <div><b>OET Speaking Coach</b>
+      <p>Practice partner for the OET speaking sub-test. Installed on Dr. ElGendy's phone; ask him about it directly — there is no public download.</p></div>
+    </div>
+  </div>
+
+  <h2>Channels</h2>
+  <div class="grid">
+    <a class="card" href="https://www.youtube.com/@MostafaElGendy-h4k">
+      <span class="chip" style="background:#cc0000"></span><span class="tag" style="color:#cc0000">Video</span>
+      <h3>YouTube</h3>
+      <p>Teaching videos and talks.</p>
+    </a>
+    <a class="card" href="https://www.facebook.com/1457581377447214">
+      <span class="chip" style="background:#1877f2"></span><span class="tag" style="color:#1877f2">Community</span>
+      <h3>Facebook</h3>
+      <p>Posts and updates.</p>
+    </a>
+    <a class="card" href="https://www.linkedin.com/in/mostafa-elgendy-670737162/">
+      <span class="chip" style="background:#0a66c2"></span><span class="tag" style="color:#0a66c2">Professional</span>
+      <h3>LinkedIn</h3>
+      <p>Professional profile and posts.</p>
+    </a>
+  </div>
+
+  <footer>
+    <p class="cr"><i></i><span>Made by <strong>Dr. Mostafa ElGendy</strong></span></p>
+    <p>Clinical tools are reference and training aids; always follow the current guideline and your local protocol.</p>
+  </footer>
+</div>
+</body>
+</html>
