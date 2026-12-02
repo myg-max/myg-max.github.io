@@ -8,12 +8,12 @@
   :root{
     --bg:#f4f6f9; --surface:#ffffff; --ink:#16202e; --muted:#5c6a7c; --line:#dde3ec;
     --navy:#14284b; --teal:#0e8f86;
-    --c1:#1a7f4b; --c2:#0e8f86; --c3:#14284b; --c4:#5b2a86; --c5:#8f1d3a; --c6:#1e40af; --c7:#a21c5b; --c8:#c2410c; --c9:#92580a;
+    --c1:#1a7f4b; --c2:#0e8f86; --c3:#14284b; --c4:#5b2a86; --c5:#8f1d3a; --c6:#1e40af; --c7:#a21c5b; --c8:#c2410c; --c9:#92580a; --c11:#3b3a8f;
     --radius:14px; --shadow:0 1px 3px rgba(16,28,46,.08),0 10px 28px rgba(16,28,46,.06);
   }
   @media (prefers-color-scheme: dark){
     :root{ --bg:#0e141c; --surface:#16202e; --ink:#e7edf5; --muted:#9dabb9; --line:#2a3648;
-      --c1:#4cc983; --c2:#3ec9bd; --c3:#7ea2f5; --c4:#c9a2ef; --c5:#f08aa4; --c6:#7ea2f5; --c7:#f06ba8; --c8:#fb923c; --c9:#d29a3f; --navy:#e7edf5; }
+      --c1:#4cc983; --c2:#3ec9bd; --c3:#7ea2f5; --c4:#c9a2ef; --c5:#f08aa4; --c6:#7ea2f5; --c7:#f06ba8; --c8:#fb923c; --c9:#d29a3f; --c11:#a9a7ff; --navy:#e7edf5; }
   }
   *{ box-sizing:border-box; }
   body{ margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
@@ -56,6 +56,7 @@
   a.card.k8::before{ content:""; position:absolute; top:-1px; left:18px; width:56px; height:9px; background:var(--c8); border-radius:0 0 6px 6px; }
   a.card.k9{ font-family:Georgia,"Times New Roman",serif; background:rgba(146,88,10,.09); border-left:4px solid var(--c9); border-radius:6px; }
   a.card.k9 h3{ font-family:inherit; }
+  a.card.k11{ font-family:"Segoe UI",system-ui,sans-serif; background:rgba(59,58,143,.07); border:1px solid rgba(59,58,143,.35); border-top:5px solid var(--c11); border-radius:4px 4px 14px 14px; }
   footer{ margin-top:40px; border-top:1px solid var(--line); padding-top:16px; text-align:center; color:var(--muted); font-size:.9rem; }
   .cr{ display:flex; align-items:center; justify-content:center; gap:8px; font-weight:700; margin:6px 0; }
   .cr i{ width:9px; height:9px; border-radius:50%; background:var(--teal); display:inline-block; }
@@ -112,7 +113,12 @@
     <a class="card k9" href="https://myg-max.github.io/guidelines/9-mrcog-question-bank.html">
       <span class="chip" style="background:var(--c9)"></span><span class="tag" style="color:var(--c9)">Question bank</span>
       <h3>MRCOG Question Bank</h3>
-      <p>100 single-best-answer and 105 extended-matching questions for MRCOG Part 2 revision, each with an explanation and its NICE / RCOG guideline source. CTG content verified against the current NICE NG229 classification.</p>
+      <p>500 single-best-answer and 500 extended-matching questions (100 themes of 5 stems) for MRCOG Part 2 revision, each with an explanation and its NICE / RCOG guideline source. CTG content verified against the current NICE NG229 classification.</p>
+    </a>
+    <a class="card k11" href="https://myg-max.github.io/guidelines/11-antenatal-lab-trainer.html">
+      <span class="chip" style="background:var(--c11)"></span><span class="tag" style="color:var(--c11)">Case trainer</span>
+      <h3>Antenatal Lab Interpretation Trainer</h3>
+      <p>48 cases across anaemia, platelets, liver, renal, glucose, thyroid, coagulation and infection screens. Read the results, pick the diagnosis or next step, and see the reasoning with its BSH / NICE / RCOG source.</p>
     </a>
   </div>
 
