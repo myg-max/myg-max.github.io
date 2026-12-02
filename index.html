@@ -8,12 +8,12 @@
   :root{
     --bg:#f4f6f9; --surface:#ffffff; --ink:#16202e; --muted:#5c6a7c; --line:#dde3ec;
     --navy:#14284b; --teal:#0e8f86;
-    --c1:#1a7f4b; --c2:#0e8f86; --c3:#14284b; --c4:#5b2a86; --c5:#8f1d3a; --c6:#1e40af; --c7:#a21c5b; --c8:#c2410c; --c9:#92580a; --c11:#3b3a8f; --c12:#566b0e;
+    --c1:#1a7f4b; --c2:#0e8f86; --c3:#14284b; --c4:#5b2a86; --c5:#8f1d3a; --c6:#1e40af; --c7:#a21c5b; --c8:#c2410c; --c9:#92580a; --c11:#3b3a8f; --c12:#566b0e; --c13:#3f4a5a;
     --radius:14px; --shadow:0 1px 3px rgba(16,28,46,.08),0 10px 28px rgba(16,28,46,.06);
   }
   @media (prefers-color-scheme: dark){
     :root{ --bg:#0e141c; --surface:#16202e; --ink:#e7edf5; --muted:#9dabb9; --line:#2a3648;
-      --c1:#4cc983; --c2:#3ec9bd; --c3:#7ea2f5; --c4:#c9a2ef; --c5:#f08aa4; --c6:#7ea2f5; --c7:#f06ba8; --c8:#fb923c; --c9:#d29a3f; --c11:#a9a7ff; --c12:#b7d15a; --navy:#e7edf5; }
+      --c1:#4cc983; --c2:#3ec9bd; --c3:#7ea2f5; --c4:#c9a2ef; --c5:#f08aa4; --c6:#7ea2f5; --c7:#f06ba8; --c8:#fb923c; --c9:#d29a3f; --c11:#a9a7ff; --c12:#b7d15a; --c13:#9fb0c8; --navy:#e7edf5; }
   }
   *{ box-sizing:border-box; }
   body{ margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
@@ -59,6 +59,9 @@
   a.card.k11{ font-family:"Segoe UI",system-ui,sans-serif; background:rgba(59,58,143,.07); border:1px solid rgba(59,58,143,.35); border-top:5px solid var(--c11); border-radius:4px 4px 14px 14px; }
   a.card.k12{ font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif; background:rgba(86,107,14,.08); border:2px solid rgba(86,107,14,.35); border-radius:18px 4px 18px 4px; }
   a.card.k12 h3{ color:var(--c12); }
+  a.card.k13{ font-family:Verdana,Geneva,system-ui,sans-serif; background:rgba(63,74,90,.07); border:1px solid rgba(63,74,90,.4); border-bottom:5px solid var(--c13); border-radius:10px 10px 2px 2px; }
+  a.card.k13 h3{ color:var(--c13); font-size:1.04rem; letter-spacing:-.01em; }
+  a.card.k13 .tag{ text-transform:uppercase; letter-spacing:.09em; font-size:.68rem; }
   footer{ margin-top:40px; border-top:1px solid var(--line); padding-top:16px; text-align:center; color:var(--muted); font-size:.9rem; }
   .cr{ display:flex; align-items:center; justify-content:center; gap:8px; font-weight:700; margin:6px 0; }
   .cr i{ width:9px; height:9px; border-radius:50%; background:var(--teal); display:inline-block; }
@@ -126,6 +129,11 @@
       <span class="chip" style="background:var(--c12)"></span><span class="tag" style="color:var(--c12)">Calculator &amp; chart</span>
       <h3>Fetal Growth Chart &amp; EDD Calculator</h3>
       <p>Date a pregnancy by LMP, CRL, conception / IVF or known gestation, then plot serial estimated fetal weight on Hadlock centiles (INTERGROWTH-21st optional), with RCOG GTG 31 pointers for SGA and LGA.</p>
+    </a>
+    <a class="card k13" href="https://myg-max.github.io/guidelines/13-ultrasound-interpretation-trainer.html">
+      <span class="chip" style="background:var(--c13)"></span><span class="tag" style="color:var(--c13)">Case trainer</span>
+      <h3>Ultrasound Interpretation Trainer</h3>
+      <p>29 obstetric and gynaecology scan cases across first trimester, anomaly scan, third trimester and gynaecology. Identify the finding, then check yourself against the explanation with its NICE / FASP / RCOG source.</p>
     </a>
   </div>
 
