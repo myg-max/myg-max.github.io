@@ -1,0 +1,641 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>OET Speaking Coach</title>
+<style>
+:root{--navy:#0B2A4A;--teal:#0F8B8D;--bg:#F4F7FB;--card:#fff;--ink:#17283b;--mut:#64748b;--ok:#16a34a;--bad:#dc2626;--amb:#d97706}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:16px}
+header{background:linear-gradient(135deg,var(--navy),var(--teal));color:#fff;padding:18px 16px 14px}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;font-size:12px;opacity:.85}
+main{padding:14px;max-width:640px;margin:0 auto}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px #0b2a4a14;border-left:5px solid var(--teal)}
+.card.doc{border-left-color:var(--navy)}
+.card h3{margin:0 0 6px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.card ul{margin:6px 0 0 18px;padding:0}.card li{margin:5px 0;line-height:1.35}
+button{font:inherit;border:0;border-radius:12px;padding:14px 16px;background:var(--teal);color:#fff;font-weight:600;width:100%;margin:6px 0}
+button.sec{background:#e2e8f0;color:var(--ink)}button.nv{background:var(--navy)}button.red{background:var(--bad)}
+button:disabled{opacity:.5}
+.timer{font-size:56px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;color:var(--navy);margin:6px 0}
+.timer.warn{color:var(--bad)}
+.lab{text-align:center;color:var(--mut);font-size:13px;margin-bottom:4px}
+.mic{width:120px;height:120px;border-radius:60px;font-size:40px;margin:10px auto;display:block;padding:0}
+.mic.on{background:var(--bad);animation:p 1s infinite}@keyframes p{50%{transform:scale(1.07)}}
+.status{text-align:center;color:var(--mut);min-height:24px;font-size:14px}
+.bar{height:8px;border-radius:4px;background:#e2e8f0;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--teal)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sc{font-weight:700;font-size:18px;white-space:nowrap}
+.small{font-size:13px;color:var(--mut)}.ar{direction:rtl;text-align:right;line-height:1.6}
+.tag{display:inline-block;padding:2px 8px;border-radius:8px;font-size:12px;font-weight:600;color:#fff}
+.say{background:#f1f5f9;border-radius:8px;padding:8px;margin:6px 0;font-size:14px}
+.tr p{margin:6px 0}.tr b.d{color:var(--navy)}.tr b.p{color:var(--teal)}
+a.lnk{color:var(--teal)}
+.credit{text-align:center;margin:18px 12px 26px;padding-top:12px;border-top:1px solid #dbe4ec;color:var(--mut);font-size:13px;letter-spacing:.2px}.credit b{color:var(--navy);font-weight:700}.credit .dot{display:inline-block;width:8px;height:8px;border-radius:4px;background:var(--teal);margin-right:7px}
+</style></head><body>
+<header><h1>OET Speaking Coach</h1><p>Role-play practice · patient voice · OET-style feedback</p></header>
+<main id="app"></main>
+<footer class="credit"><span class="dot"></span>Made by <b>Dr. Mostafa ElGendy</b></footer>
+<script src="10-orig.js"></script>
+<script>
+const $=s=>document.querySelector(s), app=$('#app');
+const MODELS={fast:['gemini-3.1-flash-lite','gemini-3.5-flash-lite','gemini-flash-lite-latest','gemini-2.5-flash-lite'],smart:['gemini-3.5-flash','gemini-3.1-flash-lite','gemini-flash-latest','gemini-2.5-flash','gemini-2.5-flash-lite'],
+  tts:['gemini-3.8-flash-lite-tts','gemini-3.8-flash-tts','gemini-2.5-flash-preview-tts']};
+const S={card:null,hist:[],audios:[],cur:null,tmr:null,mode:'home',busy:false,recOn:false,voice:localStorage.voice||'gemini',pvoice:localStorage.pvoice||'Kore'};
+const esc=t=>String(t==null?'':t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// ---------- Gemini ----------
+async function gem(kind,parts,opts={}){
+  const body={contents:[{role:'user',parts}],generationConfig:Object.assign({},opts.cfg||{})};
+  if(opts.system)body.systemInstruction={parts:[{text:opts.system}]};
+  if(opts.contents)body.contents=opts.contents;
+  let last='',net='';const errs=[];
+  for(const m of MODELS[kind]){
+    for(let a=0;a<3;a++){
+      try{
+        const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),opts.timeout||70000);
+        const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','x-goog-api-key':window.GKEY},body:JSON.stringify(body)});
+        clearTimeout(to);
+        const j=await r.json();
+        if(r.ok&&j.candidates&&j.candidates[0]&&j.candidates[0].content){return j;}
+        net='';last=m+': '+((j.error&&j.error.message)||r.status);errs.push(m+' '+r.status+' '+String((j.error&&j.error.message)||'').slice(0,70));
+        if(r.status==429||r.status==500||r.status==503||r.status==504){if(a<2){await sleep(a==0?2000:5000);continue}}
+        break;
+      }catch(e){net=(e&&e.name==='AbortError')?'timeout':'network';last=m+': '+e.message;await sleep(800)}
+    }
+  }
+  throw new Error((net==='network'?'Network problem: the phone could not reach Google (weak connection or a large upload). Check the internet, then tap Try again. ':net==='timeout'?'Timed out waiting for Google. Tap Try again. ':'Google AI is busy or limited right now (not your connection). Wait a minute, then tap Try again. ')+'['+(errs.length?errs.join(' | '):(last||'no response'))+']');
+}
+const jtext=j=>{const p=j.candidates[0].content.parts.filter(x=>x.text).map(x=>x.text).join('');return p};
+function parseJ(t){t=t.trim().replace(/^```json\s*|^```\s*|```$/g,'');try{return JSON.parse(t)}catch(e){const i=t.indexOf('{'),k=t.lastIndexOf('}');return JSON.parse(t.slice(i,k+1))}}
+// ---------- card ----------
+async function readCard(b64,mime){
+  const p="This is an OET (Occupational English Test) speaking role-play. It may contain a Role-player card (the patient/relative, usually the top half) and a Candidate card (the doctor/nurse etc., usually the bottom half). Transcribe faithfully and return JSON only: {\"profession\":\"\",\"setting\":\"\",\"roleplayer\":{\"role\":\"\",\"background\":\"\",\"tasks\":[\"...\"]},\"candidate\":{\"role\":\"\",\"background\":\"\",\"tasks\":[\"...\"]}}. Keep each task as one string. If a card is missing, use null for it.";
+  const j=await gem('fast',[{inline_data:{mime_type:mime,data:b64}},{text:p}],{timeout:100000,cfg:{responseMimeType:'application/json'}});
+  const c=parseJ(jtext(j));
+  if(!c||!c.candidate||!c.roleplayer)throw new Error('Could not find both cards in this image. Please upload a clear photo/PDF that includes the Role-player card and the Candidate card.');
+  return c;
+}
+function pickFile(){
+  const i=document.createElement('input');i.type='file';i.accept='image/*,application/pdf';
+  i.onchange=()=>{const f=i.files[0];if(f)loadFile(f)};i.click();
+}
+function fileToB64(f){return new Promise((res,rej)=>{
+  if(f.type==='application/pdf'){const r=new FileReader();r.onload=()=>res({b64:r.result.split(',')[1],mime:'application/pdf'});r.onerror=rej;r.readAsDataURL(f);return}
+  const url=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const m=1800,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res({b64:c.toDataURL('image/jpeg',.85).split(',')[1],mime:'image/jpeg'})};
+  im.onerror=rej;im.src=url;});}
+async function loadFile(f){
+  home('Reading the card…');
+  try{const x=await fileToB64(f);S.card=await readCard(x.b64,x.mime);showCandidate()}
+  catch(e){home('',e.message)}
+}
+
+// ---------- account / access ----------
+const AUTH={get tok(){return localStorage.atok||''},get email(){return localStorage.aemail||''},get plan(){return localStorage.aplan||'free'}};
+function allCards(){let L=(window.LIB_FREE||[]).slice();if(AUTH.tok&&AUTH.plan==='full'){try{const c=JSON.parse(localStorage.acards||'[]');L=L.concat(c)}catch(e){}}L=L.concat(window.LIB_ORIG||[]);try{L=L.concat(JSON.parse(localStorage.icards||'[]'))}catch(e){}return L}
+function totalCards(){return 101+(window.LIB_ORIG||[]).length}
+async function apiGet(base,qs){const r=await fetch(base+'?'+qs,{redirect:'follow'});return await r.json()}
+async function refreshAccess(){
+  if(!AUTH.tok||!window.API_A)return;
+  try{
+    const m=await apiGet(window.API_A,'a=me&token='+encodeURIComponent(AUTH.tok));
+    if(!m.ok){if(m.error==='expired')signOut(true);return}
+    localStorage.aplan=m.plan;
+    if(m.plan==='full'){const c=await apiGet(window.API_A,'a=cards&token='+encodeURIComponent(AUTH.tok));if(c.ok&&c.plan==='full'&&c.cards.length)localStorage.acards=JSON.stringify(c.cards)}
+    else localStorage.removeItem('acards');
+  }catch(e){}
+}
+function signOut(silent){['atok','aemail','aplan','acards'].forEach(k=>localStorage.removeItem(k));window.LIB=allCards();if(!silent)home()}
+function rnd(){const a=new Uint8Array(24);crypto.getRandomValues(a);return btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'')}
+let signTimer=null;
+function signIn(){
+  if(!window.API_A||!window.FORM_URL){alert('Sign-in is not set up yet.');return}
+  const code=rnd();S.mode='signin';let tries=0,done=false;
+  app.innerHTML=`<div class="card"><h3>Sign in with Google</h3><p>A Google form page opens. Choose your Google account, tick the box <b>"Record your email"</b>, tap <b>Submit</b>, then come back to this app.</p><div class="status" id="sst">Waiting for you to submit the form…</div><button class="sec" id="reo">Open the form again</button><button class="sec" id="alt">Try the other sign-in way</button><button class="sec" id="scx">Cancel</button></div>`;
+  $('#scx').onclick=()=>{done=true;clearTimeout(signTimer);home()};
+  const go=u=>{try{Android.openUrl(u)}catch(e){window.open(u,'_blank')}};
+  const open=()=>go(window.FORM_URL.replace('CODEXCODEXCODEXCODEXCODE',code));
+  $('#reo').onclick=open;
+  $('#alt').onclick=()=>{if(window.API_B)go('https://accounts.google.com/AccountChooser?continue='+encodeURIComponent(window.API_B+'?a=login&code='+code))};
+  const poll=async()=>{
+    if(done||S.mode!=='signin')return;tries++;
+    try{
+      const r=await apiGet(window.API_A,'a=redeem&code='+code);
+      if(r.ok){done=true;localStorage.atok=r.token;localStorage.aemail=r.email;localStorage.aplan=r.plan;
+        $('#sst').textContent='Signed in as '+r.email+'. Loading your cards…';
+        await refreshAccess();window.LIB=allCards();home();return}
+    }catch(e){}
+    if(tries>70){done=true;app.innerHTML=`<div class="card"><h3>Sign-in not finished</h3><p>No sign-in was received. Try again.</p></div><button id="rt">Try again</button><button class="sec" id="bk">Back</button>`;$('#rt').onclick=signIn;$('#bk').onclick=()=>home();return}
+    signTimer=setTimeout(poll,2500);
+  };
+  window.onVisible=()=>{if(!done)poll()};
+  open();signTimer=setTimeout(poll,4000);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window.onVisible&&S.mode==='signin')window.onVisible()});
+function accountCard(){
+  const full=AUTH.tok&&AUTH.plan==='full';
+  if(!AUTH.tok)return `<div class="card" style="border:2px solid #0f766e"><h3>🔒 Free version: 5 cards</h3><p class="small" style="margin:0 0 6px">All features work on the 5 free cards. Sign in with Google to unlock the full library of ${totalCards()} cards (if your account has full access).</p><button id="sgn">Sign in with Google</button></div>`;
+  return `<div class="card" style="border:2px solid ${full?'#0f766e':'#b45309'}"><h3>${full?'✅ Full access':'Free version: 5 cards'}</h3><p class="small" style="margin:0 0 6px">Signed in as <b>${esc(AUTH.email)}</b>${full?'':'. This account does not have full access yet.'}</p><div class="row"><button class="sec" id="rfr" style="margin:0">Refresh access</button><button class="sec" id="sgo" style="margin:0">Sign out</button></div></div>`;
+}
+function wireAccount(){
+  const a=$('#sgn');if(a)a.onclick=signIn;
+  const o=$('#sgo');if(o)o.onclick=()=>signOut();
+  const r=$('#rfr');if(r)r.onclick=async()=>{r.textContent='Checking…';await refreshAccess();window.LIB=allCards();home()};
+}
+window.LIB=allCards();
+// ---------- screens ----------
+function home(busy,err){
+  S.mode='home';clearInterval(S.tmr);
+  const hist=JSON.parse(localStorage.results||'[]');
+  app.innerHTML=`<div class="card"><h3>New role-play</h3>
+   <p class="small" style="margin:0 0 6px">Upload the full card (Role-player + Candidate). You will see only the Candidate part. The AI patient uses the other part.</p>
+   <button id="up" ${busy?'disabled':''}>📷 Upload card (photo / PDF)</button>
+   <button class="nv" id="lib" ${busy?'disabled':''}>📚 Case library (${(window.LIB||[]).length} of ${totalCards()} cards)</button>
+   <button class="sec" id="smp" ${busy?'disabled':''}>Try the sample card</button>
+   <button class="sec" id="prg">📈 My progress</button>
+   <button class="nv" id="qk">⚡ Quick 5 minutes</button>
+   <button class="nv" id="pl">🗓 Today's plan</button>
+   <button class="sec" id="cm">⚠️ Common mistakes</button>
+   <button class="sec" id="ph">💬 Phrase bank</button>
+   <button class="sec" id="vd">🎬 Videos (external)</button>
+   <button class="sec" id="bkp">💾 Backup / restore progress</button>
+   <button class="sec" id="imp">📥 Import cards (pack or photos)</button>
+   ${busy?`<div class="status">${esc(busy)}</div>`:''}${err?`<div class="status" style="color:var(--bad)">${esc(err)}</div>`:''}</div>
+   ${accountCard()}
+   <div class="card"><h3>Patient voice</h3>
+   <div class="row"><button class="${S.voice=='gemini'?'':'sec'}" id="v1">Natural (AI)</button><button class="${S.voice=='phone'?'':'sec'}" id="v2">Phone voice</button></div>
+   <p class="small" style="margin:4px 0">Natural voice sounds better but may be slower; it falls back to the phone voice automatically.</p></div>
+   ${hist.length?`<div class="card doc"><h3>Past attempts</h3>${hist.slice().reverse().map((h,i)=>`<div class="row" style="padding:6px 0"><span class="small">${esc(h.when)} · ${esc(h.title)}</span><button class="sec" style="width:auto;padding:6px 12px;margin:0" data-h="${hist.length-1-i}">Open</button></div>`).join('')}</div>`:''}
+   <p class="small">Feedback is an AI estimate against OET criteria, not an official score. Practice only, no real patient data.</p>`;
+  $('#up').onclick=pickFile;$('#lib').onclick=()=>library();wireAccount();$('#prg').onclick=()=>progress();$('#cm').onclick=()=>mistakes();$('#pl').onclick=()=>plan();$('#qk').onclick=()=>quick();if($('#bkp'))$('#bkp').onclick=()=>backup();$('#ph').onclick=()=>phrases();$('#imp').onclick=()=>importCards();$('#vd').onclick=()=>videos();
+  $('#smp').onclick=async()=>{S.card=JSON.parse(JSON.stringify(window.SAMPLE));showCandidate()};
+  $('#v1').onclick=()=>{S.voice=localStorage.voice='gemini';home()};
+  $('#v2').onclick=()=>{S.voice=localStorage.voice='phone';home()};
+  document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>showResult(hist[+b.dataset.h].res,hist[+b.dataset.h].tr,true));
+}
+function library(q){
+  S.mode='lib';q=(q||'').toLowerCase();const L=allCards();
+  const row=l=>`<div class="row" style="padding:7px 0;border-bottom:1px solid #eef2f6"><div><b style="font-size:14px">${esc(l.title)}</b>${l.section==='Nursing'?' <span class="tag" style="background:#b45309">Nursing</span>':''}<div class="small">${esc(l.setting)} · ${l.gender==='male'?'male':'female'} patient</div></div><button class="sec" style="width:auto;padding:6px 14px;margin:0" data-l="${l.id}">Start</button></div>`;
+  const f=l=>!q||(l.title+' '+l.setting+' '+l.roleplayer.background).toLowerCase().indexOf(q)>=0;
+  const med=L.filter(l=>l.section==='Medicine'&&f(l)),nur=L.filter(l=>l.section==='Nursing'&&f(l));
+  const locked=false;
+  app.innerHTML=`${locked?`<div class="card" style="border:2px solid #0f766e"><h3>🔒 ${totalCards()-(window.LIB_FREE||[]).length-(window.LIB_ORIG||[]).length} more cards locked</h3><p class="small" style="margin:0 0 6px">You have the free cards. Sign in with Google to unlock all ${totalCards()}.</p><button id="sgn">Sign in with Google</button></div>`:''}<div class="card"><h3>Case library</h3><input id="q" placeholder="Search (e.g. diabetes, asthma)" value="${esc(q)}" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;box-sizing:border-box"></div>
+  <div class="card doc"><h3>Medicine · Doctor cards (${med.length})</h3>${med.map(row).join('')||'<p class="small">No match</p>'}</div>
+  ${nur.length?`<div class="card" style="border:2px solid #b45309"><h3><span class="tag" style="background:#b45309">NURSING</span> Nursing cards (${nur.length})</h3><p class="small" style="margin:0 0 4px">These are nurse role-plays, for reference.</p>${nur.map(row).join('')}</div>`:''}
+  <button class="sec" id="bk">Back</button>`;
+  $('#q').onchange=e=>library(e.target.value);$('#bk').onclick=()=>home();wireAccount();
+  document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const l=L.find(x=>x.id===b.dataset.l);S.card={setting:l.setting,roleplayer:l.roleplayer,candidate:l.candidate,gender:l.gender,title:l.title};showCandidate()});
+}
+function chart(series,ymax,ticks,w,h){const pad={l:34,r:10,t:10,b:22},W=w-pad.l-pad.r,H=h-pad.t-pad.b;
+  const n=Math.max(...series.map(s=>s.pts.length),2);const X=i=>pad.l+W*i/(n-1),Y=v=>pad.t+H*(1-v/ymax);
+  let g=ticks.map(t=>`<line x1="${pad.l}" x2="${w-pad.r}" y1="${Y(t.v)}" y2="${Y(t.v)}" stroke="#e2e8f0"/><text x="${pad.l-4}" y="${Y(t.v)+4}" font-size="11" text-anchor="end" fill="#64748b">${t.l}</text>`).join('');
+  series.forEach(s=>{const d=s.pts.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join(' ');g+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="${s.bold?3:1.8}" ${s.dash?'stroke-dasharray="6 4"':''}/>`+(s.nodots?[]:s.pts).map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="${s.bold?4:2.5}" fill="${s.c}"/>${s.lab&&s.lab[i]?`<text x="${X(i)}" y="${Y(v)-8}" font-size="11" text-anchor="middle" fill="${s.c}" font-weight="700">${s.lab[i]}</text>`:''}`).join('')});
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto">${g}</svg>`}
+function dayKey(t){const d=new Date(t);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()}
+function statsHTML(a){const t=a.filter(x=>x.t);if(!t.length)return '';
+  const days=new Set(t.map(x=>dayKey(x.t)));let st=0,d=new Date();if(!days.has(dayKey(d)))d.setDate(d.getDate()-1);while(days.has(dayKey(d))){st++;d.setDate(d.getDate()-1)}
+  const wk=t.filter(x=>Date.now()-x.t<7*864e5).length,best=Math.max(...a.map(x=>x.sc)),l5=a.slice(-5),av=Math.round(l5.reduce((q,y)=>q+y.sc,0)/l5.length);
+  const b=sc=>sc>=450?'A':sc>=350?'B':sc>=300?'C+':sc>=200?'C':sc>=100?'D':'E';
+  return `<div class="row" style="margin-top:8px;text-align:center"><div><b>${st}</b><div class="small">day streak</div></div><div><b>${wk}</b><div class="small">this week</div></div><div><b>${b(av)}</b><div class="small">avg last 5</div></div><div><b>${b(best)}</b><div class="small">best</div></div></div>`}
+function progress(){
+  S.mode='prog';let a=JSON.parse(localStorage.scores||'[]');
+  if(!a.length){const h=JSON.parse(localStorage.results||'[]');a=h.map(x=>({t:0,title:x.title||'',...(()=>{const b=bandOf(x.res);const crit={};Object.entries(x.res.linguistic||{}).forEach(([k,v])=>crit[k]=(+v.score||0)/6);Object.entries(x.res.clinical||{}).forEach(([k,v])=>crit[k]=(+v.score||0)/3);return {sc:b.sc,band:b.band,crit}})(),when:x.when}))}
+  if(!a.length){app.innerHTML=`<div class="card"><h3>My progress</h3><p>No finished role-plays yet. After your first feedback, your level and criteria trends appear here.</p></div><button class="sec" id="bk">Back</button>`;$('#bk').onclick=()=>home();return}
+  const names={intelligibility:'Intelligibility',fluency:'Fluency',appropriateness:'Appropriateness',resources:'Grammar & expression',relationship_building:'Relationship building',patient_perspective:'Patient perspective',structure:'Structure',information_gathering:'Info gathering',information_giving:'Info giving'};
+  const cols=['#0f766e','#2563eb','#9333ea','#db2777','#ea580c','#ca8a04','#16a34a','#0891b2','#64748b'];
+  const on=S.progOn||(S.progOn={});
+  const ma=a.map((x,i)=>Math.round(a.slice(Math.max(0,i-2),i+1).reduce((q,y)=>q+y.sc,0)/Math.min(i+1,3)));
+  const lvl=chart([{pts:a.map(()=>350),c:'#16a34a',dash:1,nodots:1},{pts:ma,c:'#f59e0b',dash:1,nodots:1},{pts:a.map(x=>x.sc),c:'#0b3a5c',bold:1,lab:a.map(x=>x.band)}],500,[{v:0,l:'E'},{v:100,l:'D'},{v:200,l:'C'},{v:300,l:'C+'},{v:350,l:'B'},{v:450,l:'A'}],340,220);
+  const keys=Object.keys(names);
+  const cs=chart(keys.filter(k=>on[k]).map(k=>({pts:a.map(x=>Math.round((x.crit[k]||0)*100)),c:cols[keys.indexOf(k)]})),100,[{v:0,l:'0'},{v:50,l:'50%'},{v:100,l:'100%'}],340,200);
+  const f=a.length>1?a[a.length-1].sc-a[0].sc:0;
+  const when=x=>x.t?new Date(x.t).toLocaleDateString():(x.when||'').split(',')[0];
+  app.innerHTML=`<div class="card"><h3>Your level over time</h3><p class="small" style="margin:0 0 4px">Latest: <b>${a[a.length-1].band}</b> (about ${a[a.length-1].sc}/500)${a.length>1?` · change since first: ${f>=0?'+':''}${f}`:''}</p>${lvl}<p class="small" style="margin:4px 0 0">Dark line: each session. Orange dashed: average of the last 3 (the trend). Green dashed: B (350), the usual target.</p>${statsHTML(a)}<p class="small" style="margin:4px 0 0">Bands: E under 100, D 100, C 200, C+ 300, B 350, A 450. AI estimate, not an official score.</p></div>
+  <div class="card"><h3>Criteria trends</h3><p class="small" style="margin:0 0 6px">Tap a criterion to show or hide its line.</p><div>${keys.map((k,i)=>`<span class="tag" data-k="${k}" style="background:${on[k]?cols[i]:'#cbd5e1'};margin:2px;cursor:pointer;display:inline-block;padding:5px 9px">${names[k]}</span>`).join('')}</div>${keys.some(k=>on[k])?cs:'<p class="small">No criteria selected.</p>'}</div>
+  <div class="card doc"><h3>Sessions (${a.length})</h3>${a.slice().reverse().slice(0,30).map(x=>`<div class="row" style="padding:4px 0"><span class="small">${esc(when(x))} · ${esc(x.title||'')}</span><b>${x.band}</b></div>`).join('')}</div>
+  <button class="sec" id="bk">Back</button>`;
+  document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{on[b.dataset.k]=!on[b.dataset.k];progress()});
+  $('#bk').onclick=()=>home();
+}
+function candHTML(){const c=S.card.candidate;
+  return `<div class="card doc"><h3>Candidate card · ${esc(c.role||'Doctor')}</h3><p class="small" style="margin:0 0 6px">Setting: ${esc(S.card.setting||'')}</p>
+  <p style="margin:6px 0">${esc(c.background)}</p><b>Tasks</b><ul>${(c.tasks||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`;}
+function showCandidate(){
+  S.mode='cand';S.hist=[];S.audios=[];
+  S.gender=S.card.gender||guessGender(S.card);
+  app.innerHTML=candHTML()+`<div class="card"><div class="row"><b>Patient voice</b><span><button class="${S.gender==='female'?'':'sec'}" id="gf" style="width:auto;padding:6px 12px;margin:0">Female</button> <button class="${S.gender==='male'?'':'sec'}" id="gm" style="width:auto;padding:6px 12px;margin:0">Male</button></span></div><p class="small" style="margin:4px 0 0">Matched to the patient on the card. Change it if it is wrong.</p></div><button id="go">Start 3-minute preparation</button><button class="sec" id="skip">Skip preparation, start role-play</button><button class="sec" id="bk">Back</button>`;
+  $('#gf').onclick=()=>{S.gender='female';S.card.gender='female';showCandidate()};$('#gm').onclick=()=>{S.gender='male';S.card.gender='male';showCandidate()};$('#go').onclick=prep;$('#skip').onclick=roleplay;$('#bk').onclick=()=>home();
+}
+function countdown(sec,el,done){const end=Date.now()+sec*1000;
+  const tick=()=>{let r=Math.max(0,Math.ceil((end-Date.now())/1000));el.textContent=Math.floor(r/60)+':'+String(r%60).padStart(2,'0');el.classList.toggle('warn',r<=30);if(r<=0){clearInterval(S.tmr);done()}};
+  clearInterval(S.tmr);tick();S.tmr=setInterval(tick,250);}
+function prep(){
+  S.mode='prep';
+  app.innerHTML=`<div class="lab">Preparation time</div><div class="timer" id="t"></div>`+candHTML()+`<button id="st">Start role-play now</button>`;
+  $('#st').onclick=roleplay;countdown(180,$('#t'),roleplay);
+}
+// ---------- role-play ----------
+let RPEND=false;
+function roleplayTap(){
+  clearInterval(S.tmr);S.mode='rp';RPEND=false;S.hist=[];S.audios=[];S.busy=false;
+  app.innerHTML=`<div class="lab">Role-play · you start (greet the patient and introduce yourself)</div><div class="timer" id="t"></div>
+   <button class="mic" id="mic">🎤</button><div class="status" id="stat">Tap the microphone, speak, tap again to send</div>
+   <details class="card doc"><summary>Show my card</summary>${candHTML().replace('class="card doc"','style="box-shadow:none;padding:0"')}</details>
+   <button class="red" id="end">End role-play and get feedback</button>`;
+  if(!Android.hasMic())Android.askMic();
+  $('#mic').onclick=micTap;$('#end').onclick=()=>finish();
+  countdown(300,$('#t'),()=>{setStat('Time is up');finish()});
+}
+
+// ---------- LIVE (hands-free) mode ----------
+const LIVE_MODELS=['gemini-3.1-flash-live-preview','gemini-3.8-live'];
+let LV=null;
+function b64ToU8(b){const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
+function u8ToB64(u){let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
+const VOICE={female:'Kore',male:'Charon'};
+function guessGender(c){const t=((c.roleplayer&&c.roleplayer.role||'')+' '+(c.roleplayer&&c.roleplayer.background||'')+' '+((c.roleplayer&&c.roleplayer.tasks)||[]).join(' ')).toLowerCase();
+  const m=(t.match(/\b(mr|man|male|husband|wife's|boyfriend|father|dad|he|his)\b/g)||[]).length,f=(t.match(/\b(mrs|ms|miss|woman|female|wife|girlfriend|mother|mum|mom|she|her|pregnant)\b/g)||[]).length;return m>f?'male':'female'}
+function curGender(){return S.gender||(S.card&&S.card.gender)||(S.card?guessGender(S.card):'female')}
+function pv(){return VOICE[curGender()]||'Kore'}
+function liveSys(){return sysPrompt().replace(/OUTPUT JSON only:[\s\S]*$/,'').replace('If the audio is silent or unclear','If you cannot hear or understand the doctor').trim()+'\nYou are a '+curGender()+' speaker with a clear British (UK) accent. This is a live voice call: speak naturally and briefly, wait for the doctor to finish, never speak for the doctor, never speak twice in a row.'}
+function liveUI(){
+  S.mode='rp';RPEND=false;
+  app.innerHTML=`<div class="lab">Role-play · hands-free: just talk. Start by greeting the patient.</div><div class="timer" id="t"></div>
+   <div id="orb" class="mic" style="background:#cbd5e1;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff">…</div><div class="status" id="stat"> </div>
+   <details class="card doc"><summary>Show my card</summary>${candHTML().replace('class="card doc"','style="box-shadow:none;padding:0"')}</details>
+   <button class="red" id="end">End role-play and get feedback</button><button class="sec" id="tapm" style="padding:8px">Switch to tap-to-talk mode</button>`;
+  $('#end').onclick=()=>finish();$('#tapm').onclick=()=>{liveStop();roleplayTap()};
+  countdown(300,$('#t'),()=>{finish()});
+}
+function orb(state){const o=$('#orb');if(!o)return;o.className='mic'+(state==='me'?' on':'');
+  o.style.background=state==='patient'?'var(--navy)':state==='me'?'':'var(--teal)';o.textContent=state==='patient'?'🔊':state==='me'?'🎤':'🎧';o.style.fontSize='40px'}
+function liveStop(){
+  if(LV){LV.dead=true;try{LV.ws.close()}catch(e){}clearInterval(LV.iv)}
+  try{Android.stopStream()}catch(e){}try{Android.flushPlay()}catch(e){}
+}
+function liveFlushTurn(){
+  const d=(LV.doc||'').trim(),p=(LV.pat||'').trim();
+  if(d||p){S.hist.push({doc:d,pat:p})}
+  LV.doc='';LV.pat='';
+}
+function liveOpen(mi,onReady,onFail){
+  const ws=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key='+window.GKEY);
+  const st={ws,doc:'',pat:'',pcm:[],muted:false,heardMe:false,chunks:0,out:0,ready:false,dead:false,lastBusy:0,iv:null};
+  LV=st;
+  let opened=false;
+  ws.onopen=()=>{ws.send(JSON.stringify({setup:{model:'models/'+LIVE_MODELS[mi],
+    generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:pv()}}}},
+    systemInstruction:{parts:[{text:liveSys()}]},inputAudioTranscription:{},outputAudioTranscription:{},
+    realtimeInputConfig:{automaticActivityDetection:{startOfSpeechSensitivity:'START_SENSITIVITY_LOW',endOfSpeechSensitivity:'END_SENSITIVITY_LOW',prefixPaddingMs:100,silenceDurationMs:1400}}}}))};
+  ws.onmessage=async e=>{
+    let d=e.data;if(typeof d!=='string'){d=await new Response(d).text()}
+    let m;try{m=JSON.parse(d)}catch(x){return}
+    if(m.setupComplete){st.ready=true;opened=true;onReady&&onReady(st);return}
+    const sc=m.serverContent;if(!sc)return;
+    if(sc.modelTurn)for(const p of sc.modelTurn.parts||[]){const i=p.inlineData||p.inline_data;if(i&&i.data){st.out++;Android.playPcm(i.data);orb('patient')}}
+    if(sc.inputTranscription&&sc.inputTranscription.text)st.doc+=sc.inputTranscription.text;
+    if(sc.outputTranscription&&sc.outputTranscription.text)st.pat+=sc.outputTranscription.text;
+    if(sc.interrupted){Android.flushPlay()}
+    if(sc.turnComplete||sc.generationComplete&&false){st.turnDone=true;liveFlushTurn()}
+  };
+  ws.onerror=()=>{};
+  ws.onclose=ev=>{if(st.dead)return;st.dead=true;if(!opened)onFail&&onFail('closed '+ev.code+' '+(ev.reason||'')); else if(S.mode==='rp'&&!RPEND){const s=$('#stat');if(s)s.textContent='Connection lost. Switch to tap-to-talk mode below.'}}
+  setTimeout(()=>{if(!opened&&!st.dead){st.dead=true;try{ws.close()}catch(e){}onFail&&onFail('timeout')}},12000);
+  return st;
+}
+window.onMicChunk=b=>{
+  const st=LV;if(!st||!st.ready||st.dead)return;
+  const busy=Android.playbackBusy();const now=Date.now();
+  if(busy)st.lastBusy=now;
+  if(busy||now-st.lastBusy<450){st.muted=true;if(S.mode==='rp')orb('patient');return}
+  if(st.muted){st.muted=false;if(S.mode==='rp')orb('listen')}
+  st.chunks++;st.pcm.push(b);
+  if(st.ws.readyState===1)st.ws.send(JSON.stringify({realtimeInput:{audio:{data:b,mimeType:'audio/pcm;rate=16000'}}}));
+};
+function liveWavB64(){
+  if(!LV||!LV.pcm.length)return null;
+  let parts=LV.pcm.map(b64ToU8);const loud=parts.filter(u=>{const v=new DataView(u.buffer,u.byteOffset,u.byteLength-(u.byteLength%2));let mx=0;for(let i=0;i<v.byteLength;i+=2){const x=Math.abs(v.getInt16(i,true));if(x>mx)mx=x}return mx>500});if(loud.length>3)parts=loud;let n=0;parts.forEach(p=>n+=p.length);
+  const buf=new Uint8Array(44+n),dv=new DataView(buf.buffer);const w=(o,s)=>{for(let i=0;i<s.length;i++)buf[o+i]=s.charCodeAt(i)};
+  w(0,'RIFF');dv.setUint32(4,36+n,true);w(8,'WAVEfmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,16000,true);dv.setUint32(28,32000,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,n,true);
+  let o=44;parts.forEach(p=>{buf.set(p,o);o+=p.length});return u8ToB64(buf);
+}
+function roleplay(){
+  clearInterval(S.tmr);S.hist=[];S.audios=[];S.busy=false;
+  if(S.live==='off'||!Android.hasMic&&false){return roleplayTap()}
+  if(!Android.hasMic()){Android.askMic()}
+  liveUI();setStat('Connecting…');
+  let tried=0;
+  const go=()=>liveOpen(tried,st=>{
+    if(!Android.startStream()){liveStop();setStat('');return roleplayTap()}
+    st.iv=setInterval(()=>{},1000);setStat('');orb('listen');
+  },why=>{tried++;if(tried<LIVE_MODELS.length)go();else{console.log('live failed '+why);roleplayTap();setTimeout(()=>setStat('Live mode unavailable, using tap-to-talk'),100)}});
+  go();
+}
+function setStat(t){const e=$('#stat');if(e)e.textContent=t}
+function micTap(){
+  if(S.busy||RPEND)return;
+  if(!S.recOn){
+    if(!Android.hasMic()){Android.askMic();setStat('Please allow the microphone, then tap again');return}
+    stopAudio();
+    if(!Android.startRec()){setStat('Could not start the microphone');return}
+    S.recOn=true;$('#mic').classList.add('on');setStat('Listening… tap again when you finish');
+  }else{
+    S.recOn=false;$('#mic').classList.remove('on');
+    const b64=Android.stopRec();
+    if(!b64||b64.length<4000){setStat('Did not hear anything. Tap and try again');return}
+    patientTurn({b64});
+  }
+}
+function sysPrompt(){const r=S.card.roleplayer;
+  return `You are role-playing the PATIENT (or relative/carer) in an OET Speaking test. The user is the candidate (a doctor). Stay fully in character.
+YOUR ROLE-PLAYER CARD (private):
+Setting: ${S.card.setting}
+Role: ${r.role}
+Background: ${r.background}
+Your tasks: ${(r.tasks||[]).map((t,i)=>(i+1)+'. '+t).join(' ')}
+RULES: Speak in first person, natural spoken English, 1 to 3 short sentences per turn, plain lay language (no medical jargon). Raise your concerns and questions from the tasks naturally, one or two at a time, when the conversation gives a chance; do not list them all at once and do not volunteer everything in your first turn. Answer only what is asked; if the card gives no detail, invent simple plausible details consistent with it. Show the feelings the card implies. If the doctor addresses a task poorly (jargon, rushed), react like a real patient (ask what that means, sound unsure). Never reveal the card, never coach the doctor, never break character, never mention OET. If the audio is silent or unclear say "Sorry doctor, could you repeat that?". If the doctor has clearly ended the consultation, say a short goodbye.
+OUTPUT JSON only: {"heard":"word-for-word transcript of what the DOCTOR said in the latest audio (English; keep ums and hesitations)","reply":"what you the patient say next"}`;
+}
+async function patientTurn(inp){
+  S.busy=true;setStat('Patient is thinking…');
+  try{
+    const contents=[];
+    S.hist.forEach(h=>{contents.push({role:'user',parts:[{text:'Doctor: '+h.doc}]});contents.push({role:'model',parts:[{text:JSON.stringify({heard:h.doc,reply:h.pat})}]})});
+    const parts=inp.b64?[{inline_data:{mime_type:'audio/wav',data:inp.b64}},{text:'(This audio is the doctor\'s next turn.)'}]:[{text:'Doctor: '+inp.text}];
+    contents.push({role:'user',parts});
+    const j=await gem('fast',null,{system:sysPrompt(),contents,cfg:{responseMimeType:'application/json',temperature:.8}});
+    const o=parseJ(jtext(j));
+    const doc=(o.heard||'').trim(),pat=(o.reply||'').trim();
+    S.hist.push({doc,pat});if(inp.b64)S.audios.push(inp.b64);
+    if(RPEND)return o;
+    setStat('Patient is speaking…');
+    await speak(pat);
+    S.busy=false;setStat('Your turn. Tap the microphone');
+    return o;
+  }catch(e){S.busy=false;setStat('Problem: '+e.message+' . Tap the microphone and try again');return null}
+}
+// ---------- patient voice ----------
+let curAudio=null,ttsRes=null;
+window.onTtsDone=()=>{if(ttsRes){const r=ttsRes;ttsRes=null;r()}};
+function stopAudio(){if(curAudio){curAudio.pause();curAudio=null}Android.stopSpeak();if(ttsRes){const r=ttsRes;ttsRes=null;r()}}
+function wavFromPcm(b64,rate){const bin=atob(b64),n=bin.length,buf=new Uint8Array(44+n),dv=new DataView(buf.buffer);
+  const w=(o,s)=>{for(let i=0;i<s.length;i++)buf[o+i]=s.charCodeAt(i)};w(0,'RIFF');dv.setUint32(4,36+n,true);w(8,'WAVEfmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,rate,true);dv.setUint32(28,rate*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,n,true);
+  for(let i=0;i<n;i++)buf[44+i]=bin.charCodeAt(i);let s='';for(let i=0;i<buf.length;i+=8192)s+=String.fromCharCode.apply(null,buf.subarray(i,i+8192));return btoa(s)}
+async function ttsGemini(text){
+  const r=S.card.roleplayer.role||'patient';
+  const j=await gem('tts',[{text:'Say this naturally, like a real '+r+' speaking to their doctor in a hospital, with fitting emotion, at a calm natural pace: '+text}],{timeout:15000,cfg:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:pv()}}}}});
+  const p=j.candidates[0].content.parts.find(x=>x.inlineData||x.inline_data);const d=p.inlineData||p.inline_data;
+  const mt=d.mimeType||d.mime_type||'';
+  return {b64:/L16|pcm/i.test(mt)?wavFromPcm(d.data,+(/rate=(\d+)/.exec(mt)||[0,24000])[1]):d.data,mt};
+}
+async function speak(text){
+  if(S.voice==='gemini'){
+    try{const a=await ttsGemini(text);
+      await new Promise((res)=>{const au=new Audio('data:audio/wav;base64,'+a.b64);curAudio=au;au.onended=res;au.onerror=res;au.play().catch(res)});
+      return;
+    }catch(e){console.log('TTS fallback: '+e.message)}
+  }
+  await new Promise(res=>{ttsRes=res;Android.speak(text);setTimeout(()=>{if(ttsRes===res){ttsRes=null;res()}},30000)});
+}
+// ---------- evaluation ----------
+function concatWavs(list){ // list of base64 wav (16k mono, 44-byte header) -> one wav with 0.6s gaps
+  const gap=new Uint8Array(RATE*2*0.6|0),parts=[];let tot=0;
+  list.forEach((b,i)=>{const bin=atob(b),u=new Uint8Array(bin.length-44);for(let k=0;k<u.length;k++)u[k]=bin.charCodeAt(k+44);parts.push(u);tot+=u.length;if(i<list.length-1){parts.push(gap);tot+=gap.length}});
+  const buf=new Uint8Array(44+tot),dv=new DataView(buf.buffer);const w=(o,s)=>{for(let i=0;i<s.length;i++)buf[o+i]=s.charCodeAt(i)};
+  w(0,'RIFF');dv.setUint32(4,36+tot,true);w(8,'WAVEfmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,RATE,true);dv.setUint32(28,RATE*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,tot,true);
+  let o=44;parts.forEach(p=>{buf.set(p,o);o+=p.length});let s='';for(let i=0;i<buf.length;i+=8192)s+=String.fromCharCode.apply(null,buf.subarray(i,i+8192));return btoa(s)}
+const RATE=16000;
+const EVAL_SYS=`You are an experienced OET Speaking assessor for the Medicine profession. Assess the CANDIDATE (the doctor) in the role-play below using the official OET Speaking criteria. Be strict, specific and fair, like a real assessor, not flattering.
+Linguistic criteria (each scored 0 to 6): intelligibility (pronunciation, stress, intonation, accent), fluency (rate, hesitation, repetition, self-correction), appropriateness of language (register, tone, plain lay language instead of jargon, empathy phrasing), resources of grammar and expression (range, accuracy, control).
+Clinical communication criteria (each scored 0 to 3): relationship_building (greeting, introduction, empathy, respect, non-judgemental), understanding_patient_perspective (eliciting and acknowledging the patient's concerns, ideas, expectations; incorporating them), providing_structure (signposting, logical sequence, summarising, clear opening and closing), information_gathering (open then closed questions, facilitation, checking, avoiding multiple questions), information_giving (chunking, checking understanding, pausing, clear explanations, check the patient's reaction).
+Judge pronunciation and fluency from the AUDIO when provided, not only from the transcript. Check each candidate task from the Candidate card: was it done, and well? Use the candidate's actual words as evidence.
+Return JSON only:
+{"linguistic":{"intelligibility":{"score":0,"comment":""},"fluency":{"score":0,"comment":""},"appropriateness":{"score":0,"comment":""},"resources":{"score":0,"comment":""}},
+"clinical":{"relationship_building":{"score":0,"comment":""},"patient_perspective":{"score":0,"comment":""},"structure":{"score":0,"comment":""},"information_gathering":{"score":0,"comment":""},"information_giving":{"score":0,"comment":""}},
+"card_tasks":[{"task":"","done":true,"note":""}],
+"strengths":["..."],
+"fixes":[{"said":"exact words from the candidate","better":"a better way to say it","why":""}],
+"pronunciation_notes":["specific words/sounds to work on, if audio shows any"],
+"delivery":{"pace":"too fast | too slow | about right, with one sentence of evidence (from the audio if present, else the transcript)","fillers":["filler words or sounds heard, e.g. umm, you know, so"],"filler_level":"none | few | frequent","tip":"one practical tip for delivery"},
+"overall":"2-3 sentence honest summary, including a rough level estimate (e.g. 'currently around the B-C range, not an official grade')",
+"arabic_summary":"ملخص قصير بالعربية المصرية: أهم 3 نقاط قوة و3 حاجات تتحسن"}
+If the transcript is very short or the candidate barely spoke, say so and score low.`;
+async function finish(){
+  if(RPEND)return;RPEND=true;
+  app.innerHTML=`<div class="card"><h3>Ending…</h3><div class="bar"><i style="width:30%"></i></div></div>`;
+  try{clearInterval(S.tmr)}catch(e){}
+  try{stopAudio()}catch(e){}
+  try{if(LV){if(!LV.dead)liveFlushTurn();else{const d=(LV.doc||'').trim(),p=(LV.pat||'').trim();if(d||p){S.hist.push({doc:d,pat:p});LV.doc='';LV.pat=''}}
+    const wv=liveWavB64();if(wv)S.audios=[wv];liveStop()}}catch(e){console.log('finish live err '+e.message)}
+  try{if(S.recOn){S.recOn=false;Android.stopRec()}}catch(e){}
+  S.mode='eval';
+  const turns=S.hist.filter(h=>h.doc);
+  if(!turns.length){app.innerHTML=`<div class="card"><p>No speech was recorded, so there is nothing to assess.</p></div><button id="h">Home</button>`;$('#h').onclick=()=>home();return}
+  app.innerHTML=`<div class="card"><h3>Assessing your role-play…</h3><div class="bar"><i style="width:60%"></i></div><p class="small">Listening to your audio and checking the card tasks. About 20 to 40 seconds.</p></div>`;
+  const tr=S.hist.map(h=>({d:h.doc,p:h.pat}));
+  try{try{res=await evaluate(tr)}catch(e1){console.log('eval audio fail '+e1.message);app.innerHTML=`<div class="card"><h3>Assessing…</h3><p class="small">Retrying without audio.</p></div>`;res=await evaluate(tr,true)}showResult(res,tr,false)}
+  catch(e){app.innerHTML=`<div class="card"><p style="color:var(--bad)">${esc(e.message)}</p></div><button id="r">Try again</button><button class="sec" id="h">Home</button>`;$('#r').onclick=finish2;$('#h').onclick=()=>home();window._tr=tr}
+}
+function finish2(){RPEND=false;finish()}
+let res;
+async function evaluate(tr,noAudio){
+  const txt='CANDIDATE CARD:\n'+JSON.stringify(S.card.candidate)+'\n\nPATIENT CARD (for reference):\n'+JSON.stringify(S.card.roleplayer)+'\n\nTRANSCRIPT (machine transcription of the candidate; the patient is AI):\n'+tr.map(t=>'Doctor: '+t.d+'\nPatient: '+t.p).join('\n');
+  const parts=[{text:txt}];
+  if(S.audios.length&&!noAudio){try{parts.push({text:'Candidate audio (all turns, joined):'});const cw=concatWavs(S.audios);if(cw.length<9000000)parts.push({inline_data:{mime_type:'audio/wav',data:cw}})}catch(e){}}
+  const j=await gem('smart',parts,{system:EVAL_SYS,timeout:110000,cfg:{responseMimeType:'application/json',temperature:.3}});
+  return parseJ(jtext(j));
+}
+function bandOf(r){const L=r.linguistic||{},C=r.clinical||{};
+  const lt=Object.values(L).reduce((a,v)=>a+(+v.score||0),0),ct=Object.values(C).reduce((a,v)=>a+(+v.score||0),0);
+  const sc=Math.round((lt/24*.5+ct/15*.5)*500);
+  const band=sc>=450?'A':sc>=350?'B':sc>=300?'C+':sc>=200?'C':sc>=100?'D':'E';
+  return {sc,band,lt,ct}}
+function saveScore(r,title){const b=bandOf(r);const a=JSON.parse(localStorage.scores||'[]');
+  const crit={};Object.entries(r.linguistic||{}).forEach(([k,v])=>crit[k]=(+v.score||0)/6);Object.entries(r.clinical||{}).forEach(([k,v])=>crit[k]=(+v.score||0)/3);
+  a.push({t:Date.now(),title,sc:b.sc,band:b.band,crit,missed:(r.card_tasks||[]).filter(t=>!t.done).map(t=>String(t.task||'').slice(0,140)),fixes:(r.fixes||[]).slice(0,3).map(f=>({said:String(f.said||'').slice(0,160),better:String(f.better||'').slice(0,200)}))});localStorage.scores=JSON.stringify(a.slice(-200))}
+function showResult(r,tr,fromHist){
+  S.mode='res';
+  let prevNote='';if(!fromHist){try{const nm=(S.card.title||S.card.setting||'').slice(0,40);const pa=JSON.parse(localStorage.scores||'[]').filter(x=>x.title===nm);if(pa.length){const pb=pa[pa.length-1],nb=bandOf(r);prevNote=`<div class="card"><h3>Same card, last time</h3><p style="margin:0">Last time: <b>${pb.band}</b> (about ${pb.sc}/500). Now: <b>${nb.band}</b> (about ${nb.sc}/500), ${nb.sc>=pb.sc?'+':''}${nb.sc-pb.sc}.</p></div>`}}catch(e){}}
+  const L=r.linguistic||{},C=r.clinical||{};
+  const lname={intelligibility:'Intelligibility',fluency:'Fluency',appropriateness:'Appropriateness of language',resources:'Resources of grammar & expression'};
+  const cname={relationship_building:'Relationship building',patient_perspective:"Understanding the patient's perspective",structure:'Providing structure',information_gathering:'Information gathering',information_giving:'Information giving'};
+  const col=(s,m)=>{const x=s/m;return x>=.75?'var(--ok)':x>=.5?'var(--amb)':'var(--bad)'};
+  const crit=(o,names,m)=>Object.keys(names).map(k=>{const v=o[k]||{score:0,comment:''};return `<div style="margin:10px 0"><div class="row"><b>${names[k]}</b><span class="sc" style="color:${col(v.score,m)}">${v.score}/${m}</span></div><div class="bar"><i style="width:${v.score/m*100}%;background:${col(v.score,m)}"></i></div><div class="small">${esc(v.comment)}</div></div>`}).join('');
+  const lt=Object.values(L).reduce((a,v)=>a+(v.score||0),0),ct=Object.values(C).reduce((a,v)=>a+(v.score||0),0);
+  const bd=bandOf(r);
+  app.innerHTML=prevNote+`<div class="card"><h3>Estimated level: ${bd.band} <span class="small">(about ${bd.sc}/500, AI estimate)</span></h3><p style="margin:0">${esc(r.overall)}</p></div>
+  ${r.arabic_summary?`<div class="card"><h3>بالعربي</h3><p class="ar" style="margin:0">${esc(r.arabic_summary)}</p></div>`:''}
+  <div class="card"><h3>Linguistic criteria (${lt}/24)</h3>${crit(L,lname,6)}</div>
+  <div class="card doc"><h3>Clinical communication (${ct}/15)</h3>${crit(C,cname,3)}</div>
+  <div class="card"><h3>Card tasks</h3>${(r.card_tasks||[]).map(t=>`<div style="margin:8px 0"><span class="tag" style="background:${t.done?'var(--ok)':'var(--bad)'}">${t.done?'Done':'Missed'}</span> ${esc(t.task)}<div class="small">${esc(t.note)}</div></div>`).join('')}</div>
+  <div class="card"><h3>What went well</h3><ul>${(r.strengths||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>
+  <div class="card doc"><h3>Say it better</h3>${(r.fixes||[]).map(f=>`<div style="margin:10px 0"><div class="say">You: ${esc(f.said)}</div><div class="say" style="background:#e6f6f6">Better: ${esc(f.better)}</div><div class="small">${esc(f.why)}</div></div>`).join('')}</div>
+  ${r.delivery&&(r.delivery.pace||r.delivery.tip)?`<div class="card"><h3>Delivery: pace and fillers</h3><p style="margin:0 0 4px"><b>Pace:</b> ${esc(r.delivery.pace)}</p><p style="margin:0 0 4px"><b>Fillers:</b> ${esc(r.delivery.filler_level||'')} ${(r.delivery.fillers||[]).length?'('+esc(r.delivery.fillers.join(', '))+')':''}</p><p class="small" style="margin:0">${esc(r.delivery.tip||'')}</p></div>`:''}${(r.pronunciation_notes||[]).length?`<div class="card"><h3>Pronunciation</h3><ul>${r.pronunciation_notes.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`:''}
+  <details class="card"><summary>Transcript</summary><div class="tr">${tr.map(t=>`<p><b class="d">You:</b> ${esc(t.d)}</p><p><b class="p">Patient:</b> ${esc(t.p)}</p>`).join('')}</div></details>
+  <p class="small">AI estimate against OET criteria, not an official score. Transcription is automatic and can mis-hear words.</p>
+  <button id="prog" class="nv">📈 My progress</button><button id="again">Practise another card</button><button class="sec" id="retry">Redo the same card</button>`;
+  if(!fromHist){const h=JSON.parse(localStorage.results||'[]');h.push({when:new Date().toLocaleString(),title:(S.card.candidate&&S.card.candidate.role||'')+' · '+(S.card.setting||'').slice(0,30),res:r,tr});localStorage.results=JSON.stringify(h.slice(-15));try{saveScore(r,(S.card.title||S.card.setting||'').slice(0,40))}catch(e){}}
+  $('#again').onclick=()=>home();$('#prog').onclick=()=>progress();$('#retry').onclick=()=>S.card?showCandidate():home();
+  window.scrollTo(0,0);
+}
+
+// ---------- common mistakes / phrases / import ----------
+const CRIT_NAMES={intelligibility:'Intelligibility',fluency:'Fluency',appropriateness:'Appropriateness of language',resources:'Grammar & expression',relationship_building:'Relationship building',patient_perspective:"Patient's perspective",structure:'Providing structure',information_gathering:'Information gathering',information_giving:'Information giving'};
+const CRIT_TIPS={intelligibility:'Slow down on key words (drug names, numbers). Stress the important word in each sentence and finish word endings.',fluency:'Short sentences, one idea each. A short pause is fine; fillers like "umm" for long stretches are not. Practise the opening 30 seconds until it is automatic.',appropriateness:'Replace medical terms with plain words ("blood pressure", not "hypertension") unless the patient uses the term first. Keep the tone warm, not formal.',resources:'Use full question forms and tenses correctly. Prepare 3 ways to ask, to explain and to reassure so you do not repeat one pattern.',relationship_building:'Greet, introduce yourself, say why you are there, and check the patient is comfortable. Use their name. Show you heard the feeling, not just the facts.',patient_perspective:'Ask what the patient thinks, fears or expects before you explain. Say it back: "So what worries you most is...". Never skip a concern they raise.',structure:'Say the plan out loud ("First I will ask a few questions, then explain, then we decide together"). Summarise before closing and check understanding.',information_gathering:'Open questions first, then narrow. One question at a time, and let the patient finish. Do not ask what they have just told you.',information_giving:'Give small chunks, then check ("Does that make sense?"). Ask what they already know first. Avoid lists of more than three points at once.'};
+const COMMON=[
+ ['Opening','Going straight to the problem. Introduce yourself, state your role, confirm the patient\'s name, and say what you will cover, in about 20 seconds.'],
+ ['Questions','Asking two or three questions in one breath. The patient answers the last one and you lose the rest. One question, then wait.'],
+ ['Jargon','Using a medical word and moving on. If you must use it, explain it straight away in plain words.'],
+ ['Lecturing','Talking for more than about 30 seconds without a check. Pause and ask "Is that clear so far?" or "What do you think?".'],
+ ['Ignoring feelings','The patient says they are scared, angry or confused and you carry on with facts. Acknowledge it first ("I can see this is a shock"), then continue.'],
+ ['Missing a card task','Running out of time before the last task. Glance at the card tasks during the role-play and plan roughly one minute per task.'],
+ ['Rushing the end','Stopping suddenly. Summarise the plan, ask if there are any questions, and agree the next step.'],
+ ['False reassurance','Promising an outcome you cannot know ("you will be fine"). Say what is likely and what you will do to help.'],
+ ['Interrupting','Cutting the patient off when you know where they are going. Let them finish, then respond to what they said.'],
+ ['Flat delivery','Monotone speech sounds uncaring and is harder to follow. Vary pitch, and slow down when the news is serious.']];
+function mistakes(){
+  S.mode='mist';const a=JSON.parse(localStorage.scores||'[]');
+  let mine='';
+  if(a.length){
+    const sum={},cnt={};a.slice(-10).forEach(x=>Object.entries(x.crit||{}).forEach(([k,v])=>{sum[k]=(sum[k]||0)+v;cnt[k]=(cnt[k]||0)+1}));
+    const low=Object.keys(sum).map(k=>[k,sum[k]/cnt[k]]).sort((x,y)=>x[1]-y[1]).slice(0,3);
+    const mt={};a.forEach(x=>(x.missed||[]).forEach(t=>{const k=t.slice(0,70);mt[k]=(mt[k]||{n:0,t});mt[k].n++}));
+    const old=JSON.parse(localStorage.results||'[]');old.forEach(h=>((h.res&&h.res.card_tasks)||[]).filter(t=>!t.done&&!a.some(x=>x.missed&&x.missed.length)).forEach(t=>{const k=String(t.task||'').slice(0,70);mt[k]=(mt[k]||{n:0,t:String(t.task||'')});mt[k].n++}));
+    const mtl=Object.values(mt).sort((x,y)=>y.n-x.n).slice(0,5);
+    const fx=[];a.slice().reverse().forEach(x=>(x.fixes||[]).forEach(f=>{if(fx.length<4)fx.push(f)}));
+    mine=`<div class="card doc"><h3>Your weakest criteria (last ${Math.min(10,a.length)} sessions)</h3>${low.map(([k,v])=>`<div style="margin:8px 0"><div class="row"><b>${CRIT_NAMES[k]||k}</b><span class="sc" style="color:${v>=.75?'var(--ok)':v>=.5?'var(--amb)':'var(--bad)'}">${Math.round(v*100)}%</span></div><div class="small">${esc(CRIT_TIPS[k]||'')}</div></div>`).join('')}</div>
+    ${mtl.length?`<div class="card"><h3>Card tasks you miss most</h3><ul>${mtl.map(m=>`<li>${esc(m.t)} <span class="small">(${m.n}x)</span></li>`).join('')}</ul></div>`:''}
+    ${fx.length?`<div class="card doc"><h3>Phrases to fix</h3>${fx.map(f=>`<div style="margin:8px 0"><div class="say">You: ${esc(f.said)}</div><div class="say" style="background:#e6f6f6">Better: ${esc(f.better)}</div></div>`).join('')}</div>`:''}`;
+  }else mine=`<div class="card doc"><h3>Your own mistakes</h3><p class="small" style="margin:0">After your first few role-plays, your weakest criteria, missed card tasks and phrases to fix show up here.</p></div>`;
+  app.innerHTML=mine+`<div class="card"><h3>Typical Speaking pitfalls</h3>${COMMON.map(c=>`<div style="margin:9px 0"><b>${c[0]}</b><div class="small" style="color:var(--ink)">${esc(c[1])}</div></div>`).join('')}</div><button class="sec" id="bk">Back</button>`;
+  $('#bk').onclick=()=>home();window.scrollTo(0,0);
+}
+const PHRASES=[
+ ['Opening',['Good morning, I\'m Dr Elgendy. Could I just confirm your name?','I\'d like to talk with you about [topic]. Is that all right?','Before we start, are you comfortable?']],
+ ['Finding out their view',['What do you understand about [condition] so far?','What worries you most about this?','What were you hoping we could do today?']],
+ ['Showing you listened',['I can see why that\'s worrying.','It sounds like this has been really hard.','So what you\'re saying is... Have I understood correctly?']],
+ ['Explaining',['Let me explain in simple terms.','The main thing to know is...','I\'ll go step by step and you can stop me at any time.']],
+ ['Checking understanding',['Does that make sense so far?','Would you like me to go over any part again?','Can you tell me in your own words what we\'ve agreed?']],
+ ['Dealing with disagreement',['I understand you\'re not sure. It\'s your decision.','What would help you feel more confident about this?','Can I share the reasons behind my advice?']],
+ ['Closing',['To summarise, we\'ll...','What questions do you have for me?','If anything gets worse, please come back straight away.']]];
+function phrases(){
+  S.mode='ph';
+  app.innerHTML=`<p class="small">Use them as models and make them your own. Do not memorise word for word.</p>`+PHRASES.map(g=>`<div class="card"><h3>${g[0]}</h3><ul>${g[1].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')+`<button class="sec" id="bk">Back</button>`;
+  $('#bk').onclick=()=>home();window.scrollTo(0,0);
+}
+function addCards(list,section){
+  const cur=JSON.parse(localStorage.icards||'[]');let n=0;
+  list.forEach(c=>{if(!c||!c.candidate||!c.roleplayer)return;const sec=c.section||section||'Medicine';
+    let title=String(c.title||c.setting||'Card').replace(/\s*\(?Nursing\)?\s*$/i,'').trim();
+    const id=c.id||('I'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+    if(cur.some(x=>x.id===id||(x.title===title&&x.section===sec&&x.setting===c.setting)))return;
+    cur.push({id,section:sec,title,gender:c.gender||guessGender(c),setting:c.setting||'',roleplayer:c.roleplayer,candidate:c.candidate});n++});
+  localStorage.icards=JSON.stringify(cur);return n}
+function importCards(msg){
+  S.mode='imp';const n=JSON.parse(localStorage.icards||'[]').length;
+  app.innerHTML=`<div class="card"><h3>Import cards</h3><p class="small" style="margin:0 0 6px">Cards stay on this phone only. ${n} imported so far.${msg?'<br><b>'+esc(msg)+'</b>':''}</p>
+  <button id="ij">📄 Import a card pack file (.json)</button>
+  <p class="small" style="margin:8px 0 2px">Or pick several card photos at once. The app reads them one by one (about 20 seconds each). Label them as:</p>
+  <div class="row"><button class="sec" id="ip1">Photos: Medicine</button><button class="sec" id="ip2">Photos: Nursing</button></div>
+  ${n?'<button class="red" id="ic">Remove all imported cards</button>':''}</div><button class="sec" id="bk">Back</button>`;
+  $('#bk').onclick=()=>home();
+  $('#ij').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json,text/plain,*/*';i.onchange=async()=>{try{const t=await i.files[0].text();const j=JSON.parse(t);const k=addCards(j.cards||j,'Medicine');importCards('Imported '+k+' new cards.')}catch(e){importCards('Could not read that file: '+e.message)}};i.click()};
+  const photos=sec=>{const i=document.createElement('input');i.type='file';i.multiple=true;i.accept='image/*,application/pdf';i.onchange=async()=>{const fs=[...i.files];let ok=0,bad=0;for(let k=0;k<fs.length;k++){importCards('Reading '+(k+1)+' of '+fs.length+'… (ok '+ok+', failed '+bad+')');try{const x=await fileToB64(fs[k]);const c=await readCard(x.b64,x.mime);c.section=sec;c.title=c.title||(c.candidate.background||'').split(/[.!?]/)[0].slice(0,60);ok+=addCards([c],sec)}catch(e){bad++}}importCards('Done: '+ok+' added, '+bad+' failed.')};i.click()};
+  $('#ip1').onclick=()=>photos('Medicine');$('#ip2').onclick=()=>photos('Nursing');
+  if($('#ic'))$('#ic').onclick=()=>{localStorage.removeItem('icards');importCards('Removed.')};
+}
+
+function plan(){
+  S.mode='plan';const a=JSON.parse(localStorage.scores||'[]');
+  const sum={},cnt={};a.slice(-10).forEach(x=>Object.entries(x.crit||{}).forEach(([k,v])=>{sum[k]=(sum[k]||0)+v;cnt[k]=(cnt[k]||0)+1}));
+  const low=Object.keys(sum).map(k=>[k,sum[k]/cnt[k]]).sort((x,y)=>x[1]-y[1]).slice(0,2);
+  const done=new Set(a.map(x=>x.title));const L=allCards().filter(l=>!done.has(l.title));
+  const pool=L.length?L:allCards();const day=Math.floor(Date.now()/864e5);
+  const pick=pool.length?[pool[day%pool.length],pool[(day+7)%pool.length]].filter((v,i,z)=>z.indexOf(v)===i):[];
+  const today=a.filter(x=>x.t&&dayKey(x.t)===dayKey(Date.now())).length;
+  app.innerHTML=`<div class="card"><h3>Today's plan</h3><p class="small" style="margin:0 0 6px">${a.length?'Built from your last '+Math.min(10,a.length)+' sessions.':'Do one role-play first and the plan will target your weak spots.'} Done today: ${today} of 2 role-plays.</p></div>
+  ${low.length?`<div class="card doc"><h3>Focus for today</h3>${low.map(([k,v])=>`<div style="margin:8px 0"><b>${CRIT_NAMES[k]||k}</b> <span class="small">(${Math.round(v*100)}%)</span><div class="small">${esc(CRIT_TIPS[k]||'')}</div></div>`).join('')}</div>`:''}
+  <div class="card"><h3>Step 1: 5-minute warm-up</h3><p class="small" style="margin:0">Read three lines from the Phrase bank aloud, then say your 20-second opening (greeting, name, role, what you will cover) twice without looking.</p><button class="sec" id="wp">Open phrase bank</button></div>
+  <div class="card"><h3>Step 2: two role-plays</h3>${pick.map(l=>`<div class="row" style="padding:6px 0"><div><b style="font-size:14px">${esc(l.title)}</b>${l.section==='Nursing'?' <span class="tag" style="background:#b45309">Nursing</span>':''}<div class="small">${esc(l.setting)}</div></div><button class="sec" style="width:auto;padding:6px 14px;margin:0" data-p="${l.id}">Start</button></div>`).join('')||'<p class="small">No cards yet.</p>'}</div>
+  <div class="card doc"><h3>Step 3: review (5 minutes)</h3><p class="small" style="margin:0">Open Common mistakes, read your weakest criteria, and redo one missed card task out loud.</p><button class="sec" id="wm">Open common mistakes</button></div>
+  <button class="sec" id="bk">Back</button>`;
+  $('#bk').onclick=()=>home();$('#wp').onclick=()=>phrases();$('#wm').onclick=()=>mistakes();
+  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const l=pool.find(x=>x.id===b.dataset.p);S.card={setting:l.setting,roleplayer:l.roleplayer,candidate:l.candidate,gender:l.gender,title:l.title};showCandidate()});
+  window.scrollTo(0,0);
+}
+
+function quick(){
+  S.mode='quick';const L=allCards();const l=L[Math.floor(Math.random()*L.length)];
+  S.card={setting:l.setting,roleplayer:l.roleplayer,candidate:l.candidate,gender:l.gender,title:l.title};
+  app.innerHTML=`<div class="card"><h3>Quick 5 minutes</h3><p class="small" style="margin:0">Step 1: read the card (60 seconds). Step 2: say your opening and first question out loud (60 seconds). Step 3: a full role-play if you have time.</p></div>`+candHTML()+`<div class="lab">Read the card</div><div class="timer" id="t">1:00</div><button id="n1">Start</button><button class="sec" id="bk">Back</button>`;
+  $('#bk').onclick=()=>home();
+  $('#n1').onclick=()=>{$('#n1').disabled=true;countdown(60,$('#t'),()=>{document.querySelector('.lab').textContent='Say your opening aloud now';countdown(60,$('#t'),()=>{app.innerHTML=`<div class="card"><h3>Self-check</h3><ul><li>Did you greet, give your name and role?</li><li>Did you say what you will cover?</li><li>Did you ask an open question first?</li><li>Did you show you care about the patient's feelings?</li></ul></div><button id="go">Do the full role-play on this card</button><button class="sec" id="again">Another quick one</button><button class="sec" id="bk2">Home</button>`;$('#go').onclick=()=>showCandidate();$('#again').onclick=()=>quick();$('#bk2').onclick=()=>home()})})};
+}
+
+function backup(){
+  S.mode='bkp';
+  const keys=['scores','results','icards'];
+  const o={app:'oet-coach',v:1};keys.forEach(k=>{try{o[k]=JSON.parse(localStorage[k]||'[]')}catch(e){o[k]=[]}});
+  app.innerHTML=`<div class="card"><h3>Backup / restore progress</h3><p class="small" style="margin:0 0 6px">Your scores, past results and imported cards stay only on this phone. Copy the text below and keep it in a private note, or paste an old backup here to restore it. Restoring replaces the current data.</p><textarea id="bt" style="width:100%;height:140px;font-size:11px">${esc(JSON.stringify(o))}</textarea><button id="bc">Copy backup</button><button class="sec" id="br">Restore from text above</button><div class="small" id="bm"></div></div><button class="sec" id="bk">Back</button>`;
+  $('#bc').onclick=()=>{const t=$('#bt');t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}$('#bm').textContent=ok?'Copied.':'Select the text and copy it by hand.'};
+  $('#br').onclick=()=>{try{const x=JSON.parse($('#bt').value);if(!x||x.app!=='oet-coach')throw 0;keys.forEach(k=>{if(Array.isArray(x[k]))localStorage[k]=JSON.stringify(x[k])});$('#bm').textContent='Restored: '+(x.scores||[]).length+' sessions, '+(x.icards||[]).length+' imported cards.'}catch(e){$('#bm').textContent='This is not a valid backup.'}};
+  $('#bk').onclick=()=>home();window.scrollTo(0,0);
+}
+function videos(){
+  S.mode='vid';
+  const go=u=>{try{Android.openUrl(u)}catch(e){window.open(u,'_blank')}};
+  const items=[['Speaking: Rahma playlist (18 videos: one per criterion, 3-minute prep, Medicine role-play demo)','https://www.youtube.com/playlist?list=PLzeyexxtTSLN-LN4rHhLHOrHSXFaljVEM'],['EduSkills OET channel: Listening, Reading and Writing (Medicine) playlists','https://www.youtube.com/@eduskills/playlists']];
+  app.innerHTML=`<div class="card"><h3>Videos (external)</h3><p class="small" style="margin:0 0 6px">These open on YouTube. They belong to their creators and are not part of this app. Quality is not checked by this app.</p>${items.map((x,i)=>`<div style="margin:8px 0"><div class="small" style="color:var(--ink);margin-bottom:4px">${esc(x[0])}</div><button class="sec" data-v="${i}">Open on YouTube</button></div>`).join('')}</div><button class="sec" id="bk">Back</button>`;
+  document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(items[+b.dataset.v][1]));
+  $('#bk').onclick=()=>home();window.scrollTo(0,0);
+}
+window.goBack=()=>{if(S.mode==='home')return false;if(S.mode==='rp'||S.mode==='eval')return true;clearInterval(S.tmr);home();return true};
+// ---------- self test (CI) ----------
+async function selftest(){
+  const L=m=>console.log('SELFTEST '+m);
+  try{
+    S.card=JSON.parse(JSON.stringify(window.SAMPLE));L('card ok '+S.card.candidate.tasks.length+' tasks');showCandidate();await sleep(7000);roleplay();await sleep(4000);
+    const a=await ttsGemini('Good morning Mr Smith. I am Doctor Elgendy, one of the doctors looking after you. How are you feeling today?');
+    L('doctor audio ok '+a.b64.length);
+    // convert 24k doctor audio as-is: model accepts any rate wav
+    S.voice='gemini';
+    const o1=await patientTurn({b64:a.b64});
+    L('turn1 heard="'+(o1&&o1.heard)+'" reply="'+(o1&&o1.reply)+'"');
+    if(!o1||!o1.reply)throw new Error('no reply');
+    const o2=await patientTurn({text:'I understand you are worried. Tell me more about that. Do you have any questions about going home?'});
+    L('turn2 reply="'+(o2&&o2.reply)+'"');
+    S.audios=[a.b64].map(b=>b); // skip concat of 24k wav (header differs)
+    S.audios=[];
+    const r=await evaluate(S.hist.map(h=>({d:h.doc,p:h.pat})),true);
+    L('eval ok keys='+Object.keys(r).join(',')+' lin='+JSON.stringify(Object.values(r.linguistic).map(v=>v.score)));
+    // live mode
+    S.hist=[];
+    const lv=await new Promise((res)=>{liveOpen(0,st=>res(st),why=>res({fail:why}))});
+    if(lv.fail)throw new Error('live open '+lv.fail);
+    L('live setup ok');
+    const sm2=Android.startStream();await sleep(2500);
+    L('stream start='+sm2+' chunks='+lv.chunks);
+    lv.ws.send(JSON.stringify({realtimeInput:{text:'Good morning Mr Smith, I am Doctor Elgendy. How are you feeling today?'}}));
+    for(let i=0;i<40&&!lv.turnDone;i++)await sleep(500);
+    L('live audioChunks='+lv.out+' turnDone='+!!lv.turnDone+' hist='+JSON.stringify(S.hist).slice(0,300));
+    if(!lv.out||!lv.turnDone)throw new Error('live no audio');
+    await sleep(1500);L('playbackBusy='+Android.playbackBusy());
+    liveStop();
+    // v3 screens
+    library();L('library cards='+document.querySelectorAll('[data-l]').length+' locked='+(document.body.innerText.indexOf('more cards locked')>=0));
+    {const rr=await apiGet(window.API_A,'a=redeem&code=zzzzzzzzzzzzzzzzzzzzzzzz');L('api redeem pending='+!!rr.pending);const cc=await apiGet(window.API_A,'a=cards&token=bad');L('api cards bad token='+cc.error)}
+    home();L('home signin btn='+!!$('#sgn'));mistakes();plan();phrases();quick();clearInterval(S.tmr);videos();importCards();progress();L('v4 screens ok');home();
+    const lib0=allCards()[0];S.card={setting:lib0.setting,roleplayer:lib0.roleplayer,candidate:lib0.candidate,gender:lib0.gender};showCandidate();L('cand gender='+S.gender+' voice='+pv());
+    saveScore(r,'selftest');progress();L('progress svg='+document.querySelectorAll('svg').length+' band='+bandOf(r).band);
+    S.card=JSON.parse(JSON.stringify(window.SAMPLE));
+    // finish in live mode
+    S.hist=[{doc:'Good morning, I am Dr Ahmed. How can I help you today?',pat:'Honestly doctor, I am worried about going home.'}];RPEND=false;S.mode='rp';
+    finish();let wt=0;while(S.mode!=='res'&&wt<110){await sleep(1000);wt++}
+    L('finish mode='+S.mode+' after '+wt+'s len='+app.innerHTML.length);
+    // mic
+    const sm=Android.startRec();await sleep(1500);const w=Android.stopRec();L('mic start='+sm+' wavlen='+(w?w.length:0));
+    showResult(r,S.hist.map(h=>({d:h.doc,p:h.pat})),true);
+    L('PASS');
+  }catch(e){L('FAIL '+e.message)}
+}
+if(location.search.indexOf('selftest')>=0){home();setTimeout(selftest,1000)}else{home();refreshAccess().then(()=>{window.LIB=allCards();if(S.mode==='home')home()})}
+</script><script src="11-web-shim.js"></script></body></html>
