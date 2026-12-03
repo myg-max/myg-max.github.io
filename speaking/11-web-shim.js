@@ -4,7 +4,7 @@
   let stream=null,ctx=null,src=null,proc=null,chunks=[],recording=false,inRate=48000;
   function keyGet(){try{return localStorage.gkey||''}catch(e){return ''}}
   window.GKEY=keyGet();
-  window.API_A=undefined;window.FORM_URL=undefined;
+  window.API_A="https://script.google.com/macros/s/AKfycbzcKrzLqgQt1I8fr0tCAe2jTtKzi_JsK8pgvDNgF19eRf_8LE_Jre3nx98EqIrF6dw2mw/exec";window.API_B="https://script.google.com/macros/s/AKfycbwnjohn1CpcgqslXtEcOKdtJsIiu0R-X8jBewlD7d36j7OnB4OmivJRwTvpfXeXnthKkA/exec";window.FORM_URL="https://docs.google.com/forms/d/e/1FAIpQLSdFRwoU0iUEwkYYXE7l10HFOk3h_pNlRfbKhkcXedJVGamBQg/viewform?usp=pp_url&entry.1614578723=CODEXCODEXCODEXCODEXCODE";
   window.SAMPLE=JSON.parse(JSON.stringify((window.LIB_ORIG||[])[0]||{}));
   window.totalCards=function(){return (window.LIB||[]).length};
   function b64FromBytes(u8){let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s)}
