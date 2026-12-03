@@ -136,8 +136,8 @@ function signIn(){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window.onVisible&&S.mode==='signin')window.onVisible()});
 function accountCard(){
   const full=AUTH.tok&&AUTH.plan==='full';
-  if(!AUTH.tok)return `<div class="card" style="border:2px solid #0f766e"><h3>🔒 Free version: 5 cards</h3><p class="small" style="margin:0 0 6px">All features work on the 5 free cards. Sign in with Google to unlock the full library of ${totalCards()} cards (if your account has full access).</p><button id="sgn">Sign in with Google</button></div>`;
-  return `<div class="card" style="border:2px solid ${full?'#0f766e':'#b45309'}"><h3>${full?'✅ Full access':'Free version: 5 cards'}</h3><p class="small" style="margin:0 0 6px">Signed in as <b>${esc(AUTH.email)}</b>${full?'':'. This account does not have full access yet.'}</p><div class="row"><button class="sec" id="rfr" style="margin:0">Refresh access</button><button class="sec" id="sgo" style="margin:0">Sign out</button></div></div>`;
+  if(!AUTH.tok)return `<div class="card" style="border:2px solid #0f766e"><h3>🔒 Sign in to unlock your full library</h3><p class="small" style="margin:0 0 6px">All features work on the doctor cards here. Sign in with Google to unlock the full library of ${totalCards()} cards (if your account has full access).</p><button id="sgn">Sign in with Google</button></div>`;
+  return `<div class="card" style="border:2px solid ${full?'#0f766e':'#b45309'}"><h3>${full?'✅ Full access':'Sign in to unlock your full library'}</h3><p class="small" style="margin:0 0 6px">Signed in as <b>${esc(AUTH.email)}</b>${full?'':'. This account does not have full access yet.'}</p><div class="row"><button class="sec" id="rfr" style="margin:0">Refresh access</button><button class="sec" id="sgo" style="margin:0">Sign out</button></div></div>`;
 }
 function wireAccount(){
   const a=$('#sgn');if(a)a.onclick=signIn;
