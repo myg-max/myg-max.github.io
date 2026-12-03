@@ -42,11 +42,13 @@
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window.onVisible)window.onVisible()});
   window.addEventListener('pagehide',()=>{});
   // key handling
+  const oAcc=window.accountCard,oWire=window.wireAccount;
   window.accountCard=function(){
     const has=!!keyGet();
-    return `<div class="card" style="border:2px solid ${has?'#0f766e':'#b45309'}"><h3>${has?'Google AI key saved on this device':'Google AI key needed'}</h3><p class="small" style="margin:0 0 6px">Your key stays in this browser only. It is never sent anywhere except to Google. This web version has no live hands-free mode: you speak, tap, and the patient answers. Cards you import stay in this browser.</p><div class="row"><button class="sec" id="keyb">${has?'Change key':'Enter key'}</button>${has?'<button class="sec" id="keyx">Remove key</button>':''}</div></div>`;
+    return (oAcc?oAcc():'')+`<div class="card" style="border:2px solid ${has?'#0f766e':'#b45309'}"><h3>${has?'Google AI key saved on this device':'Google AI key needed'}</h3><p class="small" style="margin:0 0 6px">Your key stays in this browser only. It is never sent anywhere except to Google. Cards you import stay in this browser.</p><div class="row"><button class="sec" id="keyb">${has?'Change key':'Enter key'}</button>${has?'<button class="sec" id="keyx">Remove key</button>':''}</div></div>`;
   };
   window.wireAccount=function(){
+    if(oWire)oWire();
     const b=document.getElementById('keyb'),x=document.getElementById('keyx');
     if(b)b.onclick=()=>askKey();
     if(x)x.onclick=()=>{localStorage.removeItem('gkey');window.GKEY='';home()};
