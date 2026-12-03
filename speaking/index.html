@@ -112,7 +112,7 @@ function rnd(){const a=new Uint8Array(24);crypto.getRandomValues(a);return btoa(
 let signTimer=null;
 function signIn(){
   if(!window.API_A||!window.FORM_URL){alert('Sign-in is not set up yet.');return}
-  const code=rnd();S.mode='signin';let tries=0,done=false;
+  let code=rnd();try{const pc=localStorage.pcode,pt=+localStorage.pcodeT||0;if(pc&&Date.now()-pt<1800000)code=pc;else{localStorage.pcode=code;localStorage.pcodeT=Date.now()}}catch(e){}S.mode='signin';let tries=0,done=false;
   app.innerHTML=`<div class="card"><h3>Sign in with Google</h3><p>A Google form page opens. Choose your Google account, tick the box <b>"Record your email"</b>, tap <b>Submit</b>, then come back to this app.</p><div class="status" id="sst">Waiting for you to submit the form…</div><button class="sec" id="reo">Open the form again</button><button class="sec" id="alt">Try the other sign-in way</button><button class="sec" id="scx">Cancel</button></div>`;
   $('#scx').onclick=()=>{done=true;clearTimeout(signTimer);home()};
   const go=u=>{try{Android.openUrl(u)}catch(e){window.open(u,'_blank')}};
@@ -123,7 +123,7 @@ function signIn(){
     if(done||S.mode!=='signin')return;tries++;
     try{
       const r=await apiGet(window.API_A,'a=redeem&code='+code);
-      if(r.ok){done=true;localStorage.atok=r.token;localStorage.aemail=r.email;localStorage.aplan=r.plan;
+      if(r.ok){done=true;localStorage.removeItem('pcode');localStorage.atok=r.token;localStorage.aemail=r.email;localStorage.aplan=r.plan;
         $('#sst').textContent='Signed in as '+r.email+'. Loading your cards…';
         await refreshAccess();window.LIB=allCards();home();return}
     }catch(e){}
@@ -133,14 +133,24 @@ function signIn(){
   window.onVisible=()=>{if(!done)poll()};
   open();signTimer=setTimeout(poll,4000);
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window.onVisible&&S.mode==='signin')window.onVisible()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window.onVisible&&S.mode==='signin')window.onVisible();else if(!document.hidden)resumeSignIn()});
+async function resumeSignIn(manual){
+  try{
+    const pc=localStorage.pcode,pt=+localStorage.pcodeT||0;
+    if(AUTH.tok||!pc||Date.now()-pt>1800000||!window.API_A){return false}
+    const r=await apiGet(window.API_A,'a=redeem&code='+pc);
+    if(r&&r.ok){localStorage.removeItem('pcode');localStorage.atok=r.token;localStorage.aemail=r.email;localStorage.aplan=r.plan;await refreshAccess();window.LIB=allCards();home();return true}
+  }catch(e){}
+  return false;
+}
+setTimeout(resumeSignIn,800);
 function accountCard(){
   const full=AUTH.tok&&AUTH.plan==='full';
-  if(!AUTH.tok)return `<div class="card" style="border:2px solid #0f766e"><h3>🔒 Sign in to unlock your full library</h3><p class="small" style="margin:0 0 6px">All features work on the doctor cards here. Sign in with Google to unlock the full library of ${totalCards()} cards (if your account has full access).</p><button id="sgn" style="font-size:18px;padding:16px">🔑 Sign in with Google (get all 101 cards)</button></div>`;
+  if(!AUTH.tok)return `<div class="card" style="border:2px solid #0f766e"><h3>🔒 Sign in to unlock your full library</h3><p class="small" style="margin:0 0 6px">All features work on the doctor cards here. Sign in with Google to unlock the full library of ${totalCards()} cards (if your account has full access).</p><button id="sgn" style="font-size:18px;padding:16px">🔑 Sign in with Google (get all 101 cards)</button><button class="sec" id="chk">✔ I already submitted the form: check now</button></div>`;
   return `<div class="card" style="border:2px solid ${full?'#0f766e':'#b45309'}"><h3>${full?'✅ Full access':'Sign in to unlock your full library'}</h3><p class="small" style="margin:0 0 6px">Signed in as <b>${esc(AUTH.email)}</b>${full?'':'. This account does not have full access yet.'}</p><div class="row"><button class="sec" id="rfr" style="margin:0">Refresh access</button><button class="sec" id="sgo" style="margin:0">Sign out</button></div></div>`;
 }
 function wireAccount(){
-  const a=$('#sgn');if(a)a.onclick=signIn;
+  const a=$('#sgn');if(a)a.onclick=signIn;const ck=$('#chk');if(ck)ck.onclick=async()=>{ck.textContent='Checking…';const ok=await resumeSignIn(true);if(!ok){ck.textContent='Not received yet. Tap Sign in again, submit the form, then come back.'}};
   const o=$('#sgo');if(o)o.onclick=()=>signOut();
   const r=$('#rfr');if(r)r.onclick=async()=>{r.textContent='Checking…';await refreshAccess();window.LIB=allCards();home()};
 }
@@ -644,4 +654,20 @@ async function selftest(){
   }catch(e){L('FAIL '+e.message)}
 }
 if(location.search.indexOf('selftest')>=0){home();setTimeout(selftest,1000)}else{home();refreshAccess().then(()=>{window.LIB=allCards();if(S.mode==='home')home()})}
-</script><script src="11-web-shim.js"></script></body></html>
+</script><script src="11-web-shim.js"></script>
+<script>
+// ---------- floating help button ----------
+(function(){
+  const b=document.createElement('button');b.id='helpfab';b.textContent='?';b.setAttribute('aria-label','Help');
+  b.style.cssText='position:fixed;right:14px;bottom:18px;width:54px;height:54px;border-radius:50%;font-size:26px;font-weight:700;padding:0;margin:0;z-index:50;background:var(--teal);color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.35)';
+  const n=document.createElement('div');n.style.cssText='position:fixed;left:12px;right:12px;bottom:84px;background:#0B2A4A;color:#fff;padding:10px 12px;border-radius:10px;font-size:14px;z-index:51;display:none';
+  document.body.appendChild(b);document.body.appendChild(n);
+  b.onclick=()=>{
+    let t='OET Speaking help\nScreen: '+(S.mode||'home');
+    try{if(S.card&&S.card.title)t+='\nCard: '+S.card.title;const h=S.hist||[];if(h.length){const l=h[h.length-1];t+='\nTurns so far: '+h.length+'\nMy last words: '+String(l.doc||'').slice(0,300)+'\nPatient: '+String(l.pat||'').slice(0,200)}}catch(e){}
+    try{navigator.clipboard&&navigator.clipboard.writeText(t)}catch(e){}
+    n.textContent='Copied. Paste your screenshot and send.';n.style.display='block';setTimeout(()=>n.style.display='none',5000);
+    setTimeout(()=>{window.open('https://t.me/instinct_telegram_bot?text='+encodeURIComponent(t),'_blank')},400);
+  };
+})();
+</script></body></html>
