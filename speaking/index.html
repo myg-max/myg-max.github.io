@@ -136,7 +136,7 @@ function signIn(){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window.onVisible&&S.mode==='signin')window.onVisible()});
 function accountCard(){
   const full=AUTH.tok&&AUTH.plan==='full';
-  if(!AUTH.tok)return `<div class="card" style="border:2px solid #0f766e"><h3>🔒 Sign in to unlock your full library</h3><p class="small" style="margin:0 0 6px">All features work on the doctor cards here. Sign in with Google to unlock the full library of ${totalCards()} cards (if your account has full access).</p><button id="sgn">Sign in with Google</button></div>`;
+  if(!AUTH.tok)return `<div class="card" style="border:2px solid #0f766e"><h3>🔒 Sign in to unlock your full library</h3><p class="small" style="margin:0 0 6px">All features work on the doctor cards here. Sign in with Google to unlock the full library of ${totalCards()} cards (if your account has full access).</p><button id="sgn" style="font-size:18px;padding:16px">🔑 Sign in with Google (get all 101 cards)</button></div>`;
   return `<div class="card" style="border:2px solid ${full?'#0f766e':'#b45309'}"><h3>${full?'✅ Full access':'Sign in to unlock your full library'}</h3><p class="small" style="margin:0 0 6px">Signed in as <b>${esc(AUTH.email)}</b>${full?'':'. This account does not have full access yet.'}</p><div class="row"><button class="sec" id="rfr" style="margin:0">Refresh access</button><button class="sec" id="sgo" style="margin:0">Sign out</button></div></div>`;
 }
 function wireAccount(){
@@ -149,7 +149,7 @@ window.LIB=allCards();
 function home(busy,err){
   S.mode='home';clearInterval(S.tmr);
   const hist=JSON.parse(localStorage.results||'[]');
-  app.innerHTML=`<div class="card"><h3>New role-play</h3>
+  app.innerHTML=`${accountCard()}<div class="card"><h3>New role-play</h3>
    <p class="small" style="margin:0 0 6px">Upload the full card (Role-player + Candidate). You will see only the Candidate part. The AI patient uses the other part.</p>
    <button id="up" ${busy?'disabled':''}>📷 Upload card (photo / PDF)</button>
    <button class="nv" id="lib" ${busy?'disabled':''}>📚 Case library (${(window.LIB||[]).length} of ${totalCards()} cards)</button>
@@ -163,7 +163,6 @@ function home(busy,err){
    <button class="sec" id="bkp">💾 Backup / restore progress</button>
    <button class="sec" id="imp">📥 Import cards (pack or photos)</button>
    ${busy?`<div class="status">${esc(busy)}</div>`:''}${err?`<div class="status" style="color:var(--bad)">${esc(err)}</div>`:''}</div>
-   ${accountCard()}
    <div class="card"><h3>Patient voice</h3>
    <div class="row"><button class="${S.voice=='gemini'?'':'sec'}" id="v1">Natural (AI)</button><button class="${S.voice=='phone'?'':'sec'}" id="v2">Phone voice</button></div>
    <p class="small" style="margin:4px 0">Natural voice sounds better but may be slower; it falls back to the phone voice automatically.</p></div>
