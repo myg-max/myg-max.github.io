@@ -382,17 +382,21 @@ function wavFromPcm(b64,rate){const bin=atob(b64),n=bin.length,buf=new Uint8Arra
   for(let i=0;i<n;i++)buf[44+i]=bin.charCodeAt(i);let s='';for(let i=0;i<buf.length;i+=8192)s+=String.fromCharCode.apply(null,buf.subarray(i,i+8192));return btoa(s)}
 async function ttsGemini(text){
   const r=S.card.roleplayer.role||'patient';
-  const j=await gem('tts',[{text:'Say this naturally, like a real '+r+' speaking to their doctor in a hospital, with fitting emotion, at a calm natural pace: '+text}],{timeout:15000,cfg:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:pv()}}}}});
+  const j=await gem('tts',[{text:String(text)}],{timeout:15000,cfg:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:pv()}}}}});
   const p=j.candidates[0].content.parts.find(x=>x.inlineData||x.inline_data);const d=p.inlineData||p.inline_data;
   const mt=d.mimeType||d.mime_type||'';
   return {b64:/L16|pcm/i.test(mt)?wavFromPcm(d.data,+(/rate=(\d+)/.exec(mt)||[0,24000])[1]):d.data,mt};
 }
+function splitTts(t){t=String(t||'').trim();const m=t.match(/[^.!?]+[.!?]+["')\]]*\s*|[^.!?]+$/g)||[t];if(t.length<110||m.length<2)return [t];let a='',i=0;while(i<m.length-1&&a.length<45){a+=m[i];i++}const b=m.slice(i).join('').trim();return b?[a.trim(),b]:[t]}
 async function speak(text){
   if(S.voice==='gemini'){
-    try{const a=await ttsGemini(text);
-      await new Promise((res)=>{const au=new Audio('data:audio/wav;base64,'+a.b64);curAudio=au;au.onended=res;au.onerror=res;au.play().catch(res)});
+    const ch=splitTts(text);let done=0;
+    try{
+      const ps=ch.map(c=>ttsGemini(c));ps.forEach(q=>q.catch(()=>{}));
+      for(let i=0;i<ps.length;i++){const a=await ps[i];
+        await new Promise((res)=>{const au=new Audio('data:audio/wav;base64,'+a.b64);curAudio=au;au.onended=res;au.onerror=res;au.play().catch(res)});done=i+1}
       return;
-    }catch(e){console.log('TTS fallback: '+e.message)}
+    }catch(e){console.log('TTS fallback: '+e.message);text=ch.slice(done).join(' ')||text}
   }
   await new Promise(res=>{ttsRes=res;Android.speak(text);setTimeout(()=>{if(ttsRes===res){ttsRes=null;res()}},30000)});
 }
