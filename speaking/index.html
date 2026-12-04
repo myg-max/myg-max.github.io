@@ -135,13 +135,16 @@ function signIn(){
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window.onVisible&&S.mode==='signin')window.onVisible();else if(!document.hidden)resumeSignIn()});
 async function resumeSignIn(manual){
+  let info='';
   try{
     const pc=localStorage.pcode,pt=+localStorage.pcodeT||0;
-    if(AUTH.tok||!pc||Date.now()-pt>1800000||!window.API_A){return false}
+    if(AUTH.tok){return manual?'Already signed in as '+AUTH.email:false}
+    if(!pc||Date.now()-pt>1800000||!window.API_A){return manual?'NOSTART':false}
     const r=await apiGet(window.API_A,'a=redeem&code='+pc);
     if(r&&r.ok){localStorage.removeItem('pcode');localStorage.atok=r.token;localStorage.aemail=r.email;localStorage.aplan=r.plan;await refreshAccess();window.LIB=allCards();home();return true}
-  }catch(e){}
-  return false;
+    info=r&&r.pending?'PENDING '+pc.slice(0,5):'ERR '+JSON.stringify(r).slice(0,80);
+  }catch(e){info='NET '+(e&&e.message)}
+  return manual?info:false;
 }
 setTimeout(resumeSignIn,800);
 function accountCard(){
@@ -150,7 +153,7 @@ function accountCard(){
   return `<div class="card" style="border:2px solid ${full?'#0f766e':'#b45309'}"><h3>${full?'✅ Full access':'Sign in to unlock your full library'}</h3><p class="small" style="margin:0 0 6px">Signed in as <b>${esc(AUTH.email)}</b>${full?'':'. This account does not have full access yet.'}</p><div class="row"><button class="sec" id="rfr" style="margin:0">Refresh access</button><button class="sec" id="sgo" style="margin:0">Sign out</button></div></div>`;
 }
 function wireAccount(){
-  const a=$('#sgn');if(a)a.onclick=signIn;const ck=$('#chk');if(ck)ck.onclick=async()=>{ck.textContent='Checking…';const ok=await resumeSignIn(true);if(!ok){ck.textContent='Not received yet. Tap Sign in again, submit the form, then come back.'}};
+  const a=$('#sgn');if(a)a.onclick=signIn;const ck=$('#chk');if(ck)ck.onclick=async()=>{ck.textContent='Checking…';const r=await resumeSignIn(true);if(r===true)return;ck.textContent=r==='NOSTART'?'No sign-in is started on this page yet. Tap the green Sign in button first, then submit the form.':(''+r).startsWith('PENDING')?'Not received yet ('+r.slice(8)+'). The form must be submitted from the button on THIS page. Tap Sign in again, submit, come back.':'Problem: '+r};
   const o=$('#sgo');if(o)o.onclick=()=>signOut();
   const r=$('#rfr');if(r)r.onclick=async()=>{r.textContent='Checking…';await refreshAccess();window.LIB=allCards();home()};
 }
