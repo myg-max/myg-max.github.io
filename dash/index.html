@@ -166,6 +166,21 @@ function back(){
 function fmtNow(){
   try{return new Date().toLocaleString('en-GB',{timeZone:'Asia/Kuwait',weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})+' Kuwait time'}catch(e){return new Date().toLocaleString()+' Kuwait time'}
 }
+function applyCounts(all){
+  var totT=0,totF=0;
+  NS.forEach(function(ns){
+    var c=(all&&all[ns])||{};
+    var t=(c.trial||0)+(c.full||0),f=c.full||0;
+    document.querySelectorAll('.cnt-t[data-ns="'+ns+'"]').forEach(function(el){el.textContent=t});
+    document.querySelectorAll('.cnt-f[data-ns="'+ns+'"]').forEach(function(el){el.textContent=f});
+    totT+=t;totF+=f;
+  });
+  document.querySelectorAll('.cnt-tt').forEach(function(el){el.textContent=totT});
+  document.querySelectorAll('.cnt-tf').forEach(function(el){el.textContent=totF});
+  var now=fmtNow();
+  document.getElementById('asOf').textContent='Last read: '+now;
+  document.getElementById('syncTime').textContent=now;
+}
 function loadCounts(){
   var totT=0,totF=0,done=0;
   NS.forEach(function(ns){
@@ -192,13 +207,16 @@ function loadCounts(){
  function tok(){try{return localStorage.getItem(P+'tok')||''}catch(e){return ''}}
  function dev(){try{return localStorage.getItem('gl_dev')||''}catch(e){return ''}}
  function note(t){var s=document.getElementById('dashShell');if(s)s.innerHTML='<p style="text-align:center;color:#5c6a7c;font-family:sans-serif;padding:40px 16px">'+t+'</p>'}
+ function dashFetch(){return fetch(API+'?a=dashdata&ns=dash&token='+encodeURIComponent(tok())+'&d='+encodeURIComponent(dev()),{redirect:'follow'}).then(function(r){return r.json()})}
+ function refreshCounts(){dashFetch().then(function(r){if(r&&r.ok&&r.counts)applyCounts(r.counts)}).catch(function(){})}
  function boot(){
-  if(!tok()||document.getElementById('glgate'))return setTimeout(boot,700);
-  fetch(API+'?a=dashdata&ns=dash&token='+encodeURIComponent(tok())+'&d='+encodeURIComponent(dev()),{redirect:'follow'})
-   .then(function(r){return r.json()}).then(function(r){
+  if(!tok())return setTimeout(boot,700);
+  dashFetch().then(function(r){
     if(r&&r.ok&&r.html){
+      var g=document.getElementById('glgate');if(g)g.remove();
       document.getElementById('dashShell').innerHTML=r.html;
-      loadCounts();setInterval(loadCounts,15*60*1000);
+      if(r.counts){applyCounts(r.counts)}else{loadCounts()}
+      setInterval(refreshCounts,15*60*1000);
     }else if(r&&r.error==='denied'){note('This dashboard is private to the owner.')}
     else{setTimeout(boot,1500)}
    }).catch(function(){setTimeout(boot,3000)});
