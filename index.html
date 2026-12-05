@@ -87,7 +87,7 @@
   <div class="grid">
     <a class="card" href="https://myg-max.github.io/guidelines/">
       <span class="chip" style="background:var(--c17)"></span><span class="tag" style="color:var(--c17)">Library</span>
-      <h3>My Guidelines</h3>
+      <h3 id="mg-title">My Guidelines</h3>
       <p>The full O&amp;G guideline library: every NICE guideline, RCOG Green-top, TOG article, Scientific Impact Paper and patient-information leaflet in one searchable place, each with key points and a link to the official source.</p>
     </a>
     <a class="card k1" href="https://myg-max.github.io/guidelines/1-pregnancy-breastfeeding-drug-reference.html">
@@ -181,5 +181,10 @@
     <p>Clinical tools are reference and training aids; always follow the current guideline and your local protocol.</p>
   </footer>
 </div>
+<script src="/3-watch-this.js"></script>
+<script>
+WT.mount({after:'.intro', src:'/promo/1-my-guidelines.mp4', poster:'/promo/2-my-guidelines.jpg', size:'big', sub:'A 1-minute video about each tool'});
+WT.mount({after:'#mg-title', src:'/promo/1-my-guidelines.mp4', poster:'/promo/2-my-guidelines.jpg', size:'small'});
+</script>
 </body>
 </html>
