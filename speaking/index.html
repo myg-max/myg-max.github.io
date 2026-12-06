@@ -671,7 +671,7 @@ if(location.search.indexOf('selftest')>=0){home();setTimeout(selftest,1000)}else
     try{if(S.card&&S.card.title)t+='\nCard: '+S.card.title;const h=S.hist||[];if(h.length){const l=h[h.length-1];t+='\nTurns so far: '+h.length+'\nMy last words: '+String(l.doc||'').slice(0,300)+'\nPatient: '+String(l.pat||'').slice(0,200)}}catch(e){}
     try{navigator.clipboard&&navigator.clipboard.writeText(t)}catch(e){}
     n.textContent='Copied. Paste your screenshot and send.';n.style.display='block';setTimeout(()=>n.style.display='none',5000);
-    setTimeout(()=>{window.open('https://wa.me/96560604394?text='+encodeURIComponent(t),'_blank')},400);
+    setTimeout(()=>{location.href='mailto:mostafa.elgendy.obgyn@gmail.com?subject='+encodeURIComponent('Speaking practice help')+'&body='+encodeURIComponent(t)},400);
   };
 })();
 </script></body></html>
