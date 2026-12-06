@@ -112,6 +112,10 @@ body{background:#05070d;font:15px/1.5 -apple-system,'Segoe UI',system-ui,sans-se
 #ptrIn.on{transform:translateY(0)}
 #ptrSpin{width:14px;height:14px;border:2px solid #3b82f6;border-top-color:transparent;border-radius:50%;animation:ptrrot .7s linear infinite}
 @keyframes ptrrot{to{transform:rotate(360deg)}}
+.nd-applist{display:grid;gap:6px;margin-top:10px}
+.nd-approw{padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.nd-approw .nd-name{font-size:14px;line-height:20px}
+.nd-approw .nd-detail{font-size:12px;line-height:18px;margin-top:0}
 </style>
 </head>
 <body>
@@ -238,9 +242,9 @@ function overviewMain(){
    +'<button type="button" class="nd-tile is-waiting is-action" data-go="waiting"><b>'+(D.waiting||[]).length+'</b><span>Waiting on you</span></button>'
    +'<button type="button" class="nd-tile is-done is-action" data-go="done"><b>'+(D.done||[]).length+'</b><span>Done</span></button>'
    +'<button type="button" class="nd-tile is-action" data-go="paid"><b>↗</b><span>Paid applications</span></button></div>'
-   +'<section><h3 class="nd-plat-h">My applications</h3><div class="nd-list" style="margin-top:10px">'
+   +'<section><h3 class="nd-plat-h">My applications</h3><div class="nd-applist">'
    +APPS.map(function(a){var det=a.d; if(!det){var ac=appCounts(a.k,c);det='جرّبوا '+ac.t+' · دفعوا '+ac.f}
-     return '<div class="nd-item is-running"><div class="nd-name"><a class="nd-app-link" href="'+a.h+'" target="_blank" rel="noopener noreferrer">'+esc(a.n)+'</a></div><div class="nd-detail">'+esc(det)+'</div></div>'}).join('')
+     return '<div class="nd-approw"><div class="nd-name"><a class="nd-app-link" href="'+a.h+'" target="_blank" rel="noopener noreferrer">'+esc(a.n)+'</a></div><div class="nd-detail">'+esc(det)+'</div></div>'}).join('')
    +'</div></section>'
    +'<div class="nd-btns"><a class="nd-btn" href="https://myg-max.github.io/guidelines/all-admin.html" target="_blank" rel="noopener noreferrer">Settings</a>'
    +'<button type="button" class="nd-btn nd-promo" data-go="promo">Promo videos</button></div>'
