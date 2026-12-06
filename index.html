@@ -8,12 +8,12 @@
   :root{
     --bg:#f4f6f9; --surface:#ffffff; --ink:#16202e; --muted:#5c6a7c; --line:#dde3ec;
     --navy:#14284b; --teal:#0e8f86;
-    --c1:#1a7f4b; --c2:#0e8f86; --c3:#14284b; --c4:#5b2a86; --c5:#8f1d3a; --c6:#1e40af; --c7:#a21c5b; --c8:#c2410c; --c9:#92580a; --c10:#8a5a2b; --c11:#3b3a8f; --c12:#566b0e; --c13:#3f4a5a; --c16:#164e63;--c17:#0e7490;--c18:#7c3aed;
+    --c1:#1a7f4b; --c2:#0e8f86; --c3:#14284b; --c4:#5b2a86; --c5:#8f1d3a; --c6:#1e40af; --c7:#a21c5b; --c8:#c2410c; --c9:#92580a; --c10:#8a5a2b; --c11:#3b3a8f; --c12:#566b0e; --c13:#3f4a5a; --c16:#164e63;--c17:#0e7490;--c18:#7c3aed;--c19:#b91c1c;
     --radius:14px; --shadow:0 1px 3px rgba(16,28,46,.08),0 10px 28px rgba(16,28,46,.06);
   }
   @media (prefers-color-scheme: dark){
     :root{ --bg:#0e141c; --surface:#16202e; --ink:#e7edf5; --muted:#9dabb9; --line:#2a3648;
-      --c1:#4cc983; --c2:#3ec9bd; --c3:#7ea2f5; --c4:#c9a2ef; --c5:#f08aa4; --c6:#7ea2f5; --c7:#f06ba8; --c8:#fb923c; --c9:#d29a3f; --c10:#d8a366; --c11:#a9a7ff; --c12:#b7d15a; --c13:#9fb0c8; --c16:#67e8f9; --navy:#e7edf5; }
+      --c1:#4cc983; --c2:#3ec9bd; --c3:#7ea2f5; --c4:#c9a2ef; --c5:#f08aa4; --c6:#7ea2f5; --c7:#f06ba8; --c8:#fb923c; --c9:#d29a3f; --c10:#d8a366; --c11:#a9a7ff; --c12:#b7d15a; --c13:#9fb0c8; --c16:#67e8f9; --c19:#f87171; --navy:#e7edf5; }
   }
   *{ box-sizing:border-box; }
   body{ margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
@@ -69,7 +69,9 @@
   a.card.k10{ font-family:Georgia,"Times New Roman",serif; background:rgba(138,90,43,.07); border:1px solid rgba(138,90,43,.4); border-left:6px solid var(--c10); border-radius:2px 12px 12px 2px; }
   a.card.k10 h3{ color:var(--c10); font-size:1.08rem; font-style:normal; }
   a.card.k10 .tag{ font-style:italic; font-size:.76rem; }
-  a.card.k16{ font-family:'Trebuchet MS',Verdana,system-ui,sans-serif; background:rgba(22,78,99,.07); border:1px solid rgba(22,78,99,.35); border-right:5px solid var(--c16); border-radius:12px 4px 4px 12px; }
+  a.card.k17{ font-family:"Segoe UI",system-ui,sans-serif; background:rgba(185,28,28,.06); border:1px solid rgba(185,28,28,.4); border-top:5px solid var(--c19); border-radius:4px; }
+.k17 h3{ color:var(--c19); }
+.k16{ font-family:'Trebuchet MS',Verdana,system-ui,sans-serif; background:rgba(22,78,99,.07); border:1px solid rgba(22,78,99,.35); border-right:5px solid var(--c16); border-radius:12px 4px 4px 12px; }
   a.card.k16 h3{ color:var(--c16); }
   a.card.k15{ font-family:'Segoe UI',system-ui,sans-serif; background:#0f1722; border:1px solid #2a3648; border-top:5px solid #ffd23f; border-radius:12px 12px 4px 4px; }
   a.card.k15 h3{ color:#fff; }
@@ -229,6 +231,12 @@
       <p>Every FIGO stage and sub-stage for cervix, endometrium, ovary / tube / peritoneum, vulva, vagina and GTN — each with its edition, per-sub-stage schematic diagrams (60 panels) and a WHO prognostic score calculator.</p>
       <div class="act"><span id="wt-cancer-staging"></span><a class="open" href="https://myg-max.github.io/guidelines/8-gynaecological-cancer-staging.html">Open</a><a class="req" href="https://wa.me/96560604394?text=I+would+like+access+to+Gynaecological+Cancer+Staging" target="_blank" rel="noopener">Request access</a></div>
     </div>
+    <div class="card k17">
+      <span class="chip" style="background:var(--c19)"></span><span class="tag" style="color:var(--c19)">Reference</span>
+      <h3>Obstetric &amp; Gynaecological Emergencies</h3>
+      <p>Step-by-step emergency checklists with a built-in timer: recognise it, tick each step as you do it, keep monitoring. Steps follow RCOG Green-top and NICE guidance.</p>
+      <div class="act"><a class="open" href="https://myg-max.github.io/guidelines/14-obstetric-emergency-algorithms.html">Open</a><a class="req" href="https://wa.me/96560604394?text=I+would+like+access+to+Obstetric+%26+Gynaecological+Emergencies" target="_blank" rel="noopener">Request access</a></div>
+    </div>
     <div class="card">
       <span class="chip" style="background:#1e3a8a"></span><span class="tag" style="color:#1e3a8a">Logbook</span>
       <h3>Case Log for O&amp;G Procedures</h3>
@@ -245,7 +253,7 @@
 </div>
 <script src="/watch-this.js"></script>
 <script>
-WT.mount({after:'.intro', src:'/promo/link-vs-app-en.mp4', poster:'/promo/thumb-link-vs-app-en.jpg', size:'big', sub:'Video'});
+WT.mount({after:'.intro', src:'/promo/link-vs-app-ar.mp4', poster:'/promo/thumb-link-vs-app-ar.jpg', size:'big', sub:'Video'});
 WT.mount({after:'#wt-my-guidelines', src:'/promo/my-guidelines.mp4', poster:'/promo/my-guidelines.jpg', size:'small'});
 WT.mount({after:'#wt-drugs-pbf', src:'/promo/drugs-pbf.mp4', poster:'/promo/drugs-pbf.jpg', size:'small'});
 WT.mount({after:'#wt-vte-calculator', src:'/promo/vte-calculator.mp4', poster:'/promo/vte-calculator.jpg', size:'small'});
