@@ -116,6 +116,11 @@ body{background:#05070d;font:15px/1.5 -apple-system,'Segoe UI',system-ui,sans-se
 .nd-approw{padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
 .nd-approw .nd-name{font-size:14px;line-height:20px}
 .nd-approw .nd-detail{font-size:12px;line-height:18px;margin-top:0}
+.nd-tiles.nd-six{grid-template-columns:repeat(3,1fr);gap:8px}
+.nd-six .nd-tile{border-radius:16px;padding:10px}
+.nd-six .nd-tile b{font-size:24px;line-height:28px}
+.nd-six .nd-tile span{margin-top:4px;font-size:11px;line-height:15px}
+.nd-six .nd-total-note{display:block;margin-top:2px;font-size:9px;line-height:12px;color:#66738c}
 </style>
 </head>
 <body>
@@ -131,7 +136,7 @@ body{background:#05070d;font:15px/1.5 -apple-system,'Segoe UI',system-ui,sans-se
     <div class="nd-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 12 7 12 10 5 14 19 17 12 21 12"/></svg></div>
     <div><h1 class="nd-title">Dashboard</h1></div>
   </div>
-  <div class="nd-sync"><span class="nd-dot"></span><span>Last updates</span><b id="syncTime">…</b><em>Updated every 15 min. Close and reopen the link to see the latest</em></div>
+  <div class="nd-sync"><span class="nd-dot"></span><span>Last updates</span><b id="syncTime">…</b><span id="lastFetch" style="color:#7f8aa3;font-size:12px"></span><em>Pull down to refresh</em></div>
   <div class="nd-tabs" role="tablist">
     <button type="button" role="tab" id="tabOverview" class="nd-tab is-on" aria-selected="true">Overview</button>
     <button type="button" role="tab" id="tabStats" class="nd-tab" aria-selected="false">Statistics</button>
@@ -154,7 +159,7 @@ function tok(){return lsg('gl_tok')}
 function devId(){try{if(!LS.gl_dev){var a=new Uint8Array(12);crypto.getRandomValues(a);LS.gl_dev='d'+btoa(String.fromCharCode.apply(null,a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'')}}catch(e){if(!LS.gl_dev)LS.gl_dev='d'+Math.random().toString(36).slice(2)+Date.now().toString(36)}return LS.gl_dev}
 function rnd(){var a=new Uint8Array(24);crypto.getRandomValues(a);return btoa(String.fromCharCode.apply(null,a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'')}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function api(qs){return fetch(API+'?'+qs,{redirect:'follow',cache:'no-store'}).then(function(r){return r.json()})}
+function api(qs){return fetch(API+'?'+qs+'&_='+Date.now(),{redirect:'follow',cache:'no-store'}).then(function(r){return r.json()})}
 
 /* ---------- data ---------- */
 var D=null, MG_LIVE=null;
@@ -233,15 +238,14 @@ var PLATFORMS=[
 function overviewMain(){
   var c=counts(),runN=(D.running||[]).length+(D.watching||[]).length;
   var h='<h2 class="nd-h2">Overview</h2>'
-   +'<div class="nd-tiles nd-subs-totals">'
+   +'<div class="nd-tiles nd-six">'
    +'<div class="nd-tile"><b>'+c.totT+'</b><span>جرّبوا</span><small class="nd-total-note">مجموع حسابات التطبيقات</small></div>'
-   +'<div class="nd-tile"><b>'+c.totF+'</b><span>دفعوا</span><small class="nd-total-note">مجموع حسابات التطبيقات</small></div></div>'
-   +'<p class="nd-total-caption">الإجمالي مجموع حسابات التطبيقات، وليس أشخاصًا فريدين.</p>'
-   +'<div class="nd-tiles">'
-   +'<button type="button" class="nd-tile is-running is-action" data-go="running"><b>'+runN+'</b><span>Running &amp; watching</span></button>'
+   +'<div class="nd-tile"><b>'+c.totF+'</b><span>دفعوا</span><small class="nd-total-note">مجموع حسابات التطبيقات</small></div>'
+   +'<button type="button" class="nd-tile is-action" data-go="paid"><b>↗</b><span>Paid applications</span></button>'
    +'<button type="button" class="nd-tile is-waiting is-action" data-go="waiting"><b>'+(D.waiting||[]).length+'</b><span>Waiting on you</span></button>'
-   +'<button type="button" class="nd-tile is-done is-action" data-go="done"><b>'+(D.done||[]).length+'</b><span>Done</span></button>'
-   +'<button type="button" class="nd-tile is-action" data-go="paid"><b>↗</b><span>Paid applications</span></button></div>'
+   +'<button type="button" class="nd-tile is-running is-action" data-go="running"><b>'+runN+'</b><span>Running &amp; watching</span></button>'
+   +'<button type="button" class="nd-tile is-done is-action" data-go="done"><b>'+(D.done||[]).length+'</b><span>Done</span></button></div>'
+   +'<p class="nd-total-caption">الإجمالي مجموع حسابات التطبيقات، وليس أشخاصًا فريدين.</p>'
    +'<section><h3 class="nd-plat-h">My applications</h3><div class="nd-applist">'
    +APPS.map(function(a){var det=a.d; if(!det){var ac=appCounts(a.k,c);det='جرّبوا '+ac.t+' · دفعوا '+ac.f}
      return '<div class="nd-approw"><div class="nd-name"><a class="nd-app-link" href="'+a.h+'" target="_blank" rel="noopener noreferrer">'+esc(a.n)+'</a></div><div class="nd-detail">'+esc(det)+'</div></div>'}).join('')
@@ -322,13 +326,13 @@ function render(){
   wire();
 }
 function loadLive(){
-  fetch(API+'?a=count',{redirect:'follow',cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+  fetch(API+'?a=count&_='+Date.now(),{redirect:'follow',cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
     if(j&&j.ok&&j.counts){MG_LIVE=(j.counts.trial||0)+(j.counts.full||0);if(D)render()}
   }).catch(function(){});
 }
 function loadData(first){
   return api('a=dashget&tok='+encodeURIComponent(tok())).then(function(r){
-    if(r&&r.ok&&r.data){D=r.data;document.getElementById('gate').hidden=true;document.getElementById('panel').hidden=false;render();if(first)loadLive();return true}
+    if(r&&r.ok&&r.data){D=r.data;document.getElementById('gate').hidden=true;document.getElementById('panel').hidden=false;render();var lf=document.getElementById('lastFetch');if(lf)lf.textContent='· Refreshed '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});if(first)loadLive();return true}
     if(r&&r.error==='denied'){showGate('denied');return false}
     return false;
   }).catch(function(){return false});
