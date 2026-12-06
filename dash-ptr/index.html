@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Dashboard | Dr. Mostafa ElGendy, MRCOG</title>
+<style>
+html,body{margin:0;min-height:100%}
+body{background:#05070d;font:15px/1.5 -apple-system,'Segoe UI',system-ui,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:0 10px 30px}
+
+.nd-panel{--c-run:#3ecf8e;--c-wait:#f5c518;--c-done:#5ba8ff;--c-plum:#b58cff;position:relative;overflow:hidden;color:#eef1f7;border-radius:28px;padding:20px 16px 24px;margin-top:8px;background:radial-gradient(120% 60% at 100% 0%,rgba(110,80,220,.28),transparent 60%),radial-gradient(90% 50% at 0% 100%,rgba(30,150,200,.18),transparent 60%),#070d1a}
+.nd-head{display:flex;align-items:center;gap:14px}
+.nd-icon{flex:none;width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(135deg,#4f8cff,#c04bd8);box-shadow:0 8px 24px rgba(120,80,230,.35)}
+.nd-title{margin:0;font-size:25px;line-height:34px;font-weight:600;color:#fff}
+.nd-sync{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0 14px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-size:13px;line-height:20px;color:#b4bdd0}
+.nd-sync b{font-weight:500;color:#e8ecf5}
+.nd-sync em{flex-basis:100%;font-style:normal;color:#8d99b1;font-size:12px}
+.nd-dot{width:9px;height:9px;border-radius:50%;background:#3ecf8e;box-shadow:0 0 0 4px rgba(62,207,142,.18)}
+.nd-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:6px;border-radius:22px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.nd-tab{flex:1 1 auto;min-height:44px;padding:0 18px;border-radius:16px;border:1px solid transparent;background:transparent;color:#c3cbdd;font:inherit;font-size:15px;cursor:pointer;white-space:nowrap}
+.nd-tab.is-on{color:#fff;font-weight:600;background:linear-gradient(135deg,rgba(79,140,255,.45),rgba(192,75,216,.4));border-color:rgba(255,255,255,.22)}
+.nd-h2{margin:26px 0 4px;font-size:26px;line-height:34px;font-weight:600;color:#fff}
+.nd-sub{margin:0 0 16px;font-size:14px;line-height:22px;color:#98a4bb}
+.nd-tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.nd-total-note{display:block;margin-top:3px;font-size:10px;line-height:14px;color:#8d99b1}
+.nd-total-caption{margin:4px 0 12px;font-size:11px;line-height:16px;color:#8d99b1}
+.nd-subs-totals .nd-tile{min-width:0}
+.nd-subs-totals .nd-tile b{font-size:32px;line-height:36px}
+.nd-tile{border-radius:22px;padding:14px 14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.nd-tile b{display:block;font-size:36px;line-height:40px;font-weight:700;letter-spacing:-.5px;background:linear-gradient(135deg,#6aa8ff,#c78bff);-webkit-background-clip:text;background-clip:text;color:transparent;text-align:start}
+.nd-tile span{display:block;margin-top:8px;font-size:13px;line-height:20px;color:#a3aec4}
+.nd-tile.is-running b{background:linear-gradient(135deg,#3ecf8e,#7ee7c0);-webkit-background-clip:text;background-clip:text}
+.nd-tile.is-waiting b{background:linear-gradient(135deg,#f5c518,#ffe27a);-webkit-background-clip:text;background-clip:text}
+.nd-tile.is-done b{background:linear-gradient(135deg,#5ba8ff,#9bd0ff);-webkit-background-clip:text;background-clip:text}
+.nd-tile.is-action{appearance:none;-webkit-appearance:none;font-family:inherit;color:inherit;cursor:pointer;width:100%;text-align:inherit}
+.nd-btns{display:grid;gap:10px;margin-top:18px}
+.nd-btn{text-align:center;display:flex;align-items:center;justify-content:center;min-height:50px;padding:0 18px;border-radius:999px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:16px;font-weight:600;text-decoration:none;font-family:inherit;cursor:pointer;box-sizing:border-box;width:100%}
+.nd-promo{margin-top:14px;min-height:58px;font-size:18px;font-weight:700;background:linear-gradient(135deg,#6d5df6,#b45cf0);border-color:transparent}
+.nd-group{margin-top:22px}
+.nd-group-h{margin:0 0 10px;padding-bottom:10px;font-size:19px;font-weight:500;border-bottom:1px solid rgba(255,255,255,.14)}
+.nd-group-h small{font-size:13px;color:#98a4bb}
+.nd-group.is-running .nd-group-h{color:var(--c-run);border-bottom-color:var(--c-run)}
+.nd-group.is-waiting .nd-group-h{color:var(--c-wait);border-bottom-color:var(--c-wait)}
+.nd-group.is-done .nd-group-h{color:var(--c-done);border-bottom-color:var(--c-done)}
+.nd-list{display:grid;gap:10px}
+.nd-item{padding:14px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-inline-start:3px solid #888}
+.nd-item.is-running{border-inline-start-color:var(--c-run)}
+.nd-item.is-waiting{border-inline-start-color:var(--c-wait)}
+.nd-item.is-done{border-inline-start-color:var(--c-done)}
+.nd-item-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.nd-chip{display:inline-block;padding:2px 12px;border-radius:999px;border:1px solid currentColor;font-size:12px;line-height:20px}
+.nd-chip.is-running{color:var(--c-run)}
+.nd-chip.is-done{color:var(--c-done)}
+.nd-chip.is-waiting{background:var(--c-wait);border-color:var(--c-wait);color:#17151a;font-weight:600}
+.nd-cancel{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:64px;padding:0 14px;border-radius:999px;border:1px solid rgba(237,49,62,.7);color:#ff6b73;font-size:13px;text-decoration:none;margin-block:-8px}
+.nd-name{font-weight:600;font-size:15px;line-height:24px;color:#fff}
+.nd-app-link{color:#fff;text-decoration:none}
+.nd-app-link:hover{text-decoration:underline}
+.nd-detail{font-size:13px;line-height:20px;color:#a3aec4;margin-top:2px}
+.nd-plat-h{margin:22px 0 0;font-size:18px;font-weight:500;color:var(--c-plum)}
+.nd-pair{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px;align-items:stretch}
+.nd-pair>.nd-btn{width:100%;min-width:0;padding:0 10px}
+.nd-app-counts{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:92px}
+.nd-app-counts .nd-cnt{width:auto;min-width:0;min-height:50px}
+.nd-app-counts .nd-cnt b{font-size:15px}
+.nd-app-counts .nd-cnt span{font-size:9px;white-space:nowrap}
+.nd-cnt{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:50px;border-radius:18px;background:rgba(167,139,250,.14);border:1px solid rgba(167,139,250,.35);color:#fff}
+.nd-cnt b{font-size:18px;line-height:1}
+.nd-cnt span{font-size:10px;color:#c3cbdd;margin-top:3px;text-align:center}
+.nd-admin-squares{display:grid;grid-template-columns:1fr;gap:0;width:100%;margin:0 0 18px;direction:rtl}
+.nd-admin-total-box{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border-radius:18px;background:rgba(167,139,250,.10);border:1px solid rgba(167,139,250,.3)}
+.nd-admin-total-box .nd-cnt{width:auto;min-height:64px}
+.nd-admin-total-box .nd-cnt b{font-size:24px}
+.nd-admin-total-box .nd-cnt span{font-size:13px}
+.nd-admin-total-box small{grid-column:1 / -1;text-align:center;font-size:10px;color:#8d99b1}
+.nd-oet-links{display:grid;gap:10px;margin-top:4px}
+.nd-contact{margin-top:18px;text-align:center;color:#c3cbdd;font-size:14px;direction:ltr}
+.nd-contact a{color:#c4b5fd;font-weight:600;word-break:break-all}
+.nd-back{display:block;width:100%;margin:14px 0 4px;min-height:44px;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#c3cbdd;font:inherit;font-size:15px;cursor:pointer;text-align:center}
+.nd-line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;margin-top:10px;border-radius:18px;border:1px solid var(--lc);background:var(--lb)}
+.nd-line.is-yt{--lc:rgba(255,95,85,.35);--lb:rgba(255,95,85,.08);--la:#ff7a70}
+.nd-line.is-fb{--lc:rgba(70,130,255,.35);--lb:rgba(70,130,255,.08);--la:#6fa8ff}
+.nd-line.is-li{--lc:rgba(40,200,185,.35);--lb:rgba(40,200,185,.08);--la:#3fd3c6}
+.nd-line-h{display:flex;flex-direction:column;min-width:64px}
+.nd-line-h b{font-size:15px;font-weight:600;color:var(--la)}
+.nd-line-h small{font-size:11px;color:#8d98ae}
+.nd-line-v{display:flex;gap:14px;flex-wrap:nowrap}
+.nd-line-i{display:flex;flex-direction:column;align-items:flex-start}
+.nd-line-i b{font-size:20px;line-height:24px;font-weight:700;color:var(--la)}
+.nd-line-i span{font-size:11px;line-height:14px;color:#a3aec4;white-space:nowrap}
+.nd-promo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:16px}
+.nd-promo-card{overflow:hidden;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);padding:12px}
+.nd-promo-card video{display:block;width:100%;aspect-ratio:9/16;max-height:460px;object-fit:contain;background:#02050b;border-radius:12px}
+.nd-promo-card h3{margin:10px 0 4px;font-size:16px;color:#fff}
+.nd-promo-card p{margin:0 0 8px;font-size:13px;line-height:20px;color:#a3aec4}
+.nd-promo-card a{display:inline-block;color:#c4b5fd;font-size:13px}
+.nd-paybox{margin-top:10px}
+.nd-paymsg{margin:0 0 12px;white-space:pre-wrap;word-break:break-word;font:inherit;font-size:14px;line-height:22px;color:#e8ecf5}
+.nd-copy{width:100%;box-sizing:border-box}
+#gate{position:fixed;inset:0;z-index:99;background:#05070d;display:flex;align-items:flex-start;justify-content:center;padding:60px 16px;color:#eef1f7}
+#gate[hidden]{display:none}
+#gate .box{max-width:420px;width:100%;border-radius:22px;padding:24px 20px;text-align:center;background:radial-gradient(120% 60% at 100% 0%,rgba(110,80,220,.28),transparent 60%),#070d1a;border:1px solid rgba(255,255,255,.1)}
+#gate h1{margin:0 0 4px;font-size:22px;color:#fff}
+#gate p{font-size:15px;line-height:1.6;margin:10px 0;color:#b4bdd0}
+#gate button{font:inherit;font-size:16px;font-weight:700;border:0;border-radius:12px;padding:14px 16px;width:100%;margin:8px 0;background:linear-gradient(135deg,#6d5df6,#b45cf0);color:#fff;cursor:pointer}
+#gate .st{font-size:13px;color:#8d99b1;min-height:20px;margin-top:8px}
+
+#ptr{position:fixed;top:0;left:0;right:0;display:flex;justify-content:center;pointer-events:none;z-index:60}
+#ptrIn{margin-top:8px;padding:8px 16px;border-radius:20px;background:#101828;color:#dbe4f3;font-size:.85rem;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.4);display:flex;align-items:center;gap:8px;transform:translateY(-60px);transition:transform .18s ease;opacity:.98}
+#ptrIn.on{transform:translateY(0)}
+#ptrSpin{width:14px;height:14px;border:2px solid #3b82f6;border-top-color:transparent;border-radius:50%;animation:ptrrot .7s linear infinite}
+@keyframes ptrrot{to{transform:rotate(360deg)}}
+.nd-applist{display:grid;gap:6px;margin-top:10px}
+.nd-approw{padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.nd-approw .nd-name{font-size:14px;line-height:20px}
+.nd-approw .nd-detail{font-size:12px;line-height:18px;margin-top:0}
+</style>
+</head>
+<body>
+<div id="ptr"><div id="ptrIn"><span id="ptrSpin" hidden></span><span id="ptrTxt">Pull to refresh</span></div></div>
+<div id="gate" hidden><div class="box">
+  <h1>Dashboard</h1>
+  <p id="gmsg">This page is private. Sign in as the owner to open it.</p>
+  <button id="gsign">Sign in</button>
+  <div class="st" id="gst">A sign-in page opens. Submit it, then come back here.</div>
+</div></div>
+<div class="wrap"><div class="nd-panel" id="panel" hidden>
+  <div class="nd-head">
+    <div class="nd-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 12 7 12 10 5 14 19 17 12 21 12"/></svg></div>
+    <div><h1 class="nd-title">Dashboard</h1></div>
+  </div>
+  <div class="nd-sync"><span class="nd-dot"></span><span>Last updates</span><b id="syncTime">…</b><span id="lastFetch" style="color:#7f8aa3;font-size:12px"></span><em>Pull down to refresh</em></div>
+  <div class="nd-tabs" role="tablist">
+    <button type="button" role="tab" id="tabOverview" class="nd-tab is-on" aria-selected="true">Overview</button>
+    <button type="button" role="tab" id="tabStats" class="nd-tab" aria-selected="false">Statistics</button>
+  </div>
+  <div id="viewOverview">
+    <div id="panelMain"></div>
+    <div id="panelSub" hidden></div>
+  </div>
+  <div id="viewStats" hidden></div>
+</div></div>
+<script>
+var API='https://script.google.com/macros/s/AKfycbxaKSJAF0WZFVxUiuavQEh4w2z0sk0lrcqqThx88uQjosZr246Ew0fvU_yDyJN9BTmcNw/exec';
+var SELF='https://myg-max.github.io/dashboard/';
+var SIGNIN='https://myg-max.github.io/guidelines/signin.html';
+var LS=window.localStorage;
+function lsg(k){try{return LS.getItem(k)||''}catch(e){return ''}}
+function lss(k,v){try{LS.setItem(k,v)}catch(e){}}
+function lsd(k){try{LS.removeItem(k)}catch(e){}}
+function tok(){return lsg('gl_tok')}
+function devId(){try{if(!LS.gl_dev){var a=new Uint8Array(12);crypto.getRandomValues(a);LS.gl_dev='d'+btoa(String.fromCharCode.apply(null,a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'')}}catch(e){if(!LS.gl_dev)LS.gl_dev='d'+Math.random().toString(36).slice(2)+Date.now().toString(36)}return LS.gl_dev}
+function rnd(){var a=new Uint8Array(24);crypto.getRandomValues(a);return btoa(String.fromCharCode.apply(null,a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'')}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function api(qs){return fetch(API+'?'+qs+'&_='+Date.now(),{redirect:'follow',cache:'no-store'}).then(function(r){return r.json()})}
+
+/* ---------- data ---------- */
+var D=null, MG_LIVE=null;
+function counts(){
+  var a=(D&&D.apps)||{};
+  var mg=MG_LIVE!=null?MG_LIVE:(a.my_guidelines_trial||0)+(a.my_guidelines_paid||0);
+  var mgPaid=a.my_guidelines_paid||0;
+  var qb=a.qb_part2_trial||0,qbPaid=a.qb_part2_paid||0;
+  var ot=a.other_apps_trial||0,otPaid=a.other_apps_paid||0;
+  return {mg:mg,mgPaid:mgPaid,qb:qb,qbPaid:qbPaid,totT:mg+qb+ot,totF:mgPaid+qbPaid+otPaid};
+}
+function item(t,kind,chip,cancel){
+  var c=cancel&&kind!=='done'?'<a class="nd-cancel" href="'+esc(cancel)+'" target="_blank" rel="noopener noreferrer">Cancel</a>':'';
+  return '<div class="nd-item is-'+kind+'"><div class="nd-item-top"><span class="nd-chip is-'+kind+'">'+chip+'</span>'+c+'</div><div class="nd-name">'+esc(t.name)+'</div>'+(t.detail?'<div class="nd-detail">'+esc(t.detail)+'</div>':'')+'</div>';
+}
+function group(title,list,kind,chip){
+  if(!list||!list.length)return '';
+  return '<section class="nd-group is-'+kind+'"><h3 class="nd-group-h">'+title+' <small>('+list.length+')</small></h3><div class="nd-list">'+list.map(function(t){return item(t,kind,chip,(D.cancel_links||{})[t.name])}).join('')+'</div></section>';
+}
+var APPS=[
+ {n:'My Guidelines',h:'https://myg-max.github.io/guidelines/',k:'mg'},
+ {n:'MRCOG Part 1 Question Bank',h:'https://myg-max.github.io/guidelines/15-mrcog-part1-question-bank.html',k:'z'},
+ {n:'MRCOG Part 2 Question Bank',h:'https://myg-max.github.io/guidelines/9-mrcog-question-bank.html',k:'qb'},
+ {n:'MRCOG Part 3 OSCE Preparation',h:'https://myg-max.github.io/guidelines/10-mrcog-part3-osce.html',k:'z'},
+ {n:'Viva Practice',h:'https://myg-max.github.io/guidelines/18-viva-practice.html',d:'Practice app'},
+ {n:'Saudi Board O&G Question Bank',h:'https://myg-max.github.io/guidelines/17-saudi-board-question-bank.html',d:'Question bank'},
+ {n:'OET Study Hub',h:'https://files.instinct.com/jhplpoo8tsnq-mostafas-oet-study-hub',d:'Study hub'},
+ {n:'Timing of Birth',h:'https://myg-max.github.io/guidelines/maternal-timing/1-index.html',k:'z'},
+ {n:'Obstetrics Calculators',h:'https://myg-max.github.io/guidelines/14-og-calculators.html',k:'z'},
+ {n:'Fetal Growth Chart & EDD Calculator',h:'https://myg-max.github.io/guidelines/12-fetal-growth-edd-calculator.html',k:'z'},
+ {n:'VTE Risk Calculator',h:'https://myg-max.github.io/guidelines/2-vte-risk-calculator-pregnancy.html',k:'z'},
+ {n:'Shock Index & Blood Loss Calculator',h:'https://myg-max.github.io/guidelines/5-shock-index-blood-loss-calculator.html',k:'z'},
+ {n:'Obstetric Drug Dose Calculator',h:'https://myg-max.github.io/guidelines/6-obstetric-drug-dose-calculator.html',k:'z'},
+ {n:'Digital Partograph',h:'https://myg-max.github.io/guidelines/3-digital-partograph.html',k:'z'},
+ {n:'CTG Interpretation Trainer',h:'https://myg-max.github.io/guidelines/4-ctg-interpretation-trainer.html',k:'z'},
+ {n:'Ultrasound Interpretation Trainer',h:'https://myg-max.github.io/guidelines/13-ultrasound-interpretation-trainer.html',k:'z'},
+ {n:'Antenatal Lab Interpretation Trainer',h:'https://myg-max.github.io/guidelines/11-antenatal-lab-trainer.html',k:'z'},
+ {n:'Differential Diagnosis Trainer',h:'https://myg-max.github.io/guidelines/16-differential-diagnosis-trainer.html',d:'Practice app'},
+ {n:'Pregnancy Tests by Week',h:'https://myg-max.github.io/guidelines/7-pregnancy-tests-by-week.html',k:'z'},
+ {n:'Drugs in Pregnancy & Breastfeeding',h:'https://myg-max.github.io/guidelines/1-pregnancy-breastfeeding-drug-reference.html',k:'z'},
+ {n:'Obstetric & Gynaecological Emergencies',h:'https://myg-max.github.io/guidelines/14-obstetric-emergency-algorithms.html',k:'z'},
+ {n:'Gynaecological Cancer Staging',h:'https://myg-max.github.io/guidelines/8-gynaecological-cancer-staging.html',k:'z'},
+ {n:'Case Log',h:'https://myg-max.github.io/guidelines/19-case-log.html',d:'Procedure logbook'}
+];
+function appCounts(k,c){return k==='mg'?{t:c.mg,f:c.mgPaid}:k==='qb'?{t:c.qb,f:c.qbPaid}:{t:0,f:0}}
+var PAY_MSG="الاشتراك السنوي / Annual subscription\n\nداخل مصر: 1,500 جنيه\nInstaPay: myg1982@instapay\nhttps://ipn.eg/S/myg1982/instapay/1fegKK\n\nOutside Egypt: $30\nBank transfer:\nName: Mostafa Yousry Mohamed Farid El Gendy\nBank: National Bank of Egypt\nIBAN: EG270003006850001486778010190\nSWIFT: NBEGEGCX068\n\nبعد الدفع ابعت صورة التحويل والجيميل بتاعك.\nAfter paying, send the transfer receipt and your Gmail.";
+var PROMOS=[
+ ['My Guidelines','The full O&G guideline library','my-guidelines','my-guidelines.jpg'],
+ ['MRCOG Part 1 Question Bank','Question bank with study plan','part1-bank','part1-bank.jpg'],
+ ['MRCOG Part 2 Question Bank','Question bank with study plan','part2-bank','part2-bank.jpg'],
+ ['Saudi Board Question Bank','Question bank with study plan','saudi-board','saudi-board.jpg'],
+ ['Viva Practice','O&G oral exam practice','viva-practice','viva-practice.jpg'],
+ ['Case Log','The quick O&G procedure logbook','case-log','case-log.jpg'],
+ ['Differential Diagnosis Trainer','Case-based diagnosis practice','ddx-trainer','ddx-trainer.jpg'],
+ ['Drugs in Pregnancy & Breastfeeding','Medicines reference','drugs-pbf','drugs-pbf.jpg'],
+ ['VTE Risk Calculator','Risk assessment in pregnancy','vte-calculator','vte-calculator.jpg'],
+ ['Digital Partograph','Labour monitoring','digital-partograph','digital-partograph.jpg'],
+ ['CTG Interpretation Trainer','CTG practice','ctg-trainer','ctg-trainer.jpg'],
+ ['Shock Index & Blood Loss Calculator','Obstetric haemorrhage','shock-index','shock-index.jpg'],
+ ['Obstetric Drug Dose Calculator','Doses, dilutions and infusion rates','drug-dose','drug-dose.jpg'],
+ ['Obstetrics Calculators','The everyday bedside tools','obstetrics-calculators','obstetrics-calculators.jpg'],
+ ['Pregnancy Tests by Week','The antenatal schedule at a glance','pregnancy-tests','pregnancy-tests.jpg'],
+ ['Gynaecological Cancer Staging','Every FIGO stage','cancer-staging','cancer-staging.jpg'],
+ ['Antenatal Lab Interpretation Trainer','Lab result practice','antenatal-lab',''],
+ ['Fetal Growth Chart & EDD Calculator','Growth and due date','fetal-growth-edd',''],
+ ['Ultrasound Interpretation Trainer','Scan interpretation practice','ultrasound-trainer',''],
+ ['MRCOG Part 3 OSCE Preparation','OSCE stations and mock exam','part3-osce',''],
+ ['Timing of Birth','High-risk pregnancy timing','timing-of-birth','']
+];
+var PLATFORMS=[
+ {name:'YouTube',tone:'yt',asOf:'Dec 3',tiles:[['subs','12'],['views +6','293'],['videos +2','14']]},
+ {name:'Facebook',tone:'fb',asOf:'Dec 5',tiles:[['followers +5','43']]},
+ {name:'LinkedIn',tone:'li',asOf:'Dec 5',tiles:[['followers','426']]}
+];
+
+function overviewMain(){
+  var c=counts(),runN=(D.running||[]).length+(D.watching||[]).length;
+  var h='<h2 class="nd-h2">Overview</h2>'
+   +'<div class="nd-tiles nd-subs-totals">'
+   +'<div class="nd-tile"><b>'+c.totT+'</b><span>جرّبوا</span><small class="nd-total-note">مجموع حسابات التطبيقات</small></div>'
+   +'<div class="nd-tile"><b>'+c.totF+'</b><span>دفعوا</span><small class="nd-total-note">مجموع حسابات التطبيقات</small></div></div>'
+   +'<p class="nd-total-caption">الإجمالي مجموع حسابات التطبيقات، وليس أشخاصًا فريدين.</p>'
+   +'<div class="nd-tiles">'
+   +'<button type="button" class="nd-tile is-running is-action" data-go="running"><b>'+runN+'</b><span>Running &amp; watching</span></button>'
+   +'<button type="button" class="nd-tile is-waiting is-action" data-go="waiting"><b>'+(D.waiting||[]).length+'</b><span>Waiting on you</span></button>'
+   +'<button type="button" class="nd-tile is-done is-action" data-go="done"><b>'+(D.done||[]).length+'</b><span>Done</span></button>'
+   +'<button type="button" class="nd-tile is-action" data-go="paid"><b>↗</b><span>Paid applications</span></button></div>'
+   +'<section><h3 class="nd-plat-h">My applications</h3><div class="nd-applist">'
+   +APPS.map(function(a){var det=a.d; if(!det){var ac=appCounts(a.k,c);det='جرّبوا '+ac.t+' · دفعوا '+ac.f}
+     return '<div class="nd-approw"><div class="nd-name"><a class="nd-app-link" href="'+a.h+'" target="_blank" rel="noopener noreferrer">'+esc(a.n)+'</a></div><div class="nd-detail">'+esc(det)+'</div></div>'}).join('')
+   +'</div></section>'
+   +'<div class="nd-btns"><a class="nd-btn" href="https://myg-max.github.io/guidelines/all-admin.html" target="_blank" rel="noopener noreferrer">Settings</a>'
+   +'<button type="button" class="nd-btn nd-promo" data-go="promo">Promo videos</button></div>'
+   +'<section><h3 class="nd-plat-h">Subscription message</h3><div class="nd-item is-running nd-paybox"><pre class="nd-paymsg" dir="auto">'+esc(PAY_MSG)+'</pre><button type="button" class="nd-btn nd-copy" id="copyPay">Copy message</button></div></section>'
+   +'<h3 class="nd-plat-h">Quick links</h3><div class="nd-btns">'
+   +'<a class="nd-btn" href="https://www.youtube.com/@MostafaElGendy-h4k" target="_blank" rel="noopener noreferrer">YouTube</a>'
+   +'<a class="nd-btn" href="https://www.linkedin.com/in/mostafa-elgendy-670737162" target="_blank" rel="noopener noreferrer">LinkedIn</a>'
+   +'<a class="nd-btn" href="https://www.facebook.com/share/1E8SXadyA7/" target="_blank" rel="noopener noreferrer">Facebook Page</a>'
+   +'<a class="nd-btn" href="https://t.me/MRCOGToolsDrMostafa" target="_blank" rel="noopener noreferrer">Telegram</a>'
+   +'</div>';
+  return h;
+}
+function subPanel(p){
+  var c=counts(),h='';
+  if(p==='running'){
+    h='<h2 class="nd-h2">المهام</h2><p class="nd-sub">اللي شغال، واللي محتاجك.</p>'
+     +group('Running now',D.running,'running','Running')
+     +group('Watching',D.watching,'running','Watching');
+  }else if(p==='waiting'){
+    h='<h2 class="nd-h2">المهام</h2><p class="nd-sub">اللي محتاجك.</p>'
+     +group('Waiting on you',D.waiting,'waiting','Needs you');
+  }else if(p==='done'){
+    h='<h2 class="nd-h2">المنجز</h2><p class="nd-sub">اللي خلص مؤخرا.</p>'
+     +group('Done',D.done,'done','Done');
+  }else if(p==='paid'){
+    h='<h2 class="nd-h2">Paid applications</h2><p class="nd-sub">آخر تحديث: '+esc(D.updated_text||'')+'</p>'
+     +'<div class="nd-admin-squares"><div class="nd-admin-total-box"><div class="nd-cnt"><b>'+c.totT+'</b><span>جرّبوا</span></div><div class="nd-cnt"><b>'+c.totF+'</b><span>دفعوا</span></div><small>مجموع حسابات التطبيقات</small></div></div>'
+     +'<div class="nd-btns"><a class="nd-btn" href="https://myg-max.github.io/guidelines/all-admin.html" target="_blank" rel="noopener noreferrer">Admin</a><a class="nd-btn" href="https://myg-max.github.io/promo/" target="_blank" rel="noopener noreferrer">Promo videos</a></div>'
+     +'<div class="nd-btns">'
+     +APPS.filter(function(a){return a.k}).map(function(a){var ac=appCounts(a.k,c);
+       return '<div class="nd-pair"><a class="nd-btn" href="'+a.h+'" target="_blank" rel="noopener noreferrer">'+esc(a.n)+'</a><div class="nd-app-counts"><div class="nd-cnt"><b>'+ac.t+'</b><span>جرّبوا</span></div><div class="nd-cnt"><b>'+ac.f+'</b><span>دفعوا</span></div></div></div>'}).join('')
+     +'</div>'
+     +'<div class="nd-oet-links"><div class="nd-pair"><a class="nd-btn" href="https://files.instinct.com/jhplpoo8tsnq-mostafas-oet-study-hub" target="_blank" rel="noopener noreferrer">OET Study Hub</a><div class="nd-cnt"><b>4</b><span>skills</span></div></div></div>'
+     +'<p class="nd-contact">Contact: <a href="mailto:mostafa.elgendy.obgyn@gmail.com">mostafa.elgendy.obgyn@gmail.com</a></p>';
+  }else if(p==='promo'){
+    var base='https://myg-max.github.io/promo/';
+    h='<h2 class="nd-h2">Promo videos</h2><p class="nd-sub">Tap a video to play it here, or open the file directly.</p><div class="nd-promo-grid">'
+     +PROMOS.map(function(v){var src=base+v[2]+'.mp4';
+       return '<article class="nd-promo-card"><video controls preload="'+(v[3]?'none':'metadata')+'" playsInline'+(v[3]?' poster="'+base+v[3]+'"':'')+'><source src="'+src+'" type="video/mp4"></video><h3>'+esc(v[0])+'</h3><p>'+esc(v[1])+'</p><a href="'+src+'" target="_blank" rel="noopener noreferrer">Open video file</a></article>'}).join('')
+     +'</div>';
+  }
+  return '<button type="button" class="nd-back" id="backBtn">← Back to Overview</button>'+h;
+}
+function statsView(){
+  var plats=(D&&D.platforms&&D.platforms.length)?D.platforms:PLATFORMS;
+  return '<h2 class="nd-h2">Statistics</h2>'+plats.map(function(p){
+    return '<section class="nd-line is-'+p.tone+'"><div class="nd-line-h"><b>'+p.name+'</b><small>'+p.asOf+'</small></div><div class="nd-line-v" dir="ltr">'
+     +p.tiles.map(function(t){var lb=Array.isArray(t)?t[0]:t.label,v=Array.isArray(t)?t[1]:t.value;return '<div class="nd-line-i"><b>'+esc(v)+'</b><span>'+esc(lb)+'</span></div>'}).join('')+'</div></section>'}).join('');
+}
+function wireCopy(){
+  var b=document.getElementById('copyPay');if(!b)return;
+  b.onclick=function(){
+    var done=function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy message'},2000)};
+    var fb=function(){var ta=document.createElement('textarea');ta.value=PAY_MSG;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();try{document.execCommand('copy');done()}catch(e){}document.body.removeChild(ta)};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(PAY_MSG).then(done,fb);else fb();
+  };
+}
+function wire(){
+  document.querySelectorAll('[data-go]').forEach(function(el){
+    el.onclick=function(){
+      document.getElementById('panelMain').hidden=true;
+      var s=document.getElementById('panelSub');s.hidden=false;s.innerHTML=subPanel(el.getAttribute('data-go'));
+      document.getElementById('backBtn').onclick=function(){s.hidden=true;document.getElementById('panelMain').hidden=false};
+      window.scrollTo(0,0);
+    };
+  });
+  wireCopy();
+}
+function render(){
+  document.getElementById('syncTime').textContent=D.updated_text||'';
+  document.getElementById('panelMain').innerHTML=overviewMain();
+  document.getElementById('viewStats').innerHTML=statsView();
+  var s=document.getElementById('panelSub');s.hidden=true;s.innerHTML='';
+  document.getElementById('panelMain').hidden=false;
+  wire();
+}
+function loadLive(){
+  fetch(API+'?a=count&_='+Date.now(),{redirect:'follow',cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+    if(j&&j.ok&&j.counts){MG_LIVE=(j.counts.trial||0)+(j.counts.full||0);if(D)render()}
+  }).catch(function(){});
+}
+function loadData(first){
+  return api('a=dashget&tok='+encodeURIComponent(tok())).then(function(r){
+    if(r&&r.ok&&r.data){D=r.data;document.getElementById('gate').hidden=true;document.getElementById('panel').hidden=false;render();var lf=document.getElementById('lastFetch');if(lf)lf.textContent='· Refreshed '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});if(first)loadLive();return true}
+    if(r&&r.error==='denied'){showGate('denied');return false}
+    return false;
+  }).catch(function(){return false});
+}
+/* ---------- sign-in gate ---------- */
+var polling=false;
+function showGate(mode){
+  document.getElementById('panel').hidden=true;
+  var g=document.getElementById('gate');g.hidden=false;
+  document.getElementById('gmsg').textContent=mode==='denied'?'This dashboard is private to the owner. Sign in with the owner email to open it.':'This page is private. Sign in as the owner to open it.';
+  var code=lsg('gl_code'),pt=+lsg('gl_codeT')||0;
+  if(!(code&&Date.now()-pt<1800000)){code=rnd();lss('gl_code',code);lss('gl_codeT',String(Date.now()))}
+  document.getElementById('gsign').onclick=function(){
+    window.open(SIGNIN+'?c='+code+'&r='+encodeURIComponent(SELF),'_blank');
+  };
+  if(polling)return;polling=true;
+  var tries=0;
+  (function poll(){
+    api('a=redeem&code='+encodeURIComponent(code)+'&d='+encodeURIComponent(devId())).then(function(r){
+      if(r&&r.ok&&r.token){
+        lss('gl_tok',r.token);if(r.email)lss('gl_email',r.email);
+        lsd('gl_code');lsd('gl_codeT');
+        polling=false;loadData(true);return;
+      }
+      if(++tries<720)setTimeout(poll,2500);
+    }).catch(function(){if(++tries<720)setTimeout(poll,2500)});
+  })();
+}
+/* ---------- tabs ---------- */
+document.getElementById('tabOverview').onclick=function(){
+  document.getElementById('viewStats').hidden=true;document.getElementById('viewOverview').hidden=false;
+  this.className='nd-tab is-on';this.setAttribute('aria-selected','true');
+  var s=document.getElementById('tabStats');s.className='nd-tab';s.setAttribute('aria-selected','false');
+};
+document.getElementById('tabStats').onclick=function(){
+  document.getElementById('viewOverview').hidden=true;document.getElementById('viewStats').hidden=false;
+  this.className='nd-tab is-on';this.setAttribute('aria-selected','true');
+  var s=document.getElementById('tabOverview');s.className='nd-tab';s.setAttribute('aria-selected','false');
+};
+
+/* ---------- pull to refresh ---------- */
+(function(){
+  var ptrIn=document.getElementById('ptrIn'),ptrTxt=document.getElementById('ptrTxt'),ptrSpin=document.getElementById('ptrSpin');
+  var startY=null,pulling=false,busy=false;
+  function show(t,spin){ptrTxt.textContent=t;ptrSpin.hidden=!spin;ptrIn.classList.add('on')}
+  function hide(){ptrIn.classList.remove('on')}
+  function doRefresh(){
+    if(busy)return;busy=true;show('Refreshing...',true);
+    Promise.all([loadData(false),new Promise(function(r){setTimeout(r,600)})]).then(function(res){
+      show(res&&res[0]?'Updated':'Could not refresh, try again',false);
+      setTimeout(function(){hide();busy=false},1200);
+    });
+  }
+  document.addEventListener('touchstart',function(e){
+    if(busy)return;
+    if(window.scrollY<=0&&e.touches.length===1){startY=e.touches[0].clientY;pulling=true}
+  },{passive:true});
+  document.addEventListener('touchmove',function(e){
+    if(!pulling)return;
+    var dy=e.touches[0].clientY-startY;
+    if(dy>10&&window.scrollY<=0){
+      if(e.cancelable)e.preventDefault();
+      show(dy>70?'Release to refresh':'Pull to refresh',false);
+    }else{hide()}
+  },{passive:false});
+  document.addEventListener('touchend',function(e){
+    if(!pulling)return;pulling=false;
+    var dy=e.changedTouches[0].clientY-startY;
+    if(dy>70&&window.scrollY<=0){doRefresh()}else{hide()}
+  });
+  var st=document.getElementById('syncTime');
+  if(st){st.style.cursor='pointer';st.title='Tap to refresh';st.addEventListener('click',function(){doRefresh()})}
+})();
+/* ---------- boot ---------- */
+(function(){
+  if(!tok()){showGate();return}
+  loadData(true).then(function(ok){if(!ok)showGate()});
+  setInterval(function(){if(tok())loadData(false)},5*60*1000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&tok())loadData(false)});
+})();
+</script>
+<script src="/guidelines/gl-brand.js" async></script>
+</body>
+</html>
