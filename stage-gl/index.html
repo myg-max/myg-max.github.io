@@ -33,4 +33,29 @@ h1{display:inline-block;font-size:16px;vertical-align:baseline}
 <div id="foot1">Made by Dr. Mostafa ElGendy, MRCOG</div>
 <div id="tglink"><a href="https://t.me/MRCOGToolsDrMostafa" target="_blank" rel="noopener">Telegram channel: t.me/MRCOGToolsDrMostafa</a></div>
 <div id="sig" dir="rtl">مصطفى الجندي</div></footer>
-<script src="0-gate.js"></script><script src="3-data.js"></script><script src="4-sums.js"></script><script src="tables.js"></script><script src="diags.js"></script><script src="diags-tog.js"></script><script src="2-app.js"></script><script src="gl-extras.js"></script><script src="gl-fav.js"></script></body></html>
+<script src="0-gate.js"></script><script src="3-data.js"></script><script src="4-sums.js"></script><script src="tables.js"></script><script src="diags.js"></script><script src="diags-tog.js"></script><script src="2-app.js"></script><script src="gl-extras.js"></script><script src="gl-fav.js"></script><script>
+/* staged: linkify archived-note references */
+(function(){
+function escU(s){return String(s).replace(/"/g,'&quot;')}
+function look(sec,num){
+  try{var D=window.DATA||{};var a=D[sec]||[];
+  for(var g=0;g<a.length;g++){var it=a[g].items||[];
+   for(var j=0;j<it.length;j++){if(String(it[j].num)===num)return it[j].url}}}catch(e){}
+  return null}
+function linkify(txt){
+  return txt
+   .replace(/GTG (\d+[ab]?)/g,function(m,n){var u=look('gtg',n);return u?'<a href="'+escU(u)+'">GTG '+n+'</a>':m})
+   .replace(/\bNG(\d+)/g,function(m,n){var u=look('nice','NG'+n);return u?'<a href="'+escU(u)+'">NG'+n+'</a>':m});}
+var oldRow=window.row;
+window.row=function(i){
+  var h=oldRow(i);
+  if(i.k=="gtg"&&i.s=="Archived"&&h.indexOf('sum arch')>=0){
+    h=h.replace(/(Use instead: )([^<]+)(<\/div>)/,function(m,p,t,e){return p+linkify(t)+e});}
+  return h}
+var st=document.createElement('style');
+st.textContent='.card .sum.arch a{color:#8a4b00;font-weight:700}';
+document.head.appendChild(st);
+if(window.render)render();
+})();
+</script>
+</body></html>
