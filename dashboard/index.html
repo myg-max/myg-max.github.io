@@ -106,9 +106,16 @@ body{background:#05070d;font:15px/1.5 -apple-system,'Segoe UI',system-ui,sans-se
 #gate p{font-size:15px;line-height:1.6;margin:10px 0;color:#b4bdd0}
 #gate button{font:inherit;font-size:16px;font-weight:700;border:0;border-radius:12px;padding:14px 16px;width:100%;margin:8px 0;background:linear-gradient(135deg,#6d5df6,#b45cf0);color:#fff;cursor:pointer}
 #gate .st{font-size:13px;color:#8d99b1;min-height:20px;margin-top:8px}
+
+#ptr{position:fixed;top:0;left:0;right:0;display:flex;justify-content:center;pointer-events:none;z-index:60}
+#ptrIn{margin-top:8px;padding:8px 16px;border-radius:20px;background:#101828;color:#dbe4f3;font-size:.85rem;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.4);display:flex;align-items:center;gap:8px;transform:translateY(-60px);transition:transform .18s ease;opacity:.98}
+#ptrIn.on{transform:translateY(0)}
+#ptrSpin{width:14px;height:14px;border:2px solid #3b82f6;border-top-color:transparent;border-radius:50%;animation:ptrrot .7s linear infinite}
+@keyframes ptrrot{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
+<div id="ptr"><div id="ptrIn"><span id="ptrSpin" hidden></span><span id="ptrTxt">Pull to refresh</span></div></div>
 <div id="gate" hidden><div class="box">
   <h1>Dashboard</h1>
   <p id="gmsg">This page is private. Sign in as the owner to open it.</p>
@@ -357,6 +364,40 @@ document.getElementById('tabStats').onclick=function(){
   this.className='nd-tab is-on';this.setAttribute('aria-selected','true');
   var s=document.getElementById('tabOverview');s.className='nd-tab';s.setAttribute('aria-selected','false');
 };
+
+/* ---------- pull to refresh ---------- */
+(function(){
+  var ptrIn=document.getElementById('ptrIn'),ptrTxt=document.getElementById('ptrTxt'),ptrSpin=document.getElementById('ptrSpin');
+  var startY=null,pulling=false,busy=false;
+  function show(t,spin){ptrTxt.textContent=t;ptrSpin.hidden=!spin;ptrIn.classList.add('on')}
+  function hide(){ptrIn.classList.remove('on')}
+  function doRefresh(){
+    if(busy)return;busy=true;show('Refreshing...',true);
+    Promise.all([loadData(false),new Promise(function(r){setTimeout(r,600)})]).then(function(res){
+      show(res&&res[0]?'Updated':'Could not refresh, try again',false);
+      setTimeout(function(){hide();busy=false},1200);
+    });
+  }
+  document.addEventListener('touchstart',function(e){
+    if(busy)return;
+    if(window.scrollY<=0&&e.touches.length===1){startY=e.touches[0].clientY;pulling=true}
+  },{passive:true});
+  document.addEventListener('touchmove',function(e){
+    if(!pulling)return;
+    var dy=e.touches[0].clientY-startY;
+    if(dy>10&&window.scrollY<=0){
+      if(e.cancelable)e.preventDefault();
+      show(dy>70?'Release to refresh':'Pull to refresh',false);
+    }else{hide()}
+  },{passive:false});
+  document.addEventListener('touchend',function(e){
+    if(!pulling)return;pulling=false;
+    var dy=e.changedTouches[0].clientY-startY;
+    if(dy>70&&window.scrollY<=0){doRefresh()}else{hide()}
+  });
+  var st=document.getElementById('syncTime');
+  if(st){st.style.cursor='pointer';st.title='Tap to refresh';st.addEventListener('click',function(){doRefresh()})}
+})();
 /* ---------- boot ---------- */
 (function(){
   if(!tok()){showGate();return}
