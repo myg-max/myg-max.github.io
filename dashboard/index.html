@@ -278,9 +278,10 @@ function subPanel(p){
   return '<button type="button" class="nd-back" id="backBtn">← Back to Overview</button>'+h;
 }
 function statsView(){
-  return '<h2 class="nd-h2">Statistics</h2>'+PLATFORMS.map(function(p){
+  var plats=(D&&D.platforms&&D.platforms.length)?D.platforms:PLATFORMS;
+  return '<h2 class="nd-h2">Statistics</h2>'+plats.map(function(p){
     return '<section class="nd-line is-'+p.tone+'"><div class="nd-line-h"><b>'+p.name+'</b><small>'+p.asOf+'</small></div><div class="nd-line-v" dir="ltr">'
-     +p.tiles.map(function(t){return '<div class="nd-line-i"><b>'+t[1]+'</b><span>'+t[0]+'</span></div>'}).join('')+'</div></section>'}).join('');
+     +p.tiles.map(function(t){var lb=Array.isArray(t)?t[0]:t.label,v=Array.isArray(t)?t[1]:t.value;return '<div class="nd-line-i"><b>'+esc(v)+'</b><span>'+esc(lb)+'</span></div>'}).join('')+'</div></section>'}).join('');
 }
 function wireCopy(){
   var b=document.getElementById('copyPay');if(!b)return;
