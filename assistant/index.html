@@ -47,7 +47,7 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:4px 8px calc(6px +
 .note{color:var(--mut);font-size:13px}
 </style></head><body>
 <header><div><h1 id="nm">MYG Assistant</h1><small>Dr. Mostafa ElGendy - MRCOG</small></div><button class="btn" id="mute" title="Speaker">🔊</button></header>
-<nav><button data-p="talk" class="on">Talk</button><button data-p="tasks">Tasks</button><button data-p="mem">Memory</button><button data-p="studio">Studio</button><button data-p="video">Video</button><button data-p="mail">Mail</button><button data-p="social">Social</button><button data-p="vault">Vault</button><button data-p="set">Settings</button></nav>
+<nav><button data-p="talk" class="on">Talk</button><button data-p="tasks">Board</button><button data-p="mem">Memory</button><button data-p="studio">Studio</button><button data-p="video">Video</button><button data-p="mail">Mail</button><button data-p="social">Social</button><button data-p="vault">Vault</button><button data-p="set">Settings</button></nav>
 <main>
 <section id="talk" class="pane on">
  <div id="log"></div>
@@ -61,9 +61,11 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:4px 8px calc(6px +
 <section id="tasks" class="pane">
  <h2>Add a task</h2>
  <div class="row"><input id="tt" placeholder="Task"><input id="td" type="datetime-local" style="max-width:190px"></div>
- <button class="btn p" id="tadd" style="margin-top:6px">Add</button>
- <h2>Open</h2><div id="tlo"></div>
- <h2>Done</h2><div id="tld"></div>
+ <button class="btn p" id="tadd" style="margin-top:6px">Add to Upcoming</button>
+ <div id="cnt" class="note" style="margin-top:6px"></div>
+ <h2 style="color:#f59e0b">Upcoming</h2><div id="tlo"></div>
+ <h2 style="color:#60a5fa">In progress</h2><div id="tlp"></div>
+ <h2 style="color:#34d399">Done</h2><div id="tld"></div>
 </section>
 <section id="mem" class="pane">
  <h2>What I remember</h2>
@@ -145,6 +147,7 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:4px 8px calc(6px +
  <p class="note">Free key: aistudio.google.com/apikey. It never leaves this phone except to talk to Google.</p>
  <label>Google OAuth Client ID (for Gmail)</label><input id="gcid" placeholder="xxxx.apps.googleusercontent.com">
  <label>Assistant name</label><input id="aname">
+ <label>Voice language</label><select id="lang"><option value="auto">Auto (follows what I speak)</option><option value="ar-EG">Arabic (Egypt) accent</option><option value="en-GB">English (UK) accent</option><option value="en-US">English (US) accent</option></select>
  <label>Voice</label>
  <select id="voice"><option>Kore</option><option>Aoede</option><option>Zephyr</option><option>Leda</option><option>Puck</option><option>Charon</option><option>Fenrir</option><option>Orus</option></select>
  <label>Live model</label>
@@ -169,7 +172,7 @@ const saveM=()=>{try{LS.set('myg.mem',M)}catch(e){say('Storage full. Export a ba
 const nid=()=>{const n=M.nid++;saveM();return n};
 const nowStr=()=>new Date().toLocaleString('en-GB',{timeZone:TZ,weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});
 const fmt=d=>{if(!d)return'';const x=new Date(d);return isNaN(x)?d:x.toLocaleString('en-GB',{timeZone:TZ,weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
-const isOver=t=>t.status==='open'&&t.due&&new Date(t.due)<new Date();
+const isOver=t=>t.status!=='done'&&t.due&&new Date(t.due)<new Date();
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 
 /* ---------- tabs ---------- */
@@ -189,7 +192,7 @@ const TOOLS=[{functionDeclarations:[
  {name:'add_task',description:'Add a task or reminder to Mostafa\'s list.',parameters:{type:'OBJECT',properties:{title:{type:'STRING'},due:{type:'STRING',description:'Due date and time as ISO 8601 in Kuwait time (UTC+03:00), e.g. 2026-12-09T09:00:00+03:00. Omit if none.'},notes:{type:'STRING'}},required:['title']}},
  {name:'list_tasks',description:'List tasks.',parameters:{type:'OBJECT',properties:{status:{type:'STRING',description:'open, done or all. Default open.'}}}},
  {name:'complete_task',description:'Mark a task done by id.',parameters:{type:'OBJECT',properties:{id:{type:'INTEGER'}},required:['id']}},
- {name:'update_task',description:'Change a task title, due time or notes.',parameters:{type:'OBJECT',properties:{id:{type:'INTEGER'},title:{type:'STRING'},due:{type:'STRING'},notes:{type:'STRING'}},required:['id']}},
+ {name:'update_task',description:'Change a task title, due time or notes.',parameters:{type:'OBJECT',properties:{id:{type:'INTEGER'},title:{type:'STRING'},due:{type:'STRING'},notes:{type:'STRING'},status:{type:'STRING',description:'open (upcoming), doing (in progress) or done'}},required:['id']}},
  {name:'delete_task',description:'Delete a task by id.',parameters:{type:'OBJECT',properties:{id:{type:'INTEGER'}},required:['id']}},
  {name:'search_memory',description:'Search saved facts, tasks, older conversation summary and past conversation lines for a keyword or phrase.',parameters:{type:'OBJECT',properties:{query:{type:'STRING'}},required:['query']}},
  {name:'get_time',description:'Get the current date and time in Kuwait.',parameters:{type:'OBJECT',properties:{}}}
@@ -199,9 +202,9 @@ function runTool(n,a){a=a||{};
  case 'remember':{const t=(a.text||'').trim();if(!t)return{error:'empty'};const dup=M.facts.find(f=>f.text===t);if(dup)return{ok:true,id:dup.id,note:'already saved'};const f={id:nid(),text:t,cat:a.category||'other',ts:Date.now()};M.facts.push(f);saveM();render();return{ok:true,id:f.id}}
  case 'forget':{const i=M.facts.findIndex(f=>f.id==a.id);if(i<0)return{error:'not found'};M.facts.splice(i,1);saveM();render();return{ok:true}}
  case 'add_task':{const t={id:nid(),title:a.title,due:a.due||'',notes:a.notes||'',status:'open',created:Date.now()};M.tasks.push(t);saveM();render();return{ok:true,id:t.id,due_local:fmt(t.due)}}
- case 'list_tasks':{const st=a.status||'open';return{now:nowStr(),tasks:M.tasks.filter(t=>st==='all'||t.status===st).map(t=>({id:t.id,title:t.title,due:fmt(t.due),overdue:isOver(t),notes:t.notes,status:t.status}))}}
+ case 'list_tasks':{const st=a.status||'open';return{now:nowStr(),tasks:M.tasks.filter(t=>st==='all'||(st==='open'?t.status!=='done':t.status===st)).map(t=>({id:t.id,title:t.title,due:fmt(t.due),overdue:isOver(t),notes:t.notes,status:t.status}))}}
  case 'complete_task':{const t=M.tasks.find(x=>x.id==a.id);if(!t)return{error:'not found'};t.status='done';t.done=Date.now();saveM();render();return{ok:true}}
- case 'update_task':{const t=M.tasks.find(x=>x.id==a.id);if(!t)return{error:'not found'};if(a.title)t.title=a.title;if(a.due!==undefined)t.due=a.due;if(a.notes!==undefined)t.notes=a.notes;saveM();render();return{ok:true}}
+ case 'update_task':{const t=M.tasks.find(x=>x.id==a.id);if(!t)return{error:'not found'};if(a.status&&['open','doing','done'].includes(a.status))t.status=a.status;if(a.title)t.title=a.title;if(a.due!==undefined)t.due=a.due;if(a.notes!==undefined)t.notes=a.notes;saveM();render();return{ok:true}}
  case 'delete_task':{const i=M.tasks.findIndex(x=>x.id==a.id);if(i<0)return{error:'not found'};M.tasks.splice(i,1);saveM();render();return{ok:true}}
  case 'search_memory':{const q=(a.query||'').toLowerCase();const w=q.split(/\s+/).filter(Boolean);const hit=s=>w.some(x=>(s||'').toLowerCase().includes(x));
   return{facts:M.facts.filter(f=>hit(f.text)).slice(0,20),tasks:M.tasks.filter(t=>hit(t.title+' '+t.notes)).slice(0,20),summary_matches:hit(M.summary)?M.summary.slice(0,1500):'',conversation:M.log.filter(l=>hit(l.text)).slice(-12).map(l=>({when:fmt(l.ts),who:l.role,text:l.text.slice(0,300)}))}}
@@ -211,9 +214,9 @@ function runTool(n,a){a=a||{};
 /* ---------- system prompt ---------- */
 function sysPrompt(){
  const facts=M.facts.map(f=>`- [#${f.id}] ${f.text}`).join('\n')||'(none yet)';
- const open=M.tasks.filter(t=>t.status==='open').map(t=>`- [#${t.id}] ${t.title}${t.due?' | due '+fmt(t.due):''}${isOver(t)?' | OVERDUE':''}${t.notes?' | '+t.notes:''}`).join('\n')||'(none)';
+ const open=M.tasks.filter(t=>t.status!=='done').map(t=>`- [#${t.id}] ${t.status==='doing'?'(in progress) ':''}${t.title}${t.due?' | due '+fmt(t.due):''}${isOver(t)?' | OVERDUE':''}${t.notes?' | '+t.notes:''}`).join('\n')||'(none)';
  const recent=M.log.slice(-24).map(l=>`${l.role==='user'?'Mostafa':'You'}: ${l.text.slice(0,240)}`).join('\n')||'(none)';
- return `You are ${S.name}, the personal voice assistant of Dr. Mostafa ElGendy, an obstetrician-gynaecologist (MRCOG) in Kuwait. You are a woman. Talk to him in natural Egyptian Arabic by default and switch to English when he does or when he is saying medical or technical terms. Always use masculine forms when addressing him and call him "مصطفى". Be warm, brief and direct. This is a spoken conversation: short answers, no lists or markdown, no long preambles.
+ return `You are ${S.name}, the personal voice assistant of Dr. Mostafa ElGendy, an obstetrician-gynaecologist (MRCOG) in Kuwait. You are a woman. LANGUAGE: reply in the language of his last message, switching instantly and without comment whenever he switches. If he speaks Arabic, answer in natural Egyptian Arabic (عامية مصرية), never formal Arabic, and keep medical and technical terms in English as Egyptian doctors do. If he speaks English, answer in clear English. If he mixes, mirror the mix. For typed messages follow the same rule. Always use masculine forms when addressing him and call him "مصطفى". Be warm, brief and direct. This is a spoken conversation: short answers, no lists or markdown, no long preambles.
 
 MEMORY. You have a long-term memory stored on his phone. Everything below was loaded from it now. Use it naturally and never claim you forgot something that is listed here. When he tells you a lasting fact, preference, plan or name, call remember right away without asking. When he gives a to-do or reminder, call add_task with a due time if he gave one. When he says something is done, call complete_task. When you are unsure about something from the past, call search_memory before saying you don't know. After saving, confirm in a few words. Do not read ids out loud.
 
@@ -271,7 +274,7 @@ let ws=null,ready=false,live=false,handle=null,tries=0,stopping=false,fallback=0
 function wsUrl(){return 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key='+encodeURIComponent(S.key)}
 function setup(){
  const gc={responseModalities:['AUDIO']};
- if(fallback<2){gc.speechConfig={voiceConfig:{prebuiltVoiceConfig:{voiceName:S.voice}}};if(fallback<1)gc.speechConfig.languageCode='ar-EG'}
+ if(fallback<2){gc.speechConfig={voiceConfig:{prebuiltVoiceConfig:{voiceName:S.voice}}};if(fallback<1&&S.lang&&S.lang!=='auto')gc.speechConfig.languageCode=S.lang}
  const st={model:'models/'+S.model,generationConfig:gc,systemInstruction:{parts:[{text:sysPrompt()}]},tools:TOOLS,inputAudioTranscription:{},outputAudioTranscription:{},contextWindowCompression:{slidingWindow:{}},sessionResumption:handle?{handle}:{}};
  ws.send(JSON.stringify({setup:st}));
 }
@@ -300,7 +303,7 @@ function flushTurn(){if(curU){commit('user',curU.textContent);curU=null}if(curM)
 function handle_(m){
  if(m.setupComplete!==undefined){ready=true;live=true;tries=0;$('#orb').className='live';setSt(micOn?'Listening…':'Mic is off');
   if(!greeted){greeted=true;const od=M.tasks.filter(isOver).length;
-   ws.send(JSON.stringify({realtimeInput:{text:`[system] Session started. Greet Mostafa in one short sentence in Egyptian Arabic.${od?' Mention briefly that he has '+od+' overdue task(s).':''}`}}))}
+   ws.send(JSON.stringify({realtimeInput:{text:`[system] Session started. Greet Mostafa in one short sentence in Egyptian Arabic (this is only the opening greeting).${od?' Mention briefly that he has '+od+' overdue task(s).':''}`}}))}
   if(pendingText){ws.send(JSON.stringify({realtimeInput:{text:pendingText}}));pendingText=null}
   return}
  if(m.sessionResumptionUpdate&&m.sessionResumptionUpdate.resumable&&m.sessionResumptionUpdate.newHandle){handle=m.sessionResumptionUpdate.newHandle}
@@ -347,15 +350,20 @@ async function maybeSummarize(){
  summing=false}
 
 /* ---------- panes ---------- */
+function taskCard(t){const c=t.status;return `<div class="card item ${c==='done'?'done':''}"><div class="t ${isOver(t)?'over':''}"><span data-ed="${t.id}">${esc(t.title)}</span><div class="meta">${t.due?esc(fmt(t.due)):'No time'}${isOver(t)?' · overdue':''}${t.notes?' · '+esc(t.notes):''}</div></div><div style="display:flex;flex-direction:column;gap:4px">${c!=='open'?`<button class="btn" data-mv="${t.id}|open">⏮ Upcoming</button>`:''}${c!=='doing'?`<button class="btn" data-mv="${t.id}|doing">▶ Doing</button>`:''}${c!=='done'?`<button class="btn" data-mv="${t.id}|done">✓ Done</button>`:''}<button class="btn" data-dt="${t.id}">Time</button><button class="btn d" data-x="${t.id}">✕</button></div></div>`}
 function render(){
- const o=M.tasks.filter(t=>t.status==='open').sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1);
- $('#tlo').innerHTML=o.map(t=>`<div class="card item"><div class="t ${isOver(t)?'over':''}">${esc(t.title)}<div class="meta">${t.due?esc(fmt(t.due)):'No time'}${isOver(t)?' · overdue':''}${t.notes?' · '+esc(t.notes):''}</div></div><div><button class="btn" data-d="${t.id}">Done</button> <button class="btn d" data-x="${t.id}">✕</button></div></div>`).join('')||'<p class="note">Nothing open.</p>';
- $('#tld').innerHTML=M.tasks.filter(t=>t.status==='done').slice(-30).reverse().map(t=>`<div class="card item done"><div class="t">${esc(t.title)}</div><button class="btn d" data-x="${t.id}">✕</button></div>`).join('')||'<p class="note">None.</p>';
+ const by=k=>M.tasks.filter(t=>t.status===k).sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1);
+ $('#tlo').innerHTML=by('open').map(taskCard).join('')||'<p class="note">Nothing upcoming.</p>';
+ $('#tlp').innerHTML=by('doing').map(taskCard).join('')||'<p class="note">Nothing in progress.</p>';
+ $('#tld').innerHTML=by('done').slice(-30).reverse().map(taskCard).join('')||'<p class="note">None yet.</p>';
+ $('#cnt').textContent=`${by('open').length} upcoming · ${by('doing').length} in progress · ${by('done').length} done`;
+ document.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const[i,st]=b.dataset.mv.split('|');const t=M.tasks.find(x=>x.id==i);t.status=st;if(st==='done')t.done=Date.now();saveM();render()});
+ document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{const t=M.tasks.find(x=>x.id==b.dataset.ed);const i=document.createElement('input');i.value=t.title;b.replaceWith(i);i.focus();const f=()=>{if(i.value.trim())t.title=i.value.trim();saveM();render()};i.onblur=f;i.onkeydown=e=>{if(e.key==='Enter')f()}});
+ document.querySelectorAll('[data-dt]').forEach(b=>b.onclick=()=>{const t=M.tasks.find(x=>x.id==b.dataset.dt);const i=document.createElement('input');i.type='datetime-local';b.replaceWith(i);i.focus();i.onchange=()=>{t.due=i.value?new Date(i.value).toISOString():'';saveM();render()};i.onblur=()=>render()});
  const q=$('#ms').value.toLowerCase();
  $('#ml').innerHTML=M.facts.filter(f=>!q||f.text.toLowerCase().includes(q)).slice().reverse().map(f=>`<div class="card item"><div class="t">${esc(f.text)}<div class="meta">${esc(f.cat||'')} · ${esc(fmt(f.ts))}</div></div><button class="btn d" data-f="${f.id}">✕</button></div>`).join('')||'<p class="note">Nothing saved yet.</p>';
  $('#sum').textContent=M.summary||'None yet';
- document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>runTool('complete_task',{id:b.dataset.d}));
- document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{if(b.dataset.c){runTool('delete_task',{id:b.dataset.x})}else{b.dataset.c=1;b.textContent='Sure?'}});
+  document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{if(b.dataset.c){runTool('delete_task',{id:b.dataset.x})}else{b.dataset.c=1;b.textContent='Sure?'}});
  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{if(b.dataset.c){runTool('forget',{id:b.dataset.f})}else{b.dataset.c=1;b.textContent='Sure?'}});
 }
 $('#tadd').onclick=()=>{const t=$('#tt').value.trim();if(!t)return;const d=$('#td').value;runTool('add_task',{title:t,due:d?new Date(d).toISOString():''});$('#tt').value='';$('#td').value=''};
@@ -540,13 +548,13 @@ let lastUnread=null;
 setInterval(async()=>{if(!GT||Date.now()>GTexp-60000)return;try{const r=await gapi('/messages?q='+encodeURIComponent('in:inbox is:unread')+'&maxResults=1');const n=r.resultSizeEstimate||0;if(lastUnread!==null&&n>lastUnread){say('New email arrived ('+n+' unread).');try{new Notification('New email')}catch(e){}}lastUnread=n}catch(e){}},300000);
 
 /* settings */
-function loadSet(){$('#key').value=S.key;$('#aname').value=S.name;$('#gcid').value=S.gcid||'';$('#voice').value=S.voice;$('#model').value=S.model;$('#tmodel').value=S.tmodel;$('#extra').value=S.extra;$('#nm').textContent=S.name}
-$('#save').onclick=()=>{S.key=$('#key').value.trim();S.name=$('#aname').value.trim()||'MYG Assistant';S.gcid=$('#gcid').value.trim();S.voice=$('#voice').value;S.model=$('#model').value;S.tmodel=$('#tmodel').value.trim()||'gemini-3.8-flash';S.extra=$('#extra').value.trim();LS.set('myg.set',S);$('#nm').textContent=S.name;fallback=0;$('#saved').textContent='Saved. Applies to the next conversation.'};
+function loadSet(){$('#key').value=S.key;$('#aname').value=S.name;$('#gcid').value=S.gcid||'';$('#voice').value=S.voice;$('#lang').value=S.lang||'auto';$('#model').value=S.model;$('#tmodel').value=S.tmodel;$('#extra').value=S.extra;$('#nm').textContent=S.name}
+$('#save').onclick=()=>{S.key=$('#key').value.trim();S.name=$('#aname').value.trim()||'MYG Assistant';S.gcid=$('#gcid').value.trim();S.voice=$('#voice').value;S.lang=$('#lang').value;S.model=$('#model').value;S.tmodel=$('#tmodel').value.trim()||'gemini-3.8-flash';S.extra=$('#extra').value.trim();LS.set('myg.set',S);$('#nm').textContent=S.name;fallback=0;$('#saved').textContent='Saved. Applies to the next conversation.'};
 $('#wipe').onclick=()=>{const b=$('#wipe');if(!b.dataset.c){b.dataset.c=1;b.textContent='Tap again to erase everything';return}M={facts:[],tasks:[],log:[],summary:'',nid:1};saveM();$('#log').innerHTML='';render();b.textContent='Erase all memory on this phone';delete b.dataset.c};
 /* init */
 loadSet();render();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-{const od=M.tasks.filter(isOver).length,op=M.tasks.filter(t=>t.status==='open').length;say(S.key?`${M.facts.length} facts and ${op} open tasks in memory${od?' ('+od+' overdue)':''}.`:'Welcome. Add your Gemini API key in Settings to begin.')}
+{const od=M.tasks.filter(isOver).length,op=M.tasks.filter(t=>t.status!=='done').length;say(S.key?`${M.facts.length} facts and ${op} open tasks in memory${od?' ('+od+' overdue)':''}.`:'Welcome. Add your Gemini API key in Settings to begin.')}
 window.addEventListener('pagehide',()=>{flushTurn()});
 </script></body></html>
