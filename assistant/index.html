@@ -316,6 +316,12 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:4px 8px calc(6px +
  <label>Google OAuth Client ID (for Gmail)</label><input id="gcid" placeholder="xxxx.apps.googleusercontent.com">
  <label>YouTube channel (handle like @name, or ID starting UC)</label><input id="ytch" placeholder="@yourchannel">
  <p class="note">Needs a free YouTube Data API key saved in Vault as "YouTube API key".</p>
+ <details style="margin-top:10px"><summary><b>Backup and bot inbox (optional)</b></summary>
+  <p class="note">Encrypted on this phone before sending; the server cannot read it. Money, health and emergency card are never included.</p>
+  <input id="syu" placeholder="Server address (https://...workers.dev)"><input id="syt" placeholder="Server token" style="margin-top:6px"><input id="syp" type="password" placeholder="Backup password (not stored, do not forget it)" style="margin-top:6px">
+  <div class="row" style="margin-top:6px"><button class="btn p" id="syb" style="flex:1">Back up now</button><button class="btn" id="syr" style="flex:1">Restore</button></div>
+  <button class="btn" id="syi" style="width:100%;margin-top:6px">Get notes sent by my bot</button><div id="sym" class="note"></div>
+ </details>
  <label>Assistant style</label><select id="persona"><option value="">Default</option><option value="calm">Calm</option><option value="energetic">Energetic</option><option value="teacher">Teacher</option><option value="coach">Coach</option></select>
  <label>Assistant name</label><input id="aname">
  <label>Voice language</label><select id="lang"><option value="auto">Auto (follows what I speak)</option><option value="ar-EG">Arabic (Egypt) accent</option><option value="en-GB">English (UK) accent</option><option value="en-US">English (US) accent</option></select>
@@ -1085,6 +1091,17 @@ function showBook(){if(!BK)return;$('#bks').innerHTML='<b>'+esc(BK.title)+'</b><
 $('#bko').onclick=async()=>{const t=$('#bkt').value.trim();if(!t||!S.key){$('#bks').textContent=!S.key?'Add the API key in Settings.':'Write a title first.';return}$('#bks').textContent='Outlining…';try{const j=JSON.parse((await gen(`Outline a book or course titled "${t}". Brief: ${$('#bka').value}. Reply ONLY a JSON array of 6 to 12 chapter titles (strings), in the language of the title.`,{json:true,maxTokens:1200})).replace(/```json|```/g,''));BK={id:nid(),title:t,brief:$('#bka').value,ch:j.map(n=>({name:String(n),text:''}))};M.books.push(BK);saveM();renderBooks();showBook()}catch(e){$('#bks').textContent='Error: '+e.message}};
 $('#bkc').onclick=()=>navigator.clipboard.writeText($('#bkv').value).catch(()=>{});
 $('#bke').onclick=()=>{if(!BK)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([BK.title+'\n\n'+BK.ch.map((c,i)=>`${i+1}. ${c.name}\n\n${c.text||'(not written yet)'}`).join('\n\n')],{type:'text/plain'}));a.download='book.txt';a.click()};
+
+
+/* ---------- Encrypted backup ---------- */
+function syM(t){$('#sym').textContent=t}
+function syCfg(){const u=$('#syu').value.trim().replace(/\/$/,''),t=$('#syt').value.trim();if(!/^https:\/\//.test(u)||!t){syM('Enter the server address and token.');return null}S.sy={u,t};LS.set('myg.set',S);return S.sy}
+async function syKey(p,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+$('#syb').onclick=async()=>{const c=syCfg(),p=$('#syp').value;if(!c)return;if(p.length<8){syM('Password must be 8+ characters.');return}try{syM('Encrypting…');const o=JSON.parse(JSON.stringify(M));['fin','card','health'].forEach(k=>delete o[k]);const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await syKey(p,salt),new TextEncoder().encode(JSON.stringify(o)));
+ const r=await fetch(c.u+'/sync',{method:'PUT',headers:{'X-Token':c.t},body:JSON.stringify({v:1,salt:tob(salt),iv:tob(iv),ct:tob(new Uint8Array(ct)),ts:Date.now()})});if(!r.ok)throw new Error('Server said '+r.status);syM('Backed up '+new Date().toLocaleString())}catch(e){syM('Failed: '+e.message)}};
+$('#syr').onclick=async()=>{const c=syCfg(),p=$('#syp').value;if(!c||!p)return;try{const r=await fetch(c.u+'/sync',{headers:{'X-Token':c.t}});if(!r.ok)throw new Error('Server said '+r.status);const d=(await r.json()).data;if(!d)throw new Error('No backup yet');const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:fromb(d.iv)},await syKey(p,fromb(d.salt)),fromb(d.ct));const o=JSON.parse(new TextDecoder().decode(pt));if(!confirm('Replace this phone\'s memory with the backup from '+new Date(d.ts).toLocaleString()+'? Money, health and card stay as they are.'))return;['fin','card','health'].forEach(k=>{if(M[k])o[k]=M[k]});Object.keys(M).forEach(k=>delete M[k]);Object.assign(M,o);saveM();syM('Restored. Reloading…');setTimeout(()=>location.reload(),800)}catch(e){syM(e.name==='OperationError'?'Wrong password.':'Failed: '+e.message)}};
+$('#syi').onclick=async()=>{const c=syCfg();if(!c)return;try{const r=await fetch(c.u+'/inbox',{headers:{'X-Token':c.t}});if(!r.ok)throw new Error('Server said '+r.status);const it=(await r.json()).items||[];if(!it.length){syM('No new notes.');return}it.forEach(x=>M.notes.push({id:nid(),text:x.t,ts:x.ts,src:'bot'}));saveM();await fetch(c.u+'/inbox',{method:'DELETE',headers:{'X-Token':c.t}});syM(it.length+' note(s) added to Notes.');render()}catch(e){syM('Failed: '+e.message)}};
+if(S.sy){$('#syu').value=S.sy.u;$('#syt').value=S.sy.t}
 
 /* settings */
 function loadSet(){$('#key').value=S.key;$('#aname').value=S.name;$('#persona').value=S.persona||'';$('#gcid').value=S.gcid||'';$('#own2').value=S.owner||'';$('#una').value=S.uname||'';$('#patient').checked=!!S.patient;$('#own').textContent=S.owner||'';$('#ytch').value=S.ytch||'';$('#voice').value=S.voice;$('#lang').value=S.lang||'auto';$('#model').value=S.model;$('#tmodel').value=S.tmodel;$('#extra').value=S.extra;$('#nm').textContent=S.name}
