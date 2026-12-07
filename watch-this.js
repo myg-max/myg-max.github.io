@@ -27,3 +27,4 @@ if(o.sub&&o.size!=='small'){var s=document.createElement('div');s.className='wt-
 a.parentNode.insertBefore(f,a.nextSibling);return b}
 window.WT={mount:mount,open:open};
 })();
+
