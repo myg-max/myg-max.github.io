@@ -49,7 +49,7 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:4px 8px calc(6px +
 <div id="lock" hidden style="position:fixed;inset:0;z-index:99;background:#0f172a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px"><h1 style="margin:0">MYG Assistant</h1><div class="note">Enter PIN</div><input id="lpin" type="password" inputmode="numeric" style="max-width:220px;text-align:center;font-size:22px" autocomplete="off"><button class="btn p" id="lgo" style="width:220px">Unlock</button><button class="btn" id="lbio" style="width:220px" hidden>Use fingerprint</button><div id="lmsg" class="note"></div><button class="btn d" id="lwipe" style="width:220px;margin-top:20px">Wipe memory</button></div>
 <header><div><h1 id="nm">MYG Assistant</h1><small id="own">Dr. Mostafa ElGendy - MRCOG</small></div><button class="btn" id="mute" title="Speaker">🔊</button></header>
 <nav><button data-p="talk" class="on">Talk</button><button data-p="tasks">Board</button><button id="moreb">☰ More</button></nav>
-<div id="more" hidden><button data-p="shifts">Shifts</button><button data-p="mem">Memory</button><button data-p="studio">Studio</button><button data-p="clinic">Clinic</button><button data-p="life">Life</button><button data-p="skills">Skills</button><button data-p="study">Study</button><button data-p="write">Write</button><button data-p="family">Family</button><button data-p="docs">Docs</button><button data-p="notes">Notes</button><button data-p="video">Video</button><button data-p="mail">Mail</button><button data-p="social">Social</button><button data-p="vault">Vault</button><button data-p="set">Settings</button></div>
+<div id="more" hidden><button data-p="shifts">Shifts</button><button data-p="mem">Memory</button><button data-p="studio">Studio</button><button data-p="clinic">Clinic</button><button data-p="life">Life</button><button data-p="create">Create</button><button data-p="skills">Skills</button><button data-p="study">Study</button><button data-p="write">Write</button><button data-p="family">Family</button><button data-p="docs">Docs</button><button data-p="notes">Notes</button><button data-p="video">Video</button><button data-p="mail">Mail</button><button data-p="social">Social</button><button data-p="vault">Vault</button><button data-p="set">Settings</button></div>
 <main>
 <section id="talk" class="pane on">
  <div id="log"></div>
@@ -147,6 +147,30 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:4px 8px calc(6px +
  <textarea id="ski" rows="4" placeholder="Text to run the skill on" style="margin-top:8px;unicode-bidi:plaintext"></textarea>
  <textarea id="sko" rows="6" style="margin-top:6px;unicode-bidi:plaintext"></textarea>
  <div class="row" style="margin-top:6px"><button class="btn" id="ske" style="flex:1">Export skills</button><button class="btn" id="ski2" style="flex:1">Import skills</button></div><input type="file" id="skf" accept="application/json" hidden>
+</section>
+<section id="create" class="pane">
+ <details open><summary><b>Photo editor</b></summary>
+  <p class="note">Edits happen on this phone, nothing is uploaded. AI image editing needs a paid plan, so it is not included.</p>
+  <input type="file" id="ief" accept="image/*">
+  <canvas id="icv" style="width:100%;border-radius:10px;margin-top:6px;background:#000"></canvas>
+  <label>Brightness</label><input type="range" id="ibr" min="50" max="150" value="100"><label>Contrast</label><input type="range" id="ico" min="50" max="150" value="100">
+  <div class="row" style="margin-top:6px"><button class="btn" id="igr" style="flex:1">Black and white</button><button class="btn" id="irot" style="flex:1">Rotate</button><button class="btn" id="icr" style="flex:1">Crop square</button></div>
+  <div class="row" style="margin-top:6px"><input id="itx" placeholder="Text on photo"><button class="btn" id="ita">Add text</button></div>
+  <div class="row" style="margin-top:6px"><button class="btn" id="ire" style="flex:1">Reset</button><button class="btn p" id="isv" style="flex:1">Save image</button></div>
+ </details>
+ <details><summary><b>Short video from text</b></summary>
+  <p class="note">Makes a slideshow video with captions from your idea (no sound, no AI footage). Real AI footage is in the Video tab.</p>
+  <textarea id="vst" rows="3" placeholder="Topic or script" style="unicode-bidi:plaintext"></textarea>
+  <button class="btn p" id="vsg" style="width:100%;margin-top:6px">Make video</button><div id="vss" class="note"></div>
+  <video id="vsp" controls playsinline style="width:100%;border-radius:10px;display:none;margin-top:6px"></video><a id="vsd" class="btn" style="display:none;margin-top:6px;text-align:center" download="short-video.webm">Save video</a>
+ </details>
+ <details><summary><b>Book or course writing</b></summary>
+  <p class="note">Outline first, then one chapter at a time. Everything is saved on this phone.</p>
+  <input id="bkt" placeholder="Title or topic"><textarea id="bka" rows="2" placeholder="Audience, language, length, style" style="margin-top:6px;unicode-bidi:plaintext"></textarea>
+  <button class="btn p" id="bko" style="width:100%;margin-top:6px">Create outline</button><div id="bks" class="note"></div><div id="bkl"></div>
+  <textarea id="bkv" rows="10" style="margin-top:6px;unicode-bidi:plaintext" placeholder="Chapter text appears here"></textarea>
+  <div class="row" style="margin-top:6px"><button class="btn" id="bkc" style="flex:1">Copy</button><button class="btn" id="bke" style="flex:1">Export all</button></div>
+ </details>
 </section>
 <section id="study" class="pane">
  <h2>Study helper</h2>
@@ -328,7 +352,7 @@ const LS={get(k,d){try{const v=localStorage.getItem(KEY(k));return v===null?d:JS
 const TZ='Asia/Kuwait';const IC=['app','video','research','content','clinical','business','personal','other'];
 const DEFOWN=PID==='default'?'Dr. Mostafa ElGendy - MRCOG':'';
 let S=Object.assign({uname:PID==='default'?'Mostafa':(PROFS.list.find(p=>p.id===PID)||{}).name||'friend',owner:DEFOWN,who:PID==='default'?'Dr. Mostafa ElGendy, an obstetrician-gynaecologist (MRCOG) in Kuwait':'a person who wants a helpful daily assistant',gender:'m',doc:PID==='default',key:'',name:'MYG Assistant',voice:'Kore',model:'gemini-4-live',tmodel:'gemini-3.8-flash',extra:''},LS.get('myg.set',{}));
-let M=Object.assign({facts:[],tasks:[],shifts:[],notes:[],ideas:[],health:{water:{},sleep:{},ex:{},meds:[]},fin:{budget:0,exp:[],bills:[],subs:[]},card:{},skills:[],days:[],log:[],summary:'',nid:1},LS.get('myg.mem',{}));
+let M=Object.assign({facts:[],tasks:[],shifts:[],notes:[],ideas:[],health:{water:{},sleep:{},ex:{},meds:[]},fin:{budget:0,exp:[],bills:[],subs:[]},card:{},skills:[],books:[],days:[],log:[],summary:'',nid:1},LS.get('myg.mem',{}));
 const saveM=()=>{try{LS.set('myg.mem',M)}catch(e){say('Storage full. Export a backup.')}};
 const nid=()=>{const n=M.nid++;saveM();return n};
 const nowStr=()=>new Date().toLocaleString('en-GB',{timeZone:TZ,weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});
@@ -533,7 +557,8 @@ async function maybeSummarize(){
 /* ---------- panes ---------- */
 function taskCard(t){const c=t.status;return `<div class="card item ${c==='done'?'done':''}"><div class="t ${isOver(t)?'over':''}"><span data-ed="${t.id}">${esc(t.title)}</span><div class="meta">${t.due?esc(fmt(t.due)):'No time'}${isOver(t)?' · overdue':''}${t.notes?' · '+esc(t.notes):''}</div></div><div style="display:flex;flex-direction:column;gap:4px">${c!=='open'?`<button class="btn" data-mv="${t.id}|open">⏮ Upcoming</button>`:''}${c!=='doing'?`<button class="btn" data-mv="${t.id}|doing">▶ Doing</button>`:''}${c!=='done'?`<button class="btn" data-mv="${t.id}|done">✓ Done</button>`:''}<button class="btn" data-dt="${t.id}">Time</button><button class="btn d" data-x="${t.id}">✕</button></div></div>`}
 function render(){
- try{renderShifts();renderNotes();renderIdeas();renderDecks();renderFamily();privacy();renderLife();renderSkills()}catch(e){}
+ try{renderShifts();renderNotes();renderIdeas();renderDecks();renderFamily();privacy();M.health=M.health||{};M.health.water=M.health.water||{};M.health.sleep=M.health.sleep||{};M.health.ex=M.health.ex||{};M.health.meds=M.health.meds||[];M.fin=M.fin||{};M.fin.exp=M.fin.exp||[];M.fin.bills=M.fin.bills||[];M.fin.subs=M.fin.subs||[];M.fin.budget=M.fin.budget||0;M.card=M.card||{};M.skills=M.skills||[];M.books=M.books||[];M.days=M.days||[];M.ideas=M.ideas||[];
+renderLife();renderSkills();renderBooks()}catch(e){}
  const by=k=>M.tasks.filter(t=>t.status===k).sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1);
  $('#tlo').innerHTML=by('open').map(taskCard).join('')||'<p class="note">Nothing upcoming.</p>';
  $('#tlp').innerHTML=by('doing').map(taskCard).join('')||'<p class="note">Nothing in progress.</p>';
@@ -1027,6 +1052,39 @@ $('#ska').onclick=()=>{const n=$('#skn').value.trim(),p=$('#skp').value.trim();i
 $('#ske').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(M.skills,null,1)],{type:'application/json'}));a.download='myg-skills.json';a.click()};
 $('#ski2').onclick=()=>$('#skf').click();
 $('#skf').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!Array.isArray(j))throw 0;j.slice(0,50).forEach(k=>{if(k.name&&k.prompt)M.skills.push({id:nid(),name:String(k.name).slice(0,60),prompt:String(k.prompt).slice(0,2000)})});saveM();renderSkills();say('Skills imported. Read them before running.')}catch(x){say('Not a valid skills file.')}};
+
+
+/* ---------- Create ---------- */
+let IMG=null,IROT=0,IGRAY=false,ITX=[],ICROP=false;
+function drawImg(){const cv=$('#icv');if(!IMG)return;let w=IMG.naturalWidth,h=IMG.naturalHeight,sx=0,sy=0;if(ICROP){const m=Math.min(w,h);sx=(w-m)/2;sy=(h-m)/2;w=h=m}
+ const sc=Math.min(1,1600/Math.max(w,h));const dw=Math.round(w*sc),dh=Math.round(h*sc);const r=IROT%2;cv.width=r?dh:dw;cv.height=r?dw:dh;const x=cv.getContext('2d');x.save();x.filter=`brightness(${$('#ibr').value}%) contrast(${$('#ico').value}%)${IGRAY?' grayscale(1)':''}`;x.translate(cv.width/2,cv.height/2);x.rotate(IROT*Math.PI/2);x.drawImage(IMG,sx,sy,w,h,-dw/2,-dh/2,dw,dh);x.restore();
+ x.font=`bold ${Math.round(cv.width/12)}px sans-serif`;x.textAlign='center';x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=cv.width/150;ITX.forEach((t,i)=>{const y=cv.height-cv.width/10-i*cv.width/9;x.strokeText(t,cv.width/2,y);x.fillText(t,cv.width/2,y)})}
+$('#ief').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{IMG=im;IROT=0;IGRAY=false;ITX=[];ICROP=false;$('#ibr').value=$('#ico').value=100;drawImg()};im.src=URL.createObjectURL(f)};
+['ibr','ico'].forEach(i=>$('#'+i).oninput=drawImg);
+$('#igr').onclick=()=>{IGRAY=!IGRAY;drawImg()};$('#irot').onclick=()=>{IROT=(IROT+1)%4;drawImg()};$('#icr').onclick=()=>{ICROP=!ICROP;drawImg()};
+$('#ita').onclick=()=>{const t=$('#itx').value.trim();if(t){ITX.push(t);$('#itx').value='';drawImg()}};
+$('#ire').onclick=()=>{IROT=0;IGRAY=false;ITX=[];ICROP=false;$('#ibr').value=$('#ico').value=100;drawImg()};
+$('#isv').onclick=()=>{if(!IMG)return;const a=document.createElement('a');a.href=$('#icv').toDataURL('image/jpeg',.92);a.download='edited.jpg';a.click()};
+$('#vsg').onclick=async()=>{const t=$('#vst').value.trim();if(!t||!S.key){$('#vss').textContent=!S.key?'Add the API key in Settings.':'Write a topic first.';return}
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){$('#vss').textContent='This browser cannot record video.';return}
+ $('#vss').textContent='Writing scenes…';try{
+  let j=await gen('Turn this into a short vertical video of 5 to 7 scenes. Reply ONLY a JSON array of objects {"caption":"max 12 words, in the language of the topic","color":"#hex dark background colour"}.\n'+t,{json:true,maxTokens:1500});
+  const sc=JSON.parse(j.replace(/```json|```/g,''));if(!Array.isArray(sc)||!sc.length)throw new Error('No scenes.');
+  const cv=document.createElement('canvas');cv.width=540;cv.height=960;const x=cv.getContext('2d');const st=cv.captureStream(30);
+  const mt=['video/webm;codecs=vp9','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));const rec=new MediaRecorder(st,{mimeType:mt});const ch=[];rec.ondataavailable=e=>ch.push(e.data);
+  const done=new Promise(r=>rec.onstop=r);rec.start();
+  for(const s0 of sc.slice(0,8)){const t0=performance.now();while(performance.now()-t0<3500){const p=(performance.now()-t0)/3500;x.fillStyle=/^#[0-9a-f]{6}$/i.test(s0.color)?s0.color:'#0f2a2a';x.fillRect(0,0,540,960);x.fillStyle='#fff';x.font='bold 46px sans-serif';x.textAlign='center';x.direction=/[\u0600-\u06ff]/.test(s0.caption)?'rtl':'ltr';x.globalAlpha=Math.min(1,p*4);
+   wrap(x,String(s0.caption),460).forEach((l,i,a)=>x.fillText(l,270,480+(i-(a.length-1)/2)*62));x.globalAlpha=1;x.font='20px sans-serif';x.fillStyle='#ffffff99';x.fillText('Dr. Mostafa ElGendy - MRCOG',270,920);await new Promise(r=>requestAnimationFrame(r))}}
+  rec.stop();await done;const b=new Blob(ch,{type:'video/webm'});const u=URL.createObjectURL(b);$('#vsp').src=u;$('#vsp').style.display='block';$('#vsd').href=u;$('#vsd').style.display='block';$('#vss').textContent='Done. Keep this screen open while it renders.'}catch(e){$('#vss').textContent='Error: '+e.message}};
+let BK=null;
+function renderBooks(){const el=$('#bkl');if(!el)return;el.innerHTML=(M.books||[]).map(b=>`<div class="card item"><div class="t"><b>${esc(b.title)}</b><div class="meta">${b.ch.filter(c=>c.text).length}/${b.ch.length} chapters</div></div><button class="btn p" data-bo="${b.id}">Open</button></div>`).join('');
+ document.querySelectorAll('[data-bo]').forEach(b=>b.onclick=()=>{BK=M.books.find(x=>x.id==b.dataset.bo);showBook()})}
+function showBook(){if(!BK)return;$('#bks').innerHTML='<b>'+esc(BK.title)+'</b><br>'+BK.ch.map((c,i)=>`<div class="card item"><div class="t">${i+1}. ${esc(c.name)}${c.text?' ✓':''}</div><div style="display:flex;gap:4px"><button class="btn" data-cv="${i}">View</button><button class="btn p" data-cw="${i}">Write</button></div></div>`).join('');
+ document.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>{$('#bkv').value=BK.ch[b.dataset.cv].text||''});
+ document.querySelectorAll('[data-cw]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.cw;if(!S.key)return;b.textContent='…';try{const prev=BK.ch.slice(0,i).map(c=>c.name).join('; ');const t=await gen(`Write chapter ${i+1} "${BK.ch[i].name}" of the book/course "${BK.title}". Brief: ${BK.brief}. Full outline: ${BK.ch.map(c=>c.name).join('; ')}. Previous chapters: ${prev||'none'}. Write about 900 to 1400 words, clear structure, concrete examples, same language as the title. For medical content be accurate and mark anything that needs checking against guidelines.`,{maxTokens:6000});BK.ch[i].text=t;saveM();$('#bkv').value=t;showBook();renderBooks()}catch(e){$('#bks').textContent='Error: '+e.message}})}
+$('#bko').onclick=async()=>{const t=$('#bkt').value.trim();if(!t||!S.key){$('#bks').textContent=!S.key?'Add the API key in Settings.':'Write a title first.';return}$('#bks').textContent='Outlining…';try{const j=JSON.parse((await gen(`Outline a book or course titled "${t}". Brief: ${$('#bka').value}. Reply ONLY a JSON array of 6 to 12 chapter titles (strings), in the language of the title.`,{json:true,maxTokens:1200})).replace(/```json|```/g,''));BK={id:nid(),title:t,brief:$('#bka').value,ch:j.map(n=>({name:String(n),text:''}))};M.books.push(BK);saveM();renderBooks();showBook()}catch(e){$('#bks').textContent='Error: '+e.message}};
+$('#bkc').onclick=()=>navigator.clipboard.writeText($('#bkv').value).catch(()=>{});
+$('#bke').onclick=()=>{if(!BK)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([BK.title+'\n\n'+BK.ch.map((c,i)=>`${i+1}. ${c.name}\n\n${c.text||'(not written yet)'}`).join('\n\n')],{type:'text/plain'}));a.download='book.txt';a.click()};
 
 /* settings */
 function loadSet(){$('#key').value=S.key;$('#aname').value=S.name;$('#persona').value=S.persona||'';$('#gcid').value=S.gcid||'';$('#own2').value=S.owner||'';$('#una').value=S.uname||'';$('#patient').checked=!!S.patient;$('#own').textContent=S.owner||'';$('#ytch').value=S.ytch||'';$('#voice').value=S.voice;$('#lang').value=S.lang||'auto';$('#model').value=S.model;$('#tmodel').value=S.tmodel;$('#extra').value=S.extra;$('#nm').textContent=S.name}
