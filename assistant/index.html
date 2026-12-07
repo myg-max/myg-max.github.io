@@ -316,10 +316,15 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:4px 8px calc(6px +
  <label>Google OAuth Client ID (for Gmail)</label><input id="gcid" placeholder="xxxx.apps.googleusercontent.com">
  <label>YouTube channel (handle like @name, or ID starting UC)</label><input id="ytch" placeholder="@yourchannel">
  <p class="note">Needs a free YouTube Data API key saved in Vault as "YouTube API key".</p>
+ <details style="margin-top:10px"><summary><b>Self-check</b></summary>
+  <p class="note">Tests this phone and your key in about 10 seconds. Nothing is saved.</p>
+  <button class="btn p" id="chk" style="width:100%">Run self-check</button><div id="chko" class="note" style="line-height:1.8"></div>
+ </details>
  <details style="margin-top:10px"><summary><b>Backup and bot inbox (optional)</b></summary>
   <p class="note">Encrypted on this phone before sending; the server cannot read it. Money, health and emergency card are never included.</p>
   <input id="syu" placeholder="Server address (https://...workers.dev)"><input id="syt" placeholder="Server token" style="margin-top:6px"><input id="syp" type="password" placeholder="Backup password (not stored, do not forget it)" style="margin-top:6px">
   <div class="row" style="margin-top:6px"><button class="btn p" id="syb" style="flex:1">Back up now</button><button class="btn" id="syr" style="flex:1">Restore</button></div>
+  <div class="row" style="margin-top:6px"><button class="btn" id="dgb" style="flex:1">Backup to Drive</button><button class="btn" id="dgr" style="flex:1">Restore from Drive</button></div>
   <button class="btn" id="syi" style="width:100%;margin-top:6px">Get notes sent by my bot</button><div id="sym" class="note"></div>
  </details>
  <label>Assistant style</label><select id="persona"><option value="">Default</option><option value="calm">Calm</option><option value="energetic">Energetic</option><option value="teacher">Teacher</option><option value="coach">Coach</option></select>
@@ -1102,6 +1107,33 @@ $('#syb').onclick=async()=>{const c=syCfg(),p=$('#syp').value;if(!c)return;if(p.
 $('#syr').onclick=async()=>{const c=syCfg(),p=$('#syp').value;if(!c||!p)return;try{const r=await fetch(c.u+'/sync',{headers:{'X-Token':c.t}});if(!r.ok)throw new Error('Server said '+r.status);const d=(await r.json()).data;if(!d)throw new Error('No backup yet');const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:fromb(d.iv)},await syKey(p,fromb(d.salt)),fromb(d.ct));const o=JSON.parse(new TextDecoder().decode(pt));if(!confirm('Replace this phone\'s memory with the backup from '+new Date(d.ts).toLocaleString()+'? Money, health and card stay as they are.'))return;['fin','card','health'].forEach(k=>{if(M[k])o[k]=M[k]});Object.keys(M).forEach(k=>delete M[k]);Object.assign(M,o);saveM();syM('Restored. Reloading…');setTimeout(()=>location.reload(),800)}catch(e){syM(e.name==='OperationError'?'Wrong password.':'Failed: '+e.message)}};
 $('#syi').onclick=async()=>{const c=syCfg();if(!c)return;try{const r=await fetch(c.u+'/inbox',{headers:{'X-Token':c.t}});if(!r.ok)throw new Error('Server said '+r.status);const it=(await r.json()).items||[];if(!it.length){syM('No new notes.');return}it.forEach(x=>M.notes.push({id:nid(),text:x.t,ts:x.ts,src:'bot'}));saveM();await fetch(c.u+'/inbox',{method:'DELETE',headers:{'X-Token':c.t}});syM(it.length+' note(s) added to Notes.');render()}catch(e){syM('Failed: '+e.message)}};
 if(S.sy){$('#syu').value=S.sy.u;$('#syt').value=S.sy.t}
+
+
+/* ---------- Drive backup (drive.file: only files this app creates) ---------- */
+let DT=null,DTexp=0;
+async function dtoken(){if(DT&&Date.now()<DTexp-60000)return DT;if(!S.gcid)throw new Error('Add your Google OAuth Client ID in Settings first.');await loadGIS();
+ return new Promise((res,rej)=>{const c=google.accounts.oauth2.initTokenClient({client_id:S.gcid,scope:'https://www.googleapis.com/auth/drive.file',callback:r=>{if(r.error)return rej(new Error(r.error));DT=r.access_token;DTexp=Date.now()+(r.expires_in||3600)*1000;res(DT)},error_callback:e=>rej(new Error(e.type||'Sign-in cancelled'))});c.requestAccessToken({prompt:''})})}
+async function encBlob(p){const o=JSON.parse(JSON.stringify(M));['fin','card','health'].forEach(k=>delete o[k]);const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await syKey(p,salt),new TextEncoder().encode(JSON.stringify(o)));return{v:1,salt:tob(salt),iv:tob(iv),ct:tob(new Uint8Array(ct)),ts:Date.now()}}
+async function decBlob(d,p){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:fromb(d.iv)},await syKey(p,fromb(d.salt)),fromb(d.ct));return JSON.parse(new TextDecoder().decode(pt))}
+async function dfind(t){const r=await fetch("https://www.googleapis.com/drive/v3/files?q="+encodeURIComponent("name='myg-backup.json' and trashed=false")+"&fields=files(id)",{headers:{Authorization:'Bearer '+t}});const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);return j.files&&j.files[0]&&j.files[0].id}
+$('#dgb').onclick=async()=>{const p=$('#syp').value;if(p.length<8){syM('Enter the backup password (8+ characters).');return}try{syM('Signing in to Google…');const t=await dtoken();const id=await dfind(t);const b=await encBlob(p);const bd='b'+Date.now();
+ const body=`--${bd}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify({name:'myg-backup.json'})}\r\n--${bd}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(b)}\r\n--${bd}--`;
+ const r=await fetch(id?`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=multipart`:'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{method:id?'PATCH':'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'multipart/related; boundary='+bd},body});if(!r.ok)throw new Error('Drive said '+r.status);syM('Backed up to Drive (encrypted) '+new Date().toLocaleString())}catch(e){syM('Failed: '+e.message)}};
+$('#dgr').onclick=async()=>{const p=$('#syp').value;if(!p){syM('Enter the backup password.');return}try{const t=await dtoken();const id=await dfind(t);if(!id)throw new Error('No backup found in Drive');const r=await fetch(`https://www.googleapis.com/drive/v3/files/${id}?alt=media`,{headers:{Authorization:'Bearer '+t}});const d=await r.json();const o=await decBlob(d,p);if(!confirm('Replace this phone\'s memory with the Drive backup from '+new Date(d.ts).toLocaleString()+'?'))return;['fin','card','health'].forEach(k=>{if(M[k])o[k]=M[k]});Object.keys(M).forEach(k=>delete M[k]);Object.assign(M,o);saveM();syM('Restored. Reloading…');setTimeout(()=>location.reload(),800)}catch(e){syM(e.name==='OperationError'?'Wrong password.':'Failed: '+e.message)}};
+/* ---------- Self-check ---------- */
+$('#chk').onclick=async()=>{const o=[];const P=(ok,t)=>{o.push((ok?'✅ ':'❌ ')+t);$('#chko').innerHTML=o.join('<br>')};$('#chko').textContent='Running…';
+ P(!!S.key,S.key?'API key saved':'API key missing (Settings)');
+ try{localStorage.setItem('t','1');localStorage.removeItem('t');P(true,'Storage works')}catch(e){P(false,'Storage blocked')}
+ P(!!(window.crypto&&crypto.subtle),'Encryption available (vault, backup)');
+ P(!!window.WebSocket&&!!(window.AudioContext||window.webkitAudioContext),'Live voice supported');
+ P(!!window.MediaRecorder,'Recording supported (notes, video)');
+ P('wakeLock' in navigator,'Screen stays awake in voice');
+ P('Notification' in window,'Notifications supported'+('Notification' in window?' (permission: '+Notification.permission+')':''));
+ P(!!navigator.share,'Share sheet available');
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop());P(true,'Microphone allowed')}catch(e){P(false,'Microphone blocked or missing')}
+ if(S.key){try{const t=Date.now();const r=await gen('Reply with the single word: ok',{maxTokens:20});P(true,'Text model answers ('+S.tmodel+', '+(Date.now()-t)+' ms)')}catch(e){P(false,'Text model: '+e.message)}
+  try{await new Promise((res,rej)=>{const w=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key='+encodeURIComponent(S.key));const to=setTimeout(()=>{w.close();rej(new Error('timeout'))},8000);w.onopen=()=>{w.send(JSON.stringify({setup:{model:'models/'+S.model,generationConfig:{responseModalities:['AUDIO']}}}))};w.onmessage=()=>{clearTimeout(to);w.close();res()};w.onclose=e=>{clearTimeout(to);rej(new Error('closed '+e.code+' '+(e.reason||'').slice(0,80)))}});P(true,'Live voice model connects ('+S.model+')')}catch(e){P(false,'Live voice: '+e.message)}}
+ o.push('<br>Done. Tell the developer any ❌ line.');$('#chko').innerHTML=o.join('<br>')};
 
 /* settings */
 function loadSet(){$('#key').value=S.key;$('#aname').value=S.name;$('#persona').value=S.persona||'';$('#gcid').value=S.gcid||'';$('#own2').value=S.owner||'';$('#una').value=S.uname||'';$('#patient').checked=!!S.patient;$('#own').textContent=S.owner||'';$('#ytch').value=S.ytch||'';$('#voice').value=S.voice;$('#lang').value=S.lang||'auto';$('#model').value=S.model;$('#tmodel').value=S.tmodel;$('#extra').value=S.extra;$('#nm').textContent=S.name}
