@@ -49,7 +49,7 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:4px 8px calc(6px +
 <div id="lock" hidden style="position:fixed;inset:0;z-index:99;background:#0f172a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px"><h1 style="margin:0">MYG Assistant</h1><div class="note">Enter PIN</div><input id="lpin" type="password" inputmode="numeric" style="max-width:220px;text-align:center;font-size:22px" autocomplete="off"><button class="btn p" id="lgo" style="width:220px">Unlock</button><button class="btn" id="lbio" style="width:220px" hidden>Use fingerprint</button><div id="lmsg" class="note"></div><button class="btn d" id="lwipe" style="width:220px;margin-top:20px">Wipe memory</button></div>
 <header><div><h1 id="nm">MYG Assistant</h1><small id="own">Dr. Mostafa ElGendy - MRCOG</small></div><button class="btn" id="mute" title="Speaker">🔊</button></header>
 <nav><button data-p="talk" class="on">Talk</button><button data-p="tasks">Board</button><button id="moreb">☰ More</button></nav>
-<div id="more" hidden><button data-p="shifts">Shifts</button><button data-p="mem">Memory</button><button data-p="studio">Studio</button><button data-p="clinic">Clinic</button><button data-p="life">Life</button><button data-p="create">Create</button><button data-p="skills">Skills</button><button data-p="study">Study</button><button data-p="write">Write</button><button data-p="family">Family</button><button data-p="docs">Docs</button><button data-p="notes">Notes</button><button data-p="video">Video</button><button data-p="mail">Mail</button><button data-p="social">Social</button><button data-p="vault">Vault</button><button data-p="set">Settings</button></div>
+<div id="more" hidden><button data-p="shifts">Shifts</button><button data-p="mem">Memory</button><button data-p="studio">Studio</button><button data-p="clinic">Clinic</button><button data-p="life">Life</button><button data-p="create">Create</button><button data-p="conn">Connections</button><button data-p="skills">Skills</button><button data-p="study">Study</button><button data-p="write">Write</button><button data-p="family">Family</button><button data-p="docs">Docs</button><button data-p="notes">Notes</button><button data-p="video">Video</button><button data-p="mail">Mail</button><button data-p="social">Social</button><button data-p="vault">Vault</button><button data-p="set">Settings</button></div>
 <main>
 <section id="talk" class="pane on">
  <div id="log"></div>
@@ -171,6 +171,20 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:4px 8px calc(6px +
   <textarea id="bkv" rows="10" style="margin-top:6px;unicode-bidi:plaintext" placeholder="Chapter text appears here"></textarea>
   <div class="row" style="margin-top:6px"><button class="btn" id="bkc" style="flex:1">Copy</button><button class="btn" id="bke" style="flex:1">Export all</button></div>
  </details>
+</section>
+<section id="conn" class="pane">
+ <h2>Other AI brains</h2>
+ <p class="note">Ask another AI the same question. Each call is billed to your own account at that service. Gemini stays your main assistant. Medical or personal details: avoid sending patient data.</p>
+ <select id="cvp"><option value="claude">Claude</option><option value="openai">ChatGPT (OpenAI)</option><option value="xai">Grok (xAI)</option><option value="meta">Meta Model API</option></select>
+ <div class="row" style="margin-top:6px"><select id="cvm"><option value="">Press Load models</option></select><button class="btn" id="cvl">Load models</button></div>
+ <textarea id="cvq" rows="4" placeholder="Question" style="margin-top:6px;unicode-bidi:plaintext"></textarea>
+ <button class="btn p" id="cvs" style="width:100%;margin-top:6px">Ask (paid call, confirm first)</button>
+ <div id="cvt" class="note"></div><textarea id="cvo" rows="8" style="margin-top:6px;unicode-bidi:plaintext"></textarea>
+ <h2>Video and design tools</h2>
+ <p class="note">Kling and Seedance (Dreamina) video go through your server and are not wired until the server is set up. Canva, DaVinci Resolve and CapCut have no usable public web API, so export files and open them there.</p>
+ <textarea id="exs" rows="5" placeholder="Script, one line per subtitle" style="unicode-bidi:plaintext"></textarea>
+ <div class="row" style="margin-top:6px"><button class="btn" id="exr" style="flex:1">Subtitles file (.srt)</button><button class="btn" id="ext" style="flex:1">Script file (.txt)</button></div>
+ <p class="note">.srt imports into CapCut and DaVinci Resolve. For Canva, paste the script text or upload exported images.</p>
 </section>
 <section id="study" class="pane">
  <h2>Study helper</h2>
@@ -316,6 +330,11 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:4px 8px calc(6px +
  <label>Google OAuth Client ID (for Gmail)</label><input id="gcid" placeholder="xxxx.apps.googleusercontent.com">
  <label>YouTube channel (handle like @name, or ID starting UC)</label><input id="ytch" placeholder="@yourchannel">
  <p class="note">Needs a free YouTube Data API key saved in Vault as "YouTube API key".</p>
+ <details style="margin-top:10px"><summary><b>Other AI keys (optional, paid by you)</b></summary>
+  <p class="note">Keys stay on this phone only. Each service bills your own account. Leave empty to disable.</p>
+  <input id="kcl" type="password" placeholder="Claude key"><input id="kop" type="password" placeholder="ChatGPT (OpenAI) key" style="margin-top:6px"><input id="kxa" type="password" placeholder="Grok (xAI) key" style="margin-top:6px"><input id="kme" type="password" placeholder="Meta Model API key" style="margin-top:6px">
+  <button class="btn p" id="ksv" style="width:100%;margin-top:6px">Save keys</button><div id="ksm" class="note"></div>
+ </details>
  <details style="margin-top:10px"><summary><b>Self-check</b></summary>
   <p class="note">Tests this phone and your key in about 10 seconds. Nothing is saved.</p>
   <button class="btn p" id="chk" style="width:100%">Run self-check</button><div id="chko" class="note" style="line-height:1.8"></div>
@@ -1134,6 +1153,21 @@ $('#chk').onclick=async()=>{const o=[];const P=(ok,t)=>{o.push((ok?'✅ ':'❌ '
  if(S.key){try{const t=Date.now();const r=await gen('Reply with the single word: ok',{maxTokens:20});P(true,'Text model answers ('+S.tmodel+', '+(Date.now()-t)+' ms)')}catch(e){P(false,'Text model: '+e.message)}
   try{await new Promise((res,rej)=>{const w=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key='+encodeURIComponent(S.key));const to=setTimeout(()=>{w.close();rej(new Error('timeout'))},8000);w.onopen=()=>{w.send(JSON.stringify({setup:{model:'models/'+S.model,generationConfig:{responseModalities:['AUDIO']}}}))};w.onmessage=()=>{clearTimeout(to);w.close();res()};w.onclose=e=>{clearTimeout(to);rej(new Error('closed '+e.code+' '+(e.reason||'').slice(0,80)))}});P(true,'Live voice model connects ('+S.model+')')}catch(e){P(false,'Live voice: '+e.message)}}
  o.push('<br>Done. Tell the developer any ❌ line.');$('#chko').innerHTML=o.join('<br>')};
+
+
+/* ---------- Connections ---------- */
+const PROV={claude:{n:'Claude',k:'kcl',u:'https://api.anthropic.com/v1'},openai:{n:'ChatGPT',k:'kop',u:'https://api.openai.com/v1'},xai:{n:'Grok',k:'kxa',u:'https://api.x.ai/v1'},meta:{n:'Meta Model API',k:'kme',u:'https://api.meta.ai/v1'}};
+S.keys=S.keys||{};Object.keys(PROV).forEach(p=>{$('#'+PROV[p].k).value=S.keys[p]||''});
+$('#ksv').onclick=()=>{S.keys={};Object.keys(PROV).forEach(p=>{const v=$('#'+PROV[p].k).value.trim();if(v)S.keys[p]=v});LS.set('myg.set',S);$('#ksm').textContent='Saved on this phone.'};
+function cvH(p){const k=S.keys[p];if(!k)throw new Error('Add the '+PROV[p].n+' key in Settings > Other AI keys.');return p==='claude'?{'x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true','Content-Type':'application/json'}:{Authorization:'Bearer '+k,'Content-Type':'application/json'}}
+$('#cvl').onclick=async()=>{const p=$('#cvp').value;try{$('#cvt').textContent='Loading…';const r=await fetch(PROV[p].u+'/models?limit=100',{headers:cvH(p)});const j=await r.json();if(!r.ok)throw new Error((j.error&&(j.error.message||j.error))||('HTTP '+r.status));const ids=(j.data||[]).map(m=>m.id).filter(Boolean);if(!ids.length)throw new Error('No models listed');$('#cvm').innerHTML=ids.map(i=>`<option>${esc(i)}</option>`).join('');$('#cvt').textContent=ids.length+' models loaded. Pick one, prices are on the provider site.'}catch(e){$('#cvt').textContent=(e.name==='TypeError'?'Blocked or wrong key (browser cannot read the error). ':'')+e.message}};
+$('#cvs').onclick=async()=>{const p=$('#cvp').value,m=$('#cvm').value,q=$('#cvq').value.trim();if(!q)return;if(!m){$('#cvt').textContent='Load and pick a model first.';return}
+ if(!confirm('This sends your question to '+PROV[p].n+' ('+m+') and is billed to your '+PROV[p].n+' account (answer limited to about 1000 tokens). Continue?'))return;
+ try{$('#cvt').textContent='Asking…';let out;if(p==='claude'){const r=await fetch(PROV[p].u+'/messages',{method:'POST',headers:cvH(p),body:JSON.stringify({model:m,max_tokens:1000,messages:[{role:'user',content:q}]})});const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);out=(j.content||[]).map(c=>c.text||'').join('')}
+ else{const r=await fetch(PROV[p].u+'/chat/completions',{method:'POST',headers:cvH(p),body:JSON.stringify({model:m,max_tokens:1000,messages:[{role:'user',content:q}]})});const j=await r.json();if(!r.ok)throw new Error((j.error&&(j.error.message||j.error))||r.status);out=j.choices[0].message.content}
+ $('#cvo').value=out;$('#cvt').textContent='Done.'}catch(e){$('#cvt').textContent=(e.name==='TypeError'?'Blocked or wrong key (browser cannot read the error). ':'')+e.message}};
+$('#exr').onclick=()=>{const L=$('#exs').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!L.length)return;const f=n=>{const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')+',000'};const t=L.map((l,i)=>`${i+1}\n${f(i*3)} --> ${f(i*3+3)}\n${l}\n`).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download='subtitles.srt';a.click()};
+$('#ext').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('#exs').value],{type:'text/plain'}));a.download='script.txt';a.click()};
 
 /* settings */
 function loadSet(){$('#key').value=S.key;$('#aname').value=S.name;$('#persona').value=S.persona||'';$('#gcid').value=S.gcid||'';$('#own2').value=S.owner||'';$('#una').value=S.uname||'';$('#patient').checked=!!S.patient;$('#own').textContent=S.owner||'';$('#ytch').value=S.ytch||'';$('#voice').value=S.voice;$('#lang').value=S.lang||'auto';$('#model').value=S.model;$('#tmodel').value=S.tmodel;$('#extra').value=S.extra;$('#nm').textContent=S.name}
