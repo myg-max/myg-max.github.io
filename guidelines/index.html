@@ -6,12 +6,57 @@
 <link rel="icon" href="5-icon-192.png"><link rel="apple-touch-icon" href="7-apple-touch-icon.png">
 <link rel="manifest" href="4-manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="My Guidelines">
-<link rel="stylesheet" href="3-style.css"></head><body>
+<link rel="stylesheet" href="3-style.css">
+<style>
+/* compact header override (staged proposal) */
+#glnws{padding:5px 10px;font-size:11.5px;line-height:1.3}
+#glnws span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#glnws i.glndot{width:7px;height:7px}
+header{padding:7px 10px 0}
+h1{display:inline-block;font-size:16px;vertical-align:baseline}
+#sub{display:inline-block;font-size:10.5px;margin:0 0 5px 8px;opacity:.75;vertical-align:baseline}
+#q{padding:8px 10px;border-radius:10px}
+.ap-row{gap:5px;margin:0 0 6px}
+#calc summary{font-size:12px;padding:7px 10px}
+.ap-btn{font-size:12px;padding:0 10px;border-radius:8px}
+#tabs{padding:6px 0;gap:5px}
+.tab{padding:5px 10px;font-size:12px;border-radius:14px}
+.tab small{font-size:10px;padding:1px 5px}
+#glacct{font-size:11px!important;padding:4px 8px!important;margin:0 0 6px!important;border-radius:8px!important}
+</style></head><body>
 <header><h1>My Guidelines</h1><div id="sub"></div>
 <input id="q" type="search" placeholder="Search all by name or number" autocomplete="off">
 <div id="tabs"></div></header>
 <main id="list"></main>
 <footer><div id="refreshrow"><button id="refresh">Refresh list online</button><span id="rmsg"></span></div>
 <div id="foot1">Made by Dr. Mostafa ElGendy, MRCOG</div>
+<div id="tglink"><a href="https://t.me/MRCOGToolsDrMostafa" target="_blank" rel="noopener">Telegram channel: t.me/MRCOGToolsDrMostafa</a> <span style="color:#6b7a8c">&middot; updates and new tools</span></div>
+<div id="tglink2"><a href="https://t.me/+7vA8ctY7SYM1NzM0" target="_blank" rel="noopener">Community group: t.me/+7vA8ctY7SYM1NzM0</a> <span style="color:#6b7a8c">&middot; discussion and questions</span></div>
 <div id="sig" dir="rtl">مصطفى الجندي</div></footer>
-<script src="0-gate.js"></script><script src="3-data.js"></script><script src="4-sums.js"></script><script src="2-app.js"></script><script src="gl-extras.js"></script><script src="gl-fav.js"></script></body></html>
+<script src="0-gate.js"></script><script src="3-data.js"></script><script src="4-sums.js"></script><script src="tables.js"></script><script src="diags.js"></script><script src="diags-tog.js"></script><script src="5-blue.js"></script><script src="2-app.js"></script><script src="gl-extras.js"></script><script src="gl-fav.js"></script><script>
+/* staged: linkify archived-note references */
+(function(){
+function escU(s){return String(s).replace(/"/g,'&quot;')}
+function look(sec,num){
+  try{var D=window.DATA||{};var a=D[sec]||[];
+  for(var g=0;g<a.length;g++){var it=a[g].items||[];
+   for(var j=0;j<it.length;j++){if(String(it[j].num)===num)return it[j].url}}}catch(e){}
+  return null}
+function linkify(txt){
+  return txt
+   .replace(/GTG (\d+[ab]?)/g,function(m,n){var u=look('gtg',n);return u?'<a href="'+escU(u)+'">GTG '+n+'</a>':m})
+   .replace(/\bNG(\d+)/g,function(m,n){var u=look('nice','NG'+n);return u?'<a href="'+escU(u)+'">NG'+n+'</a>':m});}
+var oldRow=window.row;
+window.row=function(i){
+  var h=oldRow(i);
+  if(i.k=="gtg"&&i.s=="Archived"&&h.indexOf('sum arch')>=0){
+    h=h.replace(/(Use instead: )([^<]+)(<\/div>)/,function(m,p,t,e){return p+linkify(t)+e});}
+  return h}
+var st=document.createElement('style');
+st.textContent='.card .sum.arch a{color:#8a4b00;font-weight:700}';
+document.head.appendChild(st);
+if(window.render)render();
+})();
+</script>
+<script src="/guidelines/tips-news.js" async></script>
+</body></html>
