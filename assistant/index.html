@@ -326,6 +326,7 @@ body.talking #avatar{box-shadow:0 0 calc(10px + var(--lv)*40px) rgba(40,220,240,
 <section id="set" class="pane">
  <label>Gemini API key (saved on this phone only)</label>
  <input id="key" type="password" placeholder="Paste key from Google AI Studio" autocomplete="off">
+ <button class="btn p" id="keysv" style="width:100%;margin-top:6px">Save key</button><div id="keym" class="note"></div>
  <p class="note">Free key: aistudio.google.com/apikey. It never leaves this phone except to talk to Google.</p>
  <h2>Profiles</h2>
  <p class="note">Each profile has its own memory, key, vault and settings on this phone.</p>
@@ -1191,6 +1192,12 @@ $('#cvs').onclick=async()=>{const p=$('#cvp').value,m=$('#cvm').value,q=$('#cvq'
  $('#cvo').value=out;$('#cvt').textContent='Done.'}catch(e){$('#cvt').textContent=(e.name==='TypeError'?'Blocked or wrong key (browser cannot read the error). ':'')+e.message}};
 $('#exr').onclick=()=>{const L=$('#exs').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!L.length)return;const f=n=>{const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')+',000'};const t=L.map((l,i)=>`${i+1}\n${f(i*3)} --> ${f(i*3+3)}\n${l}\n`).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download='subtitles.srt';a.click()};
 $('#ext').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('#exs').value],{type:'text/plain'}));a.download='script.txt';a.click()};
+
+
+function saveKey(auto){const v=$('#key').value.trim();if(!v){$('#keym').textContent='Paste the key first.';return}S.key=v;LS.set('myg.set',S);fallback=0;$('#keym').textContent=(auto?'Saved automatically':'Saved')+' on this phone ('+v.length+' characters, ending …'+v.slice(-4)+'). Next step: go to Talk and tap the avatar.'}
+$('#keysv').onclick=()=>saveKey(false);
+$('#key').onchange=()=>{if($('#key').value.trim()&&$('#key').value.trim()!==S.key)saveKey(true)};
+$('#key').onpaste=()=>setTimeout(()=>{if($('#key').value.trim()&&$('#key').value.trim()!==S.key)saveKey(true)},50);
 
 /* settings */
 function loadSet(){$('#key').value=S.key;$('#aname').value=S.name;$('#persona').value=S.persona||'';$('#gcid').value=S.gcid||'';$('#own2').value=S.owner||'';$('#una').value=S.uname||'';$('#patient').checked=!!S.patient;$('#own').textContent=S.owner||'';$('#ytch').value=S.ytch||'';$('#voice').value=S.voice;$('#lang').value=S.lang||'auto';$('#model').value=S.model;$('#tmodel').value=S.tmodel;$('#extra').value=S.extra;$('#nm').textContent=S.name}
