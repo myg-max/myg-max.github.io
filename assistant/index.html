@@ -54,9 +54,10 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:4px 8px calc(6px +
 #avatar .e1{left:34%;top:12%;width:17%;height:17%}#avatar .e2{left:48%;top:12%;width:17%;height:17%}#avatar .sc{left:39%;top:35%;width:21%;height:17%;border-radius:8px;background:radial-gradient(ellipse,#9ff 0,#2ad8ee55 55%,transparent 75%)}
 body.live #avatar{opacity:.95;filter:none}body.live:not(.talking) #avatar{animation:idle 4s ease-in-out infinite}@keyframes idle{50%{transform:translateY(-3px)}}
 body.talking #avatar{box-shadow:0 0 calc(10px + var(--lv)*40px) rgba(40,220,240,.55)}
-#orb{width:52px;height:52px;font-size:22px}</style></head><body>
+#orb{width:52px;height:52px;font-size:22px}#backbar{display:flex;align-items:center;gap:10px;padding:0 10px 6px}#backbar[hidden]{display:none}#backb{padding:8px 14px;font-weight:600}#backt{color:var(--mut);font-size:14px}</style></head><body>
 <div id="lock" hidden style="position:fixed;inset:0;z-index:99;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px"><h1 style="margin:0">MYG Assistant</h1><div class="note">Enter PIN</div><input id="lpin" type="password" inputmode="numeric" style="max-width:220px;text-align:center;font-size:22px" autocomplete="off"><button class="btn p" id="lgo" style="width:220px">Unlock</button><button class="btn" id="lbio" style="width:220px" hidden>Use fingerprint</button><div id="lmsg" class="note"></div><button class="btn d" id="lwipe" style="width:220px;margin-top:20px">Wipe memory</button></div>
 <header><div><h1 id="nm">MYG Assistant</h1><small id="own">Dr. Mostafa ElGendy - MRCOG</small></div><button class="btn" id="mute" title="Speaker">🔊</button></header>
+<div id="backbar" hidden><button class="btn" id="backb">← Back</button><span id="backt"></span></div>
 <nav><button data-p="talk" class="on">Talk</button><button data-p="tasks">Board</button><button id="moreb">☰ More</button></nav>
 <div id="more" hidden><button data-p="shifts">Shifts</button><button data-p="mem">Memory</button><button data-p="studio">Studio</button><button data-p="clinic">Clinic</button><button data-p="life">Life</button><button data-p="create">Create</button><button data-p="conn">Connections</button><button data-p="skills">Skills</button><button data-p="study">Study</button><button data-p="write">Write</button><button data-p="family">Family</button><button data-p="docs">Docs</button><button data-p="notes">Notes</button><button data-p="video">Video</button><button data-p="mail">Mail</button><button data-p="social">Social</button><button data-p="vault">Vault</button><button data-p="set">Settings</button></div>
 <main>
@@ -408,8 +409,10 @@ const isOver=t=>t.status!=='done'&&t.due&&new Date(t.due)<new Date();
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 
 /* ---------- tabs ---------- */
-$('#moreb').onclick=()=>{$('#more').hidden=!$('#more').hidden};
-document.querySelectorAll('nav button[data-p],#more button').forEach(b=>b.onclick=()=>{$('#more').hidden=true;document.querySelectorAll('nav button[data-p],#more button').forEach(x=>x.classList.toggle('on',x===b));$('#moreb').classList.toggle('on',!['talk','tasks'].includes(b.dataset.p));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));render()});
+let NAVBACK=false;
+function curPane(){const p=document.querySelector('.pane.on');return p?p.id:'talk'}
+$('#moreb').onclick=()=>{const open=$('#more').hidden;$('#more').hidden=!open;if(open)history.pushState({more:1},'')};
+document.querySelectorAll('nav button[data-p],#more button').forEach(b=>b.onclick=()=>{$('#more').hidden=true;document.querySelectorAll('nav button[data-p],#more button').forEach(x=>x.classList.toggle('on',x===b));$('#moreb').classList.toggle('on',!['talk','tasks'].includes(b.dataset.p));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));const pid=b.dataset.p;$('#backbar').hidden=pid==='talk';$('#backt').textContent=pid==='talk'?'':b.textContent;const hs=history.state||{};if(pid!=='talk'&&!NAVBACK){if(hs.p||hs.more)history.replaceState({p:pid},'');else history.pushState({p:pid},'')}else if(pid==='talk'&&!NAVBACK&&hs.p)history.back();render()});
 
 /* ---------- log UI ---------- */
 let curU=null,curM=null;
@@ -1218,6 +1221,11 @@ function saveGc(){const v=$('#gcid').value.trim();if(!/^[0-9]+-[a-z0-9]+\.apps\.
 $('#gcsv').onclick=saveGc;if(S.gcid)loadGIS().catch(()=>{});$('#gcid').onchange=()=>{if($('#gcid').value.trim())saveGc()};$('#gcid').onpaste=()=>setTimeout(()=>{if($('#gcid').value.trim())saveGc()},50);
 
 if(window._recovered)setTimeout(()=>say('Your memory file was damaged. I restored the copy from the last daily snapshot.'),500);if(window._lostmem)setTimeout(()=>say('Your memory could not be read. If you have a backup, restore it in Settings.'),500);
+
+function goTalk(){NAVBACK=true;document.querySelector('nav [data-p=talk]').click();NAVBACK=false}
+$('#backb').onclick=()=>{if(history.state&&(history.state.p||history.state.more))history.back();else goTalk()};
+window.addEventListener('popstate',()=>{if(!$('#more').hidden){$('#more').hidden=true;return}if(curPane()!=='talk')goTalk()});
+history.replaceState({root:1},'');
 /* settings */
 function loadSet(){$('#key').value=S.key;$('#aname').value=S.name;$('#persona').value=S.persona||'';$('#gcid').value=S.gcid||'';$('#own2').value=S.owner||'';$('#una').value=S.uname||'';$('#patient').checked=!!S.patient;$('#own').textContent=S.owner||'';$('#ytch').value=S.ytch||'';$('#voice').value=S.voice;$('#lang').value=S.lang||'auto';$('#model').value=S.model;$('#tmodel').value=S.tmodel;$('#extra').value=S.extra;$('#nm').textContent=S.name}
 $('#save').onclick=()=>{S.key=$('#key').value.trim();S.name=$('#aname').value.trim()||'MYG Assistant';if($('#aname').value.trim()&&$('#aname').value.trim()!=='MYG Assistant')S.named=true;S.persona=$('#persona').value;S.gcid=$('#gcid').value.trim();S.owner=$('#own2').value.trim();S.uname=$('#una').value.trim()||S.uname;S.patient=$('#patient').checked;S.ytch=$('#ytch').value.trim();S.voice=$('#voice').value;S.lang=$('#lang').value;S.model=$('#model').value;S.tmodel=$('#tmodel').value.trim()||'gemini-3.8-flash';S.extra=$('#extra').value.trim();LS.set('myg.set',S);$('#nm').textContent=S.name;fallback=0;$('#saved').textContent='Saved. Applies to the next conversation.'};
