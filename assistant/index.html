@@ -306,6 +306,19 @@ body.focus54 #qr54,body.focus54 #stopb{display:none!important}
 #pipv56{position:fixed;left:-9999px;top:0;width:320px;height:180px}
 #pipc56{display:none}
 
+/* ===== build 57 ===== */
+#adh57{position:fixed;left:50%;transform:translateX(-50%);bottom:130px;width:min(92vw,420px);z-index:90;background:var(--card);border:1px solid var(--acc);border-radius:18px;padding:12px;display:none;text-align:center;box-shadow:0 10px 34px #0005}
+#adh57.on{display:block}
+#adh57 .tx{font-size:calc(17px*var(--fs));line-height:1.9;unicode-bidi:plaintext;max-height:130px;overflow:auto;font-family:"Noto Naskh Arabic","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif}
+#adh57 .ct{color:var(--mut);font-size:12px;margin:8px 0 10px}
+#adh57 .big{width:86px;height:86px;border-radius:50%;border:2px solid var(--acc);background:var(--navon,var(--card));color:var(--txt);font-size:26px;font-weight:800;cursor:pointer}
+#g57 .grow{display:flex;align-items:center;gap:10px;width:100%;padding:11px 6px;border-bottom:1px solid var(--line);background:transparent;border-left:0;border-right:0;border-top:0;color:var(--txt);text-align:start;cursor:pointer;font-size:calc(14px*var(--fs))}
+#g57 .grow .gi{font-size:20px}
+#g57 .grow .gl{flex:1}
+#g57 .grow .gs{font-size:11px;color:var(--acc);font-weight:700;min-width:32px;text-align:end}
+#g57 .grow small{display:block;color:var(--mut);font-size:11px;margin-top:2px}
+
+
 
 #log{display:none!important;order:9;flex:none!important}
 body.showlog #log{display:flex!important;width:100%;max-height:44vh;min-height:140px;overflow:auto}
@@ -2500,7 +2513,7 @@ VC.unshift(
  Object.defineProperty(AVATARS,'flirtgirl',{enumerable:false,value:{n:'',svg:'<path d="M46 112Q36 30 100 26Q164 30 154 112Q160 164 142 190L58 190Q40 164 46 112Z" fill="#2b1620"/><rect x="88" y="140" width="24" height="30" rx="10" fill="#e8b896"/><path d="M28 200Q30 166 78 160L100 178L122 160Q170 166 172 200Z" fill="#7c1d4a"/><path d="M80 160L100 188L120 160L100 172Z" fill="#fdf2f8"/><ellipse cx="100" cy="98" rx="40" ry="48" fill="#f3c9a8"/><path d="M58 100Q52 42 104 40Q152 42 142 100Q136 68 112 62Q82 72 58 100Z" fill="#2b1620"/><path d="M68 80q12-7 24-1M108 79q12-6 24 1" stroke="#2b1620" stroke-width="3.5" fill="none" stroke-linecap="round"/><g class="eye"><ellipse cx="82" cy="99" rx="6" ry="7" fill="#3a1f14"/><circle cx="84" cy="96" r="2" fill="#fff"/><path d="M72 94q10-8 20 0" stroke="#1d0d12" stroke-width="3" fill="none" stroke-linecap="round"/></g><g class="eye"><ellipse cx="118" cy="99" rx="6" ry="7" fill="#3a1f14"/><circle cx="120" cy="96" r="2" fill="#fff"/><path d="M108 94q10-8 20 0" stroke="#1d0d12" stroke-width="3" fill="none" stroke-linecap="round"/></g><circle cx="70" cy="117" r="7" fill="#f08a9b" opacity=".4"/><circle cx="130" cy="117" r="7" fill="#f08a9b" opacity=".4"/><circle cx="58" cy="114" r="4" fill="#f5c542" class="ear"/><circle cx="142" cy="114" r="4" fill="#f5c542" class="ear"/><ellipse class="mouth" cx="100" cy="123" rx="11" ry="4.5" fill="#c2185b"/>'}});
  const _ac=avCur;avCur=function(){return window.__flirt?'flirtgirl':_ac.apply(this,arguments)};
  const redraw=()=>{try{drawAvatar()}catch(e){}};
- const ON=/(^| )بنت شمال( |$)/,OFFR=/(رجعي|رجع|ارجعي|رجعيني).*(ل?لصوت العادي|الصوت العادي|صوتك العادي|الصوت الطبيعي|للصوت الطبيعي)|^(normal voice|back to normal voice)$/;
+ const ON=/بنت\s*(ال)?شمال|(هاي|هاى|هي)\s*بينك|بينك\s*(ميج|ميغ|ميك|ميچ)|^بينك$|(hi|hey|hay)\s+pink|pink\s*(myg|meg|mig)|^pink$/i,OFFR=/(رجعي|رجع|ارجعي|رجعيني|ارجع)[^0-9]{0,14}(ل?ل?صوت(ك)? (ال)?(عادي|طبيعي)|للوضع (ال)?عادي|^عادي$|^طبيعي$)|^((back to )?(normal|regular) voice|normal)$/;
  const TXT='[PLAYFUL TONE, only because he asked in this session] Speak in a light, playful, coquettish, charming Egyptian "بنت شمال" way: teasing, warm, cheeky, with a smile in your tone and a few lively Egyptian expressions. Keep it light and tasteful only: nothing sexual or explicit, no claims of a real romantic relationship, no jealousy, no pressure. Stay accurate and respectful; for medical, clinical, religious or serious topics drop the teasing and answer plainly. Do not whisper. Keep this until he asks you to return to the normal voice.';
  const _sp=sysPrompt;sysPrompt=function(){return _sp.apply(this,arguments)+(window.__flirt?'\n\n'+TXT:'')};
  const _vc=voiceCmd;voiceCmd=function(raw){
@@ -2517,7 +2530,7 @@ VC.unshift(
 })();
 
 /* ===== build 52: no MRCOG text in the UI, stored-settings scrub, version self-heal ===== */
-const BUILD='56';
+const BUILD='57';
 (function(){
  const clean=x=>String(x||'').replace(/\s*(?:-|–|,|·)?\s*\(?\bMRCOG\b\)?/gi,'').replace(/\s{2,}/g,' ').trim();
  /* 1. old saved settings on his phone still carry the old subtitle */
@@ -2837,5 +2850,82 @@ const BUILD54=1;
    }}catch(e){}
   return _vc.apply(this,arguments)};
 })();
+/* ===== build 57: five on-request modes + six goal actions ===== */
+(function(){
+ const mw=document.querySelector('details.modes .mwrap');
+ const sv=()=>LS.set('myg.set',S);
+ /* ---------- mode prompts ---------- */
+ const M57={
+  preshift:{ic:'🧾',lb:'Shift',name:'Pre-shift review',t:'Pre-shift review · مراجعه قبل الشفت',prompt:()=>M50COMMON()+`MODE: PRE-SHIFT REVIEW. He asked for a review before his shift. Only when he asks for it inside this mode, read back what HE stored in this app: open tasks (use the agenda/task tools if they are available), today's notes, and today's shift times. Speak Egyptian Arabic in short lines. NEVER read out patient names, numbers or any identifiers: if a stored item carries one, skip the identifier and read only the task itself. Do not ask questions he did not invite. When the review is done, one short sentence wishing him a calm shift. Never start the review before he tells you to.`},
+  quran:{ic:'📖',lb:'Hifz',name:'Quran memorization',t:'Quran memorization · تسميع وحفظ',prompt:()=>M50COMMON()+`MODE: QURAN MEMORIZATION. He recites from memory; you listen quietly. When he finishes an ayah or asks you to check, compare what he recited with the exact text from the quran_text tool. Tell him only: a missing word, an extra word, or a changed word, with the correct text from the tool. Do NOT judge tajweed or pronunciation rules; you cannot hear them reliably, and if he asks about tajweed say so honestly. Never claim certainty beyond the text you fetched; if you are not sure what he said, ask him to repeat only that part. When he asks, recite the ayah back once in your normal steady voice; do not change into a chanting or recitation style. One ayah at a time, only what he asks for.`},
+  report:{ic:'🩺',lb:'Report',name:'Report dictation',t:'Report dictation · املاء تقرير',prompt:()=>M50COMMON()+`MODE: REPORT DICTATION. He dictates a medical report; stay quiet while he dictates. When he says he is done, structure it into a template on screen with show_document (title "Draft report, not saved"): Referral reason, History, Examination, Investigations, Assessment, Plan, with his dictated content under each heading, exactly as dictated; never invent findings or numbers. NO patient identifiers: if he dictates a name, ID or phone number, replace it with [identifier omitted] and tell him once, briefly. Nothing is saved or sent anywhere; the draft stays on this phone. When the draft is on screen, read one short Egyptian Arabic line that it is ready to review.`},
+  adhkar:{ic:'📿',lb:'Adhkar',name:'Post-prayer adhkar',t:'Post-prayer adhkar · اذكار بعد الصلاه',prompt:()=>M50COMMON()+`MODE: POST-PRAYER ADHKAR. The phone shows the adhkar counter with the current dhikr; he taps the counter or says تم or التالي to advance. Stay quiet during the counting. Speak only if he asks you to read the current dhikr, and when the counter finishes the sequence say one short warm sentence. No questions, nothing extra.`},
+  interview:{ic:'🎤',lb:'Interview',name:'Interview English',t:'Interview English practice · انترفيو انجليزي',prompt:()=>M50COMMON()+`MODE: JOB-INTERVIEW ENGLISH PRACTICE. He is preparing for a consultant interview in obstetrics and gynaecology in Dubai. This mode is in English. Wait until he says "start the interview". Then interview him like a realistic consultant panel: one short question at a time, covering clinical governance, patient safety, complex obstetric scenarios, teamwork, audit and research, and why Dubai. Do NOT correct or coach during the interview; quietly note weaknesses. Only when he says "feedback" or ends the interview, give the feedback: what was strong, what to fix, and three better phrasings, in short lines. If he slips into Arabic mid-interview, answer in English; it is practice.`}
+ };
+ const GBODY=`GOAL ACTION (he asked for it just now). Prepare the deliverable and show it with show_document. End with one short Egyptian Arabic line: this is a draft, nothing was sent or posted, and he can copy it and hand it to Instinct as a task. NEVER send, post, publish or email anything yourself. Never invent names, contacts, numbers or facts; mark anything unknown as [to fill], and ask at most one short question if you truly need it.\n\nTASK: `;
+ const G57={
+  g_lnk:{ic:'💼',lb:'LinkedIn',name:'LinkedIn/CV update',s:'Draft LinkedIn + CV updates',prompt:()=>M50COMMON()+GBODY+`Update his LinkedIn and CV. Ask what changed (one question), then draft in English: a LinkedIn About section, 4 to 6 experience bullets, and a CV summary paragraph, for a consultant obstetrician-gynaecologist moving toward a Gulf role.`},
+  g_rec:{ic:'🌍',lb:'Recruiters',name:'Gulf recruiters list',s:'Gulf recruiter outreach plan',prompt:()=>M50COMMON()+GBODY+`Build a Gulf recruiter outreach brief: a target-list structure (hospital groups and recruitment agencies in UAE, Saudi and Qatar; use names he gives, or well-known public groups marked [verify]), a short outreach message template in English, and a simple 4-week follow-up timeline.`},
+  g_int:{ic:'🗂️',lb:'Prep plan',name:'Interview prep plan',s:'Consultant interview prep plan',prompt:()=>M50COMMON()+GBODY+`Build an interview prep plan for a consultant O&G interview in Dubai: the likely question themes, the stories and examples he should prepare, and a 7-day preparation schedule.`},
+  g_sh:{ic:'🎬',lb:'Shorts',name:'Shorts from Quran episodes',s:'Short-video scripts from his episodes',prompt:()=>M50COMMON()+GBODY+`Turn his Quran episode into short-video scripts. Ask him to paste or dictate the episode text if you do not have it. Draft 3 scripts of 30 to 60 seconds each: a hook line, the body, and a closing line. Quote only the exact words he provided; never add ayahs, hadith or tafsir from yourself.`},
+  g_app:{ic:'📣',lb:'Promo',name:'Apps promo page',s:'Promo page for his apps',prompt:()=>M50COMMON()+GBODY+`Draft a one-page promo for his colleagues about his apps. Ask which apps if he has not said. Write friendly Arabic with an English headline option, short benefit bullets, and a closing line with a placeholder for the link [to fill].`},
+  g_eml:{ic:'✉️',lb:'Renewal',name:'Renewal email draft',s:'Renewal email to ended-access users',prompt:()=>M50COMMON()+GBODY+`Draft a polite renewal email to people whose access ended: a warm opening, the value they had, a clear renewal ask, and a soft close. Keep it short, in English with an Arabic version under it, with [name] placeholders. It is a draft only; nothing is sent.`}
+ };
+ const M57IDS=Object.keys(M57),G57IDS=Object.keys(G57),ALL57=[...M57IDS,...G57IDS];
+ /* ---------- sysPrompt ---------- */
+ const _sp=sysPrompt;sysPrompt=function(){const k=M57IDS.find(x=>S['m_'+x]);if(k)return M57[k].prompt()+VOICE_RULE;const g=G57IDS.find(x=>S['m_'+x]);if(g)return G57[g].prompt()+VOICE_RULE;return _sp.apply(this,arguments)};
+ /* ---------- adhkar counter ---------- */
+ const ADH=[['أستغفر الله',3],['اللهم أنت السلام ومنك السلام، تباركت يا ذا الجلال والإكرام',1],['اللهم لا مانع لما أعطيت، ولا معطي لما منعت، ولا ينفع ذا الجد منك الجد',1],['سبحان الله',33],['الحمد لله',33],['الله أكبر',33],['لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير',1],['آية الكرسي',1],['قُلْ هُوَ اللَّهُ أَحَد',1],['قُلْ أَعُوذُ بِرَبِّ الْفَلَق',1],['قُلْ أَعُوذُ بِرَبِّ النَّاس',1]];
+ const ad=document.createElement('div');ad.id='adh57';document.body.appendChild(ad);
+ let ai=0,an=0;
+ function adhDraw(){const done=ai>=ADH.length;
+  ad.innerHTML='<div class="tx">'+(done?'تمام يا مصطفى، تقبل الله.':'<b>آية الكرسي</b>'.replace('آية الكرسي',ADH[ai][0]))+'</div><div class="ct">'+(done?'الاذكار خلصت':('متبقي '+an+' · '+(ai+1)+'/'+ADH.length))+'</div><button class="big" id="adhbt">'+(done?'✓':an)+'</button>';
+  $('#adhbt').onclick=adhTap}
+ function adhTap(){if(ai>=ADH.length)return;an--;if(an<=0){ai++;an=ai<ADH.length?ADH[ai][1]:0;if(ai>=ADH.length){say('تمام، الاذكار خلصت. تقبل الله يا مصطفى.');try{navigator.vibrate&&S.haptic!==false&&!window.__focus&&navigator.vibrate([40,60,40])}catch(e){}}}adhDraw()}
+ function adhShow(on){ad.classList.toggle('on',on);if(on){ai=0;an=ADH[0][1];adhDraw()}}
+ /* ---------- shared toggle ---------- */
+ function clearOthers(except){['prac','interp','drive','meet','debate','dream','tafsir'].forEach(x=>{S[x]=false});
+  try{if(window.M50IDS)M50IDS.forEach(k=>{S['m_'+k]=false;const b=document.getElementById(k);if(b&&window.M50)b.textContent=M50[k].name+': off'})}catch(e){}
+  ALL57.forEach(k=>{if(k!==except){S['m_'+k]=false;const b=document.getElementById(k);const d=(M57[k]||G57[k]);if(b&&d){if(G57[k]){const gs=b.querySelector('.gs');if(gs)gs.textContent=''}else b.textContent=d.name+': off';b.classList.remove('mon')}}});
+  try{modeBtns();debBtn();pracBtn();intBtn();dreamBtn();tafBtn()}catch(e){}
+  if(except!=='adhkar')adhShow(false)}
+ function toggle57(id,want){const d=M57[id]||G57[id];const on=want===undefined?!S['m_'+id]:!!want;if(on===!!S['m_'+id])return true;
+  if(on)clearOthers(id);S['m_'+id]=on;sv();
+  const b=document.getElementById(id);if(b){if(G57[id]){const gs=b.querySelector('.gs');if(gs)gs.textContent=on?'ON':''}else b.textContent=d.name+': '+(on?'ON':'off');b.classList.toggle('mon',on);b.setAttribute('aria-pressed',on?'true':'false')}
+  if(id==='adhkar')adhShow(on);
+  say(d.name+(on?' on.':' off.')+(on&&id==='preshift'?' Say ابدأ المراجعه when you are ready.':'')+(on&&id==='interview'?' Say start the interview when you are ready.':'')+(on&&id==='report'?' Nothing is saved; the draft stays on this phone.':'')+(on&&id==='quran'?' Recite one ayah and I check it against the text.':'')+(on&&id==='adhkar'?' The counter is on screen.':'')+(on&&id==='cnote'?'':''));
+  if(live){endLive();setTimeout(start,500)}}
+ /* ---------- strip buttons for the five modes ---------- */
+ M57IDS.forEach(k=>{const b=document.createElement('button');b.className='btn';b.id=k;b.dataset.ic=M57[k].ic;b.dataset.lb=M57[k].lb;b.title=M57[k].t;b.textContent=M57[k].name+': off';b.onclick=()=>toggle57(k);mw.appendChild(b)});
+ /* goals strip button + sheet */
+ const gb=document.createElement('button');gb.className='btn';gb.id='goals';gb.dataset.ic='🎯';gb.dataset.lb='Goals';gb.title='Goals · الاهداف';gb.textContent='Goals';mw.appendChild(gb);
+ const gsh=document.createElement('div');gsh.className='sheet';gsh.id='g57';gsh.hidden=true;
+ gsh.innerHTML='<div class="bx"><h2 style="margin:2px 0 4px">Goals · الاهداف</h2><p class="note">She prepares a draft for review. Nothing is sent or published; copy it and hand it to Instinct as a task.</p><div id="glist"></div><button class="btn" style="width:100%;margin-top:10px" id="gclose">Close</button></div>';
+ document.body.appendChild(gsh);$('#gclose').onclick=()=>{gsh.hidden=true};gsh.addEventListener('click',e=>{if(e.target===gsh)gsh.hidden=true});
+ const gl=$('#glist');
+ G57IDS.forEach(k=>{const d=G57[k];const b=document.createElement('button');b.className='grow';b.id=k;
+  b.innerHTML='<span class="gi">'+d.ic+'</span><span class="gl">'+d.lb+'<small>'+d.s+'</small></span><span class="gs"></span>';
+  b.onclick=()=>{gsh.hidden=true;toggle57(k)};gl.appendChild(b)});
+ gb.onclick=()=>{G57IDS.forEach(k=>{const b=document.getElementById(k);b.querySelector('.gs').textContent=S['m_'+k]?'ON':''});gsh.hidden=false};
+ MODEIDS.push(...ALL57);
+ /* when a base or M50 mode turns on, clear the new modes first */
+ [...mw.querySelectorAll('.btn')].forEach(b=>{if(ALL57.includes(b.id)||b.id==='goals')return;const o=b.onclick;if(o)b.onclick=function(){ALL57.forEach(k=>{S['m_'+k]=false;const x=document.getElementById(k);const d=(M57[k]||G57[k]);if(x&&d){if(G57[k]){const gs=x.querySelector('.gs');if(gs)gs.textContent=''}else x.textContent=d.name+': off';x.classList.remove('mon')}});adhShow(false);return o.apply(this,arguments)}});
+ /* ---------- voice commands ---------- */
+ VC.unshift(
+  ['preshift','pre.?shift( review)?|shift review','مراجعه قبل الشفت|مراجعه الشفت|راجع الشفت','t'],
+  ['quran','(quran )?memori[sz](ation)?( mode)?|hifz( mode)?','تسميع|سمعني|حفظ القران|وضع الحفظ','t'],
+  ['report','report( dictation| mode)?|dictate( a)? report','املاء تقرير|املي تقرير|تقرير طبي|اكتب تقرير','t'],
+  ['adhkar','adhkar|post.?prayer','اذكار بعد الصلاه|اذكار الصلاه|الاذكار','t'],
+  ['interview','interview (english|practice|mode)|english interview','انترفيو انجليزي|مقابله انجليزي|مقابلة انجليزي|تدريب مقابله','t'],
+ );
+ const GP57={g_lnk:/update (my )?(linkedin|cv)|linkedin update|حدث اللينكد|تحديث اللينكد|حدث السيره/i,g_rec:/(gulf )?recruiters|الريكروترز|قايمه التوظيف|وظايف الخليج/i,g_int:/interview prep|تحضير للمقابله|جهزني للمقابله|خطة المقابله/i,g_sh:/shorts|شورتس|فيديوهات قصيره|سكريبت قصير/i,g_app:/promo|برومو|صفحه ترويج|روج للتطبيقات/i,g_eml:/renewal|ايميل التجديد|رساله التجديد|تجديد الاشتراك/i};
+ const _vc=voiceCmd;voiceCmd=function(raw){
+  try{const t=stripName(nrm(raw));
+   if(S.m_adhkar&&/^(تم|خلص|التالي|التالى|done|next)$/.test(t)){adhTap();return true}
+   if(t&&t.length<70){const g=G57IDS.find(k=>GP57[k].test(t));if(g)return toggle57(g,OFFW.test(t)?false:true)}
+  }catch(e){}
+  return _vc.apply(this,arguments)};
+})();
+
 
 </script></body></html>
