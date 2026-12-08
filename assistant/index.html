@@ -340,7 +340,7 @@ body.talking #avatar{box-shadow:0 0 calc(10px + var(--lv)*40px) rgba(40,220,240,
  <label>Name shown under the title (branding)</label><input id="own2" placeholder="e.g. your name and title">
  <label>Your name (what the assistant calls you)</label><input id="una">
  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="patient" style="width:auto"> Patient voice mode (waits while I think, interrupts less)</label>
- <label>Google OAuth Client ID (for Gmail)</label><input id="gcid" placeholder="xxxx.apps.googleusercontent.com">
+ <label>Google OAuth Client ID (Gmail and Drive)</label><input id="gcid" placeholder="xxxx.apps.googleusercontent.com"><button class="btn p" id="gcsv" style="width:100%;margin-top:6px">Save Client ID</button><div id="gcm" class="note"></div>
  <label>YouTube channel (handle like @name, or ID starting UC)</label><input id="ytch" placeholder="@yourchannel">
  <p class="note">Needs a free YouTube Data API key saved in Vault as "YouTube API key".</p>
  <details style="margin-top:10px"><summary><b>Other AI keys (optional, paid by you)</b></summary>
@@ -1207,6 +1207,10 @@ $('#key').onpaste=()=>setTimeout(()=>{if($('#key').value.trim()&&$('#key').value
 function applyTheme(){const t=S.theme||'lighter';document.documentElement.dataset.theme=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='dark'?'#0f172a':t==='light'?'#ffffff':'#e6edf4'}
 applyTheme();$('#theme').value=S.theme||'lighter';
 $('#theme').onchange=()=>{S.theme=$('#theme').value;LS.set('myg.set',S);applyTheme()};
+
+
+function saveGc(){const v=$('#gcid').value.trim();if(!/^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/i.test(v)){$('#gcm').textContent='This does not look like a Client ID. It ends with .apps.googleusercontent.com';return}S.gcid=v;LS.set('myg.set',S);loadGIS().catch(()=>{});$('#gcm').textContent='Saved. Now open "Backup and bot inbox" below, type a backup password (8+ characters), and tap Backup to Drive.'}
+$('#gcsv').onclick=saveGc;if(S.gcid)loadGIS().catch(()=>{});$('#gcid').onchange=()=>{if($('#gcid').value.trim())saveGc()};$('#gcid').onpaste=()=>setTimeout(()=>{if($('#gcid').value.trim())saveGc()},50);
 
 /* settings */
 function loadSet(){$('#key').value=S.key;$('#aname').value=S.name;$('#persona').value=S.persona||'';$('#gcid').value=S.gcid||'';$('#own2').value=S.owner||'';$('#una').value=S.uname||'';$('#patient').checked=!!S.patient;$('#own').textContent=S.owner||'';$('#ytch').value=S.ytch||'';$('#voice').value=S.voice;$('#lang').value=S.lang||'auto';$('#model').value=S.model;$('#tmodel').value=S.tmodel;$('#extra').value=S.extra;$('#nm').textContent=S.name}
