@@ -7,7 +7,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
 <style>
-:root{--bg:#0f172a;--card:#1e293b;--line:#334155;--txt:#f1f5f9;--mut:#94a3b8;--acc:#14b8a6;--warn:#f59e0b;--bad:#ef4444}
+:root{--bg:#0f172a;--card:#1e293b;--line:#334155;--txt:#f1f5f9;--mut:#94a3b8;--acc:#14b8a6;--warn:#f59e0b;--bad:#ef4444;--inp:#0b1220;--navon:#0b3b38;--sheet:#0f1a1a;--bw:#a7f3d0}
+:root[data-theme=lighter]{--bg:#e6edf4;--card:#f6f9fc;--line:#c9d6e3;--txt:#1f2d3d;--mut:#5d6f84;--acc:#0f9d8e;--inp:#ffffff;--navon:#cdeee9;--sheet:#f6f9fc;--bad:#dc2626;--warn:#b45309}
+:root[data-theme=light]{--bg:#ffffff;--card:#f3f6f9;--line:#d8e0e8;--txt:#16212e;--mut:#5b6b7e;--acc:#0d9488;--inp:#ffffff;--navon:#d5f2ee;--sheet:#ffffff;--bad:#dc2626;--warn:#b45309}
+:root[data-theme=lighter] #avatar,:root[data-theme=light] #avatar{box-shadow:0 2px 14px #0002}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body{display:flex;flex-direction:column;height:100dvh}
@@ -15,13 +18,13 @@ header{padding:calc(10px + env(safe-area-inset-top)) 14px 8px;display:flex;align
 header h1{font-size:17px;margin:0}header small{color:var(--mut);display:block;font-size:11px}
 nav{display:flex;gap:6px;padding:0 10px 8px;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
 nav button{flex:1 0 auto;min-width:64px;background:var(--card);color:var(--mut);border:1px solid var(--line);border-radius:10px;padding:8px 4px;font-size:13px}
-nav button.on{color:#fff;border-color:var(--acc);background:#0b3b38}
+nav button.on{color:var(--txt);border-color:var(--acc);background:var(--navon)}
 main{flex:1;overflow:auto;padding:0 12px 10px;position:relative}
 .pane{display:none}.pane.on{display:block}
 #talk.on{display:flex;flex-direction:column;height:100%}
 #log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:6px 0}
 .b{max-width:88%;padding:9px 12px;border-radius:14px;white-space:pre-wrap;word-break:break-word;unicode-bidi:plaintext}
-.b.u{align-self:flex-end;background:#0b3b38;border-bottom-right-radius:4px}
+.b.u{align-self:flex-end;background:var(--navon);border-bottom-right-radius:4px}
 .b.m{align-self:flex-start;background:var(--card);border-bottom-left-radius:4px}
 .b.s{align-self:center;background:none;color:var(--mut);font-size:12px;text-align:center}
 #ctl{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0 4px}
@@ -31,7 +34,7 @@ main{flex:1;overflow:auto;padding:0 12px 10px;position:relative}
 #st{color:var(--mut);font-size:13px;min-height:20px;text-align:center}
 .row{display:flex;gap:6px;width:100%}
 .row input{flex:1}
-input,textarea,select{background:#0b1220;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;width:100%}
+input,textarea,select{background:var(--inp);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;width:100%}
 .btn{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit}
 .btn.p{background:var(--acc);border-color:var(--acc);color:#04201d;font-weight:600}
 .btn.d{color:var(--bad)}
@@ -45,14 +48,14 @@ label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
 h2{font-size:15px;margin:14px 0 4px}
 footer{text-align:center;color:#64748b;font-size:11px;padding:4px 8px calc(6px + env(safe-area-inset-bottom))}
 .note{color:var(--mut);font-size:13px}
-#more{position:fixed;left:10px;right:10px;top:calc(96px + env(safe-area-inset-top));z-index:50;background:#0f1a1a;border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;box-shadow:0 10px 30px #000a}#more[hidden]{display:none}#more button{background:var(--card);color:#e8f0f0;border:1px solid var(--line);border-radius:10px;padding:12px 4px;font-size:14px}#more button.on{border-color:var(--acc)}details.modes summary{color:var(--mut);font-size:13px;text-align:center;cursor:pointer;padding:6px}body.drive #orb{width:200px;height:200px;font-size:70px}body.drive #log{display:none}#dash{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 0 6px;font-size:13px;cursor:pointer}#dash .cn{display:flex;gap:14px;justify-content:space-between}#dash b{font-size:17px}#dash .it{color:var(--mut);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dash .ov{color:#f87171}#avatar{--lv:0;position:relative;width:170px;height:170px;margin:0 auto 6px;border-radius:50%;overflow:hidden;opacity:.5;filter:grayscale(.7) brightness(.8);transition:opacity .4s,filter .4s;transform:scale(calc(1 + var(--lv)*.04));cursor:pointer;background:#c9ccd1}
+#more{position:fixed;left:10px;right:10px;top:calc(96px + env(safe-area-inset-top));z-index:50;background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;box-shadow:0 10px 30px #000a}#more[hidden]{display:none}#more button{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:12px 4px;font-size:14px}#more button.on{border-color:var(--acc)}details.modes summary{color:var(--mut);font-size:13px;text-align:center;cursor:pointer;padding:6px}body.drive #orb{width:200px;height:200px;font-size:70px}body.drive #log{display:none}#dash{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 0 6px;font-size:13px;cursor:pointer}#dash .cn{display:flex;gap:14px;justify-content:space-between}#dash b{font-size:17px}#dash .it{color:var(--mut);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dash .ov{color:#f87171}#avatar{--lv:0;position:relative;width:170px;height:170px;margin:0 auto 6px;border-radius:50%;overflow:hidden;opacity:.5;filter:grayscale(.7) brightness(.8);transition:opacity .4s,filter .4s;transform:scale(calc(1 + var(--lv)*.04));cursor:pointer;background:#c9ccd1}
 #avatar img{width:100%;height:100%;object-fit:cover;display:block}
 #avatar i{position:absolute;border-radius:50%;opacity:calc(var(--lv)*1.2);mix-blend-mode:screen;pointer-events:none;background:radial-gradient(circle,#5ff 0,#2ad8ee66 45%,transparent 70%)}
 #avatar .e1{left:34%;top:12%;width:17%;height:17%}#avatar .e2{left:48%;top:12%;width:17%;height:17%}#avatar .sc{left:39%;top:35%;width:21%;height:17%;border-radius:8px;background:radial-gradient(ellipse,#9ff 0,#2ad8ee55 55%,transparent 75%)}
 body.live #avatar{opacity:.95;filter:none}body.live:not(.talking) #avatar{animation:idle 4s ease-in-out infinite}@keyframes idle{50%{transform:translateY(-3px)}}
 body.talking #avatar{box-shadow:0 0 calc(10px + var(--lv)*40px) rgba(40,220,240,.55)}
 #orb{width:52px;height:52px;font-size:22px}</style></head><body>
-<div id="lock" hidden style="position:fixed;inset:0;z-index:99;background:#0f172a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px"><h1 style="margin:0">MYG Assistant</h1><div class="note">Enter PIN</div><input id="lpin" type="password" inputmode="numeric" style="max-width:220px;text-align:center;font-size:22px" autocomplete="off"><button class="btn p" id="lgo" style="width:220px">Unlock</button><button class="btn" id="lbio" style="width:220px" hidden>Use fingerprint</button><div id="lmsg" class="note"></div><button class="btn d" id="lwipe" style="width:220px;margin-top:20px">Wipe memory</button></div>
+<div id="lock" hidden style="position:fixed;inset:0;z-index:99;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px"><h1 style="margin:0">MYG Assistant</h1><div class="note">Enter PIN</div><input id="lpin" type="password" inputmode="numeric" style="max-width:220px;text-align:center;font-size:22px" autocomplete="off"><button class="btn p" id="lgo" style="width:220px">Unlock</button><button class="btn" id="lbio" style="width:220px" hidden>Use fingerprint</button><div id="lmsg" class="note"></div><button class="btn d" id="lwipe" style="width:220px;margin-top:20px">Wipe memory</button></div>
 <header><div><h1 id="nm">MYG Assistant</h1><small id="own">Dr. Mostafa ElGendy - MRCOG</small></div><button class="btn" id="mute" title="Speaker">🔊</button></header>
 <nav><button data-p="talk" class="on">Talk</button><button data-p="tasks">Board</button><button id="moreb">☰ More</button></nav>
 <div id="more" hidden><button data-p="shifts">Shifts</button><button data-p="mem">Memory</button><button data-p="studio">Studio</button><button data-p="clinic">Clinic</button><button data-p="life">Life</button><button data-p="create">Create</button><button data-p="conn">Connections</button><button data-p="skills">Skills</button><button data-p="study">Study</button><button data-p="write">Write</button><button data-p="family">Family</button><button data-p="docs">Docs</button><button data-p="notes">Notes</button><button data-p="video">Video</button><button data-p="mail">Mail</button><button data-p="social">Social</button><button data-p="vault">Vault</button><button data-p="set">Settings</button></div>
@@ -356,6 +359,7 @@ body.talking #avatar{box-shadow:0 0 calc(10px + var(--lv)*40px) rgba(40,220,240,
   <div class="row" style="margin-top:6px"><button class="btn" id="dgb" style="flex:1">Backup to Drive</button><button class="btn" id="dgr" style="flex:1">Restore from Drive</button></div>
   <button class="btn" id="syi" style="width:100%;margin-top:6px">Get notes sent by my bot</button><div id="sym" class="note"></div>
  </details>
+ <label>Theme</label><select id="theme"><option value="lighter">Lighter (soft)</option><option value="light">Light</option><option value="dark">Dark</option></select>
  <label>Assistant style</label><select id="persona"><option value="">Default</option><option value="calm">Calm</option><option value="energetic">Energetic</option><option value="teacher">Teacher</option><option value="coach">Coach</option></select>
  <label>Assistant name</label><input id="aname">
  <label>Voice language</label><select id="lang"><option value="auto">Auto (follows what I speak)</option><option value="ar-EG">Arabic (Egypt) accent</option><option value="en-GB">English (UK) accent</option><option value="en-US">English (US) accent</option></select>
@@ -1198,6 +1202,11 @@ function saveKey(auto){const v=$('#key').value.trim();if(!v){$('#keym').textCont
 $('#keysv').onclick=()=>saveKey(false);
 $('#key').onchange=()=>{if($('#key').value.trim()&&$('#key').value.trim()!==S.key)saveKey(true)};
 $('#key').onpaste=()=>setTimeout(()=>{if($('#key').value.trim()&&$('#key').value.trim()!==S.key)saveKey(true)},50);
+
+
+function applyTheme(){const t=S.theme||'lighter';document.documentElement.dataset.theme=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='dark'?'#0f172a':t==='light'?'#ffffff':'#e6edf4'}
+applyTheme();$('#theme').value=S.theme||'lighter';
+$('#theme').onchange=()=>{S.theme=$('#theme').value;LS.set('myg.set',S);applyTheme()};
 
 /* settings */
 function loadSet(){$('#key').value=S.key;$('#aname').value=S.name;$('#persona').value=S.persona||'';$('#gcid').value=S.gcid||'';$('#own2').value=S.owner||'';$('#una').value=S.uname||'';$('#patient').checked=!!S.patient;$('#own').textContent=S.owner||'';$('#ytch').value=S.ytch||'';$('#voice').value=S.voice;$('#lang').value=S.lang||'auto';$('#model').value=S.model;$('#tmodel').value=S.tmodel;$('#extra').value=S.extra;$('#nm').textContent=S.name}
