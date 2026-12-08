@@ -176,6 +176,42 @@ body.drive #ctrl #orb{width:200px!important;height:200px!important;font-size:70p
 #txrow{order:6}
 #fxt{display:inline-block!important;font-size:12px!important;padding:3px 8px!important;border-radius:999px;border:1px solid var(--line)!important;background:var(--card)!important;text-decoration:none!important;color:var(--txt)!important}
 #ctl #pv{order:8}
+/* ===== build 51 ===== */
+#qb{cursor:pointer}
+#netb{position:fixed;top:0;left:0;right:0;z-index:200;padding:8px 12px;background:#b45309;color:#fff;font-size:13px;font-weight:600;text-align:center;display:none}
+#netb.on{display:block}#netb button{margin-inline-start:8px;border:1px solid #fff8;background:transparent;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px}
+#stopb{display:none;order:4;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:8px 22px;border-radius:999px;border:2px solid #dc2626;background:#dc2626;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+body.live.st-speak #stopb{display:flex}
+#q51 .row51,#h51 .hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:14px}
+#q51 .row51 small{display:block;color:var(--mut);font-size:11px}
+#q51 .sw{flex:none;min-width:58px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-weight:700}
+#q51 .sw.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+#q51 .ths{display:flex;gap:8px;flex-wrap:wrap}
+#q51 .ths button{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--txt);font-size:13px}
+#q51 .ths button.on{border-color:var(--acc)}
+#q51 .ths i{width:16px;height:16px;border-radius:50%;display:inline-block;border:1px solid #0003}
+#h51 .bx{max-height:88vh}
+#h51 input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--inp,var(--card));color:var(--txt);font-size:15px;margin:6px 0}
+#h51 .hrow{align-items:flex-start}
+#h51 .hrow .t{flex:1;white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.45}
+#h51 .hrow .t b{display:block;font-size:11px;color:var(--mut);font-weight:600}
+#h51 .hrow button,#h51 .hday{font-size:12px}
+#h51 .hrow button{flex:none;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--txt)}
+#h51 .hday{color:var(--mut);font-weight:700;padding:8px 2px 2px}
+/* one-hand: everything in the thumb zone at the bottom */
+body.onehand #ctl{justify-content:flex-end!important}
+body.onehand #ctl #avatar{order:1;width:min(40vw,150px)!important;height:min(40vw,150px)!important;max-height:20vh}
+body.onehand #ctl #strow{order:2}
+body.onehand #ctl #subs{order:3}
+body.onehand #ctl #stopb{order:4}
+body.onehand #ctl #ctrl{order:5}
+body.onehand #ctrl #orb{width:104px!important;height:104px!important}
+body.onehand #ctl details.modes{order:6}
+body.onehand #ctl #txrow{order:7}
+body.onehand #ctl #volrow{order:8}
+body.onehand #ctl #log{order:0;max-height:16vh}
+body.onehand #dash,body.onehand #namecard{display:none!important}
+
 #log{display:none!important;order:9;flex:none!important}
 body.showlog #log{display:flex!important;width:100%;max-height:44vh;min-height:140px;overflow:auto}
 #volrow{order:20}
@@ -2204,6 +2240,7 @@ drawAvatar();
  '<div><b>Screens</b>open board · shifts · memory · studio · clinic · more · show / hide text<br>افتح المهام · المناوبات · الذاكرة · اظهر النص</div>'+
  '<div><b>Reports</b>morning briefing · channel report · weekly report<br>ملخص الصباح · تقرير القنوات · التقرير الاسبوعي</div>'+
  '<div><b>Look</b>change avatar · bigger / smaller text · dark mode / light mode<br>غيري الأفاتار · كبر الخط · صغر الخط · الوضع الليلي · الوضع النهاري</div>'+
+ '<div><b>Comfort · الراحة</b>one-hand mode on/off · stop / quiet · haptic on/off · tick sound on/off · blue / green / purple colour · history · reconnect · comfort settings<br>ميج وضع اليد الواحدة on/off · اسكتي · الاهتزاز · صوت التك · اللون الازرق/الاخضر/البنفسجي · سجل المحادثات · اتصل تاني · اعدادات الراحة</div>'+
  '<div><b>Work modes (only when you ask)</b>clinic notes · calculator mode · viva (MYG asks viva questions) · my day / what is on today · prayer / adhkar / khatma · paper review · LinkedIn post<br>ملاحظات العيادة · وضع الحاسبة · اسألني viva · ايه عندي النهارده · مواقيت الصلاة / الأذكار / الختمة · راجع الورقة · لينكد ان</div>'+
  '<div><b>Anything on screen</b>press / tap + the button name · اضغط + اسم الزر</div>'+
  '<div><b>Close</b>close MYG · اقفلي ميج · كلوز ميج · end session · انهي الجلسة</div></div><button class="btn p" id="hclose" style="width:100%;margin-top:10px">Close</button></div>';
@@ -2267,4 +2304,120 @@ VC.unshift(
  ['pray','prayer( times| mode)?|adhkar( mode)?|azkar|khatm(a)?( mode)?|prayer and adhkar','مواقيت الصلاه|اوقات الصلاه|الصلاه|الاذكار|اذكار الصباح|اذكار المساء|اذكار|الختمه|ختمه|وضع الصلاه|وضع الاذكار|الورد','t'],
  ['paper','paper( review| mode)?|review (this |the )?(paper|guideline)|summari[sz]e (this |the )?(paper|guideline)|guideline review','راجع الورقه|لخص الورقه|مراجعه ورقه|مراجعه الورقه|وضع الورقه|لخص الجايد لاين|راجع الجايد لاين|لخص البحث|راجع البحث|وضع البحث','t'],
  ['lnk','linkedin( posts?| mode| assistant| drafts?)?','لينكد ان|لينكدان|لينكد|وضع لينكد ان','t']);
+
+/* ===== build 51: comfort, safety and history ===== */
+(function(){
+ const sv=()=>LS.set('myg.set',S);
+ const vib=p=>{try{if(S.haptic!==false&&navigator.vibrate)navigator.vibrate(p)}catch(e){}};
+ const tick=on=>{if(!S.tick)return;try{const c=AC||(AC=new (window.AudioContext||window.webkitAudioContext)());const o=c.createOscillator(),g=c.createGain();o.frequency.value=on?880:620;g.gain.value=0.04;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+0.06)}catch(e){}};
+ /* ---- haptic + tick on mode toggles ---- */
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.mwrap .btn');if(!b)return;setTimeout(()=>{let on=false;try{on=vcOn(b)}catch(x){}vib(on?[35]:[15,60,15]);tick(on)},40)},true);
+ /* ---- one-hand ---- */
+ const applyOne=()=>document.body.classList.toggle('onehand',!!S.onehand);
+ window.setOneHand=on=>{S.onehand=!!on;sv();applyOne();syncQ();say(on?'One-hand mode on':'One-hand mode off');return true};
+ applyOne();
+ /* ---- colour themes tied to avatar glow and accent ---- */
+ const PAL={
+  blue:{l:{'--acc':'#1d6fd1','--c1':'#a9d1ff','--c2':'#1d6fd1','--c3':'#0f3f7d','--cg':'29,111,209','--navon':'#d3e6fa'},d:{'--acc':'#5aa2ff','--c1':'#9fd0ff','--c2':'#3b82f6','--c3':'#1a4f99','--cg':'90,162,255','--navon':'#1e3a5f'},n:'Blue',sw:'#1d6fd1'},
+  green:{l:{'--acc':'#2f8f5a','--c1':'#b6efc9','--c2':'#2f8f5a','--c3':'#14532d','--cg':'47,143,90','--navon':'#d4ead9'},d:{'--acc':'#4ade80','--c1':'#bbf7d0','--c2':'#22c55e','--c3':'#166534','--cg':'74,222,128','--navon':'#1b3a2a'},n:'Green',sw:'#2f8f5a'},
+  purple:{l:{'--acc':'#7c3aed','--c1':'#ddd0ff','--c2':'#7c3aed','--c3':'#4c1d95','--cg':'124,58,237','--navon':'#e6dcfb'},d:{'--acc':'#a78bfa','--c1':'#ddd6fe','--c2':'#8b5cf6','--c3':'#5b21b6','--cg':'167,139,250','--navon':'#2e2057'},n:'Purple',sw:'#7c3aed'}};
+ const isDark=()=>{const c=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();const m=/^#([0-9a-f]{6})$/i.exec(c);if(!m)return false;const n=parseInt(m[1],16);return(0.299*(n>>16)+0.587*((n>>8)&255)+0.114*(n&255))<110};
+ function cth(){const b=document.body;Object.keys(PAL.blue.l).forEach(k=>b.style.removeProperty(k));const p=PAL[S.ctheme];if(!p)return;const v=isDark()?p.d:p.l;Object.keys(v).forEach(k=>b.style.setProperty(k,v[k]))}
+ const _at=applyTheme;applyTheme=function(){_at.apply(this,arguments);cth()};
+ window.setCTheme=k=>{S.ctheme=PAL[k]?k:'';sv();cth();syncQ();say(PAL[k]?('Colour: '+PAL[k].n):'Colour: default');return true};
+ cth();
+ /* ---- copy helper ---- */
+ const copy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(x){return false}}};
+ /* ---- history sheet ---- */
+ const hs=document.createElement('div');hs.className='sheet';hs.id='h51';hs.hidden=true;
+ hs.innerHTML='<div class="bx"><h3>Conversation history · سجل المحادثات</h3><div style="font-size:11px;color:var(--mut)">Stored only on this phone. Last ~300 lines.</div><input id="hq" placeholder="Search · بحث" autocomplete="off"><div style="display:flex;gap:8px"><button class="btn" id="hcall" style="flex:1">Copy shown</button><button class="btn p" id="hcl" style="flex:1">Close</button></div><div id="hl"></div></div>';
+ document.body.appendChild(hs);
+ const nz=s=>nrm(s);
+ function fillH(){const q=nz($('#hq').value),L=(M.log||[]).filter(x=>!q||nz(x.text).includes(q)).slice().reverse();window.__hshown=L;const box=$('#hl');box.innerHTML='';if(!L.length){box.innerHTML='<div style="padding:14px;color:var(--mut)">Nothing found.</div>';return}let last='';L.slice(0,200).forEach(x=>{const d=new Date(x.ts).toLocaleDateString('en-GB',{timeZone:TZ,day:'numeric',month:'short'});if(d!==last){last=d;const h=document.createElement('div');h.className='hday';h.textContent=d;box.appendChild(h)}const r=document.createElement('div');r.className='hrow';const tm=new Date(x.ts).toLocaleTimeString('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit'});const t=document.createElement('div');t.className='t';const b=document.createElement('b');b.textContent=(x.role==='user'?'You':S.name)+' · '+tm;t.appendChild(b);t.appendChild(document.createTextNode(x.text));const c=document.createElement('button');c.textContent='Copy';c.onclick=async()=>{c.textContent=(await copy(x.text))?'Copied':'Failed';setTimeout(()=>c.textContent='Copy',1200)};r.appendChild(t);r.appendChild(c);box.appendChild(r)})}
+ $('#hq').oninput=fillH;$('#hcl').onclick=()=>{hs.hidden=true};hs.onclick=e=>{if(e.target===hs)hs.hidden=true};
+ $('#hcall').onclick=async()=>{const L=(window.__hshown||[]).slice(0,200).reverse();const ok=await copy(L.map(x=>(x.role==='user'?'You':S.name)+' ['+new Date(x.ts).toLocaleString('en-GB',{timeZone:TZ})+']: '+x.text).join('\n\n'));$('#hcall').textContent=ok?'Copied':'Failed';setTimeout(()=>$('#hcall').textContent='Copy shown',1200)};
+ window.showHist=()=>{$('#hq').value='';fillH();hs.hidden=false;return true};
+ /* ---- quick settings sheet ---- */
+ const qs=document.createElement('div');qs.className='sheet';qs.id='q51';qs.hidden=true;
+ qs.innerHTML='<div class="bx"><h3>Comfort · الراحة</h3>'+
+ '<div class="row51"><div>One-hand mode<small>Controls move to the bottom. Off by default · وضع اليد الواحدة</small></div><button class="sw" id="q_one"></button></div>'+
+ '<div class="row51"><div>Haptic buzz on mode on/off<small>Phone vibration (if the phone allows it) · اهتزاز</small></div><button class="sw" id="q_hap"></button></div>'+
+ '<div class="row51"><div>Soft tick sound<small>Off by default · صوت تك خفيف</small></div><button class="sw" id="q_tck"></button></div>'+
+ '<div class="row51" style="display:block"><div>Colour · اللون<small>Accent, mic and avatar glow</small></div><div class="ths" id="q_th" style="margin-top:8px"></div></div>'+
+ '<div class="row51"><div>Conversation history<small>Browse, search, copy · on this phone only</small></div><button class="sw" id="q_hist">Open</button></div>'+
+ '<button class="btn p" id="q_close" style="width:100%;margin-top:10px">Close</button></div>';
+ document.body.appendChild(qs);
+ function syncQ(){const f=(id,on)=>{const b=$(id);b.textContent=on?'On':'Off';b.classList.toggle('on',!!on)};f('#q_one',S.onehand);f('#q_hap',S.haptic!==false);f('#q_tck',S.tick);const th=$('#q_th');th.innerHTML='';[['','Default','linear-gradient(135deg,#14b8a6 50%,#d9a441 50%)'],...Object.keys(PAL).map(k=>[k,PAL[k].n,PAL[k].sw])].forEach(([k,n,sw])=>{const b=document.createElement('button');b.className=(S.ctheme||'')===k?'on':'';b.innerHTML='<i style="background:'+sw+'"></i>'+n;b.onclick=()=>setCTheme(k);th.appendChild(b)})}
+ $('#q_one').onclick=()=>setOneHand(!S.onehand);
+ $('#q_hap').onclick=()=>{S.haptic=!(S.haptic!==false);sv();syncQ();if(S.haptic)vib([40])};
+ $('#q_tck').onclick=()=>{S.tick=!S.tick;sv();syncQ();tick(true)};
+ $('#q_hist').onclick=()=>{qs.hidden=true;showHist()};
+ $('#q_close').onclick=()=>{qs.hidden=true};qs.onclick=e=>{if(e.target===qs)qs.hidden=true};
+ syncQ();
+ const qb=document.createElement('button');qb.className='btn';qb.id='qb';qb.textContent='⚙️';qb.title='Comfort, history, colours';qb.setAttribute('aria-label','Comfort and history');
+ const fz=$('#fsz');fz.parentNode.insertBefore(qb,fz);qb.onclick=()=>{syncQ();qs.hidden=false};
+ /* ---- stop button ---- */
+ const sb=document.createElement('button');sb.id='stopb';sb.innerHTML='⏹ Stop · اسكتي';sb.setAttribute('aria-label','Stop speaking');
+ $('#ctl').appendChild(sb);
+ window.stopSpeak=()=>{cmdMute=true;stopPlay();vib([20]);return true};
+ sb.onclick=stopSpeak;
+ /* ---- network banner + auto reconnect ---- */
+ const nb=document.createElement('div');nb.id='netb';nb.innerHTML='<span id="netm"></span><button id="netr">Retry now</button>';document.body.appendChild(nb);
+ let wantLive=false,autoN=0,rt=null;
+ const showNet=m=>{nb.classList.toggle('on',!!m);$('#netm').textContent=m||''};
+ const bad=t=>/Reconnecting|Disconnected|Could not connect/.test(t||'');
+ const _ss=setSt;setSt=function(t){_ss.apply(this,arguments);if(!navigator.onLine)showNet('No internet. MYG will reconnect when it is back · لا يوجد انترنت');else if(bad(t))showNet('Connection is weak. Reconnecting… · الاتصال ضعيف');else{showNet('');if(/Listening|Mic is off|Speaking/.test(t)){autoN=0}}};
+ const _st=start;start=function(){wantLive=true;autoN=0;return _st.apply(this,arguments)};
+ const _en=endLive;endLive=function(msg){const h=handle;_en.apply(this,arguments);if(wantLive&&/^(Disconnected|Could not connect)/.test(msg||'')){handle=h;sched()}else{wantLive=false;clearTimeout(rt);if(navigator.onLine)showNet('')}};
+ function sched(){clearTimeout(rt);if(!wantLive)return;if(autoN>=8){showNet('Could not reconnect. Tap Retry · تعذر الاتصال');wantLive=false;return}rt=setTimeout(recon,Math.min(12000,2500*(autoN+1)))}
+ function recon(){if(!wantLive||live&&ready)return;if(!navigator.onLine){showNet('No internet. MYG will reconnect when it is back · لا يوجد انترنت');return}if(ws&&ws.readyState<2)return;autoN++;stopping=false;tries=0;greeted=true;showNet('Connection is weak. Reconnecting… · الاتصال ضعيف');_st()}
+ $('#netr').onclick=()=>{wantLive=true;autoN=0;recon()};
+ addEventListener('offline',()=>showNet('No internet. MYG will reconnect when it is back · لا يوجد انترنت'));
+ addEventListener('online',()=>{if(wantLive&&!(live&&ready)){autoN=0;setTimeout(recon,600)}else if(!bad($('#st').textContent))showNet('')});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&wantLive&&!(live&&ready)){autoN=0;setTimeout(recon,400)}});
+ /* ---- voice commands ---- */
+ const _vc=voiceCmd;voiceCmd=function(raw){
+  try{const t0=nrm(raw);const t=stripName(t0);const n=t.split(' ').length;
+   if(t&&n<9){
+    const off=OFFW.test(t);
+    if(/^(stop|stop talking|be quiet|quiet|enough|shut up|اسكتي|اسكت|اسكتي يا ميج|كفايه|وقفي|وقف)$/.test(t)){if(srcs.length||/st-speak/.test(document.body.className))return stopSpeak();return false}
+    if(/(one|single) ?hand(ed)?|اليد الواحده|يد واحده|اليد الوحده/.test(t))return setOneHand(!off);
+    if(/(haptic|vibrat)|اهتزاز|الهزاز|الفيبريشن/.test(t)){S.haptic=!off;sv();syncQ();if(S.haptic)vib([40]);say('Haptic '+(S.haptic?'on':'off'));return true}
+    if(/(tick|click) ?(sound)?|صوت (النقر|التكه|التك)|التكه|تكه/.test(t)&&!/(mouse|اضغط|press|tap)/.test(t)){S.tick=!off;sv();syncQ();tick(true);say('Tick sound '+(S.tick?'on':'off'));return true}
+    if(/(history|chat log|old chats|previous (chats|conversations))|سجل المحادثات|السجل|المحادثات السابقه|المحادثات القديمه/.test(t))return showHist();
+    if(/(theme|colou?r|لون|اللون|ثيم|الوان)/.test(t)){
+     if(/blue|ازرق/.test(t))return setCTheme('blue');if(/green|اخضر/.test(t))return setCTheme('green');if(/purple|violet|بنفسج/.test(t))return setCTheme('purple');if(/default|normal|reset|اصلي|عادي|الافتراضي/.test(t))return setCTheme('')}
+    if(/(reconnect|retry connection)|اعيد الاتصال|اتصل تاني|اتصلي تاني/.test(t)){wantLive=true;autoN=0;recon();return true}
+    if(/(comfort settings|quick settings)|اعدادات سريعه|اعدادات الراحه/.test(t)){syncQ();qs.hidden=false;return true}
+   }}catch(e){}
+  return _vc.apply(this,arguments)};
+ /* ---- ?start=1 and ?view=history ---- */
+ try{const q=new URLSearchParams(location.search);const go=q.get('start')==='1',vw=q.get('view');
+  if(go||vw){history.replaceState(null,'',location.pathname)}
+  if(vw==='history')setTimeout(showHist,600);
+  if(go)setTimeout(()=>{if(!live&&!ws){start();setTimeout(()=>{if(!live&&AC&&AC.state==='suspended')setSt('Tap the mic once to start')},2500)}},900)}catch(e){}
+})();
+
+/* ===== build 51b: hidden playful tone (voice phrase only, not in any UI, off each session) ===== */
+(function(){
+ window.__flirt=false;
+ /* hidden avatar: non-enumerable so it never shows in the picker or cycling */
+ Object.defineProperty(AVATARS,'flirtgirl',{enumerable:false,value:{n:'',svg:'<path d="M46 112Q36 30 100 26Q164 30 154 112Q160 164 142 190L58 190Q40 164 46 112Z" fill="#2b1620"/><rect x="88" y="140" width="24" height="30" rx="10" fill="#e8b896"/><path d="M28 200Q30 166 78 160L100 178L122 160Q170 166 172 200Z" fill="#7c1d4a"/><path d="M80 160L100 188L120 160L100 172Z" fill="#fdf2f8"/><ellipse cx="100" cy="98" rx="40" ry="48" fill="#f3c9a8"/><path d="M58 100Q52 42 104 40Q152 42 142 100Q136 68 112 62Q82 72 58 100Z" fill="#2b1620"/><path d="M68 80q12-7 24-1M108 79q12-6 24 1" stroke="#2b1620" stroke-width="3.5" fill="none" stroke-linecap="round"/><g class="eye"><ellipse cx="82" cy="99" rx="6" ry="7" fill="#3a1f14"/><circle cx="84" cy="96" r="2" fill="#fff"/><path d="M72 94q10-8 20 0" stroke="#1d0d12" stroke-width="3" fill="none" stroke-linecap="round"/></g><g class="eye"><ellipse cx="118" cy="99" rx="6" ry="7" fill="#3a1f14"/><circle cx="120" cy="96" r="2" fill="#fff"/><path d="M108 94q10-8 20 0" stroke="#1d0d12" stroke-width="3" fill="none" stroke-linecap="round"/></g><circle cx="70" cy="117" r="7" fill="#f08a9b" opacity=".4"/><circle cx="130" cy="117" r="7" fill="#f08a9b" opacity=".4"/><circle cx="58" cy="114" r="4" fill="#f5c542" class="ear"/><circle cx="142" cy="114" r="4" fill="#f5c542" class="ear"/><ellipse class="mouth" cx="100" cy="123" rx="11" ry="4.5" fill="#c2185b"/>'}});
+ const _ac=avCur;avCur=function(){return window.__flirt?'flirtgirl':_ac.apply(this,arguments)};
+ const redraw=()=>{try{drawAvatar()}catch(e){}};
+ const ON=/(^| )بنت شمال( |$)/,OFFR=/(رجعي|رجع|ارجعي|رجعيني).*(ل?لصوت العادي|الصوت العادي|صوتك العادي|الصوت الطبيعي|للصوت الطبيعي)|^(normal voice|back to normal voice)$/;
+ const TXT='[PLAYFUL TONE, only because he asked in this session] Speak in a light, playful, coquettish, charming Egyptian "بنت شمال" way: teasing, warm, cheeky, with a smile in your tone and a few lively Egyptian expressions. Keep it light and tasteful only: nothing sexual or explicit, no claims of a real romantic relationship, no jealousy, no pressure. Stay accurate and respectful; for medical, clinical, religious or serious topics drop the teasing and answer plainly. Do not whisper. Keep this until he asks you to return to the normal voice.';
+ const _sp=sysPrompt;sysPrompt=function(){return _sp.apply(this,arguments)+(window.__flirt?'\n\n'+TXT:'')};
+ const _vc=voiceCmd;voiceCmd=function(raw){
+  try{const t=stripName(nrm(raw));if(t&&t.split(' ').length<8){
+   if(OFFR.test(t)){if(window.__flirt){window.__flirt=false;redraw();window.__pendSay='Return to your normal, steady, natural voice and tone now. Say one very short Egyptian Arabic sentence in the normal tone that you are back to normal. Do not ask him anything.';return true}return false}
+   if(ON.test(t)&&t.split(' ').length<5){window.__flirt=true;redraw();window.__pendSay=TXT+' Now say one short playful Egyptian Arabic sentence to greet him in that tone. Do not ask him anything.';return true}
+  }}catch(e){}
+  return _vc.apply(this,arguments)};
+ /* keep the two phrases out of the on-screen log and saved history */
+ const hid=t=>{const x=stripName(nrm(t||''));return ON.test(x)&&x.split(' ').length<5||OFFR.test(x)};
+ const _cm=commit;commit=function(role,text){if(role==='user'&&hid(text)){setTimeout(()=>{[...document.querySelectorAll('#log .b.u')].forEach(d=>{if(hid(d.textContent))d.remove()})},50);return}return _cm.apply(this,arguments)};
+ /* off again whenever the session is ended by him */
+ const _en=endLive;endLive=function(msg){if(!/^(Disconnected|Could not connect)/.test(msg||''))window.__flirt=false;redraw();return _en.apply(this,arguments)};
+})();
 </script></body></html>
