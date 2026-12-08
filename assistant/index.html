@@ -212,6 +212,38 @@ body.onehand #ctl #volrow{order:8}
 body.onehand #ctl #log{order:0;max-height:16vh}
 body.onehand #dash,body.onehand #namecard{display:none!important}
 
+/* ===== build 54 ===== */
+#avwrap{order:3;position:relative;display:flex;align-items:center;justify-content:center;margin:2px auto}
+#avwrap #avatar{margin:0 auto!important}
+#ring54{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:2}
+body.onehand #avwrap{order:1}
+body.onehand #ctl #avatar{order:0}
+/* subtitles as clear bubbles */
+#subs{background:transparent!important;border:0!important;max-height:150px!important;padding:2px 4px!important;font-family:"Noto Naskh Arabic","Noto Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif;font-size:calc(17px*var(--fs)*var(--sfs,1))!important;line-height:1.8!important;align-items:flex-end!important;justify-content:flex-start!important}
+#subs span{max-height:140px!important;overflow-y:auto!important;width:auto!important;max-width:92%;background:var(--card);border:1px solid var(--line);border-radius:18px 18px 18px 6px;padding:8px 14px;box-shadow:0 2px 8px #0002;text-align:start}
+#subs.u{justify-content:flex-end!important;font-style:normal!important}
+#subs.u span{background:var(--navon,var(--card));border-color:var(--acc);border-radius:18px 18px 6px 18px;color:var(--txt)}
+#subs.ph,#subs.off{justify-content:center!important}
+#subs.ph span,#subs.off span{background:transparent;border:0;box-shadow:none;padding:2px 8px;font-size:12px;line-height:1.4;text-align:center}
+/* quick replies */
+#qr54{order:3;display:none;gap:8px;flex-wrap:wrap;justify-content:center;width:100%}
+body.live #qr54{display:flex}
+#qr54 button{padding:7px 14px;border-radius:999px;border:1px solid var(--acc);background:var(--card);color:var(--txt);font-size:calc(15px*var(--fs));font-family:"Noto Naskh Arabic","Noto Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif;cursor:pointer}
+#qr54 button:active{background:var(--navon)}
+/* pinned modes */
+#ctl .mwrap .btn[data-pin]{border-top:3px solid var(--acc)!important}
+/* mode glow and switch animation */
+#modeglow{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .7s ease,background .7s ease;background:radial-gradient(90% 45% at 50% 45%,var(--mtint,transparent),transparent 75%)}
+#modeglow.on{opacity:.28}
+@keyframes pop54{0%{transform:scale(.94)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+#avwrap.pop{animation:pop54 .5s ease}
+#ctl .mwrap .btn{transition:transform .25s}
+#ctl .mwrap .btn.mon{transform:translateY(-2px)}
+@media (prefers-reduced-motion:reduce){#avwrap.pop{animation:none}#modeglow{transition:none}}
+/* night dim */
+#nightov{position:fixed;inset:0;z-index:300;pointer-events:none;background:linear-gradient(rgba(255,160,60,.10),rgba(255,160,60,.10)),rgba(0,0,0,.14);opacity:0;transition:opacity 1.2s ease}
+#nightov.on{opacity:1}
+
 #log{display:none!important;order:9;flex:none!important}
 body.showlog #log{display:flex!important;width:100%;max-height:44vh;min-height:140px;overflow:auto}
 #volrow{order:20}
@@ -2422,7 +2454,7 @@ VC.unshift(
 })();
 
 /* ===== build 52: no MRCOG text in the UI, stored-settings scrub, version self-heal ===== */
-const BUILD='53';
+const BUILD='54';
 (function(){
  const clean=x=>String(x||'').replace(/\s*(?:-|–|,|·)?\s*\(?\bMRCOG\b\)?/gi,'').replace(/\s{2,}/g,' ').trim();
  /* 1. old saved settings on his phone still carry the old subtitle */
@@ -2478,5 +2510,74 @@ const BUILD='53';
  const _sm=setMode;setMode=function(k){if(window.__lastHeard&&Date.now()-(window.__lastHeardT||0)<6000&&isBye(window.__lastHeard)){closeApp();return}return _sm.apply(this,arguments)};
  /* the transcript of a goodbye can arrive after the model already answered, so also check the finished user line */
  const _cm=commit;commit=function(role,text){if(role==='user'&&isBye(text)&&Date.now()-byeAt>3000){byeAt=Date.now();setTimeout(()=>closeApp(),300)}return _cm.apply(this,arguments)};
+})();
+
+/* ===== build 54: ring, pinned modes, quick replies, bubbles, night dim, mode transitions ===== */
+const BUILD54=1;
+(function(){
+ const sv=()=>LS.set('myg.set',S);
+ const ctl=$('#ctl'),av=$('#avatar');
+ /* ---- 1. ring around the avatar ---- */
+ const wrap=document.createElement('div');wrap.id='avwrap';av.parentNode.insertBefore(wrap,av);wrap.appendChild(av);
+ const cv=document.createElement('canvas');cv.id='ring54';wrap.appendChild(cv);
+ const cx=cv.getContext('2d');let W=0,rot=0;
+ const col=()=>{const c=getComputedStyle(document.body).getPropertyValue('--acc').trim();return c||'#14b8a6'};
+ function size(){const r=av.getBoundingClientRect();const w=Math.round(r.width+36);if(w!==W&&w>40){W=w;const d=window.devicePixelRatio||1;cv.width=w*d;cv.height=w*d;cv.style.width=w+'px';cv.style.height=w+'px';cx.setTransform(d,0,0,d,0,0)}return r.width}
+ function loop(){requestAnimationFrame(loop);
+  const b=document.body;if(!b.classList.contains('live')){if(W){cx.clearRect(0,0,W,W)}return}
+  const aw=size();if(!W)return;const R=aw/2+9,c=W/2;cx.clearRect(0,0,W,W);cx.lineCap='round';
+  const st=b.classList.contains('st-speak')?'speak':(b.classList.contains('st-think')?'think':'listen');
+  if(st==='listen'){const p=0.5+0.5*Math.sin(Date.now()/900);cx.strokeStyle='#14b8a6';cx.globalAlpha=0.35+0.3*p;cx.lineWidth=4;cx.beginPath();cx.arc(c,c,R,0,7);cx.stroke();cx.globalAlpha=0.12+0.12*p;cx.lineWidth=10;cx.beginPath();cx.arc(c,c,R,0,7);cx.stroke()}
+  else if(st==='think'){rot+=0.07;cx.strokeStyle='#f59e0b';cx.lineWidth=5;cx.globalAlpha=0.25;cx.beginPath();cx.arc(c,c,R,0,7);cx.stroke();cx.globalAlpha=1;for(let i=0;i<3;i++){cx.beginPath();cx.arc(c,c,R,rot+i*2.094,rot+i*2.094+0.9);cx.stroke()}}
+  else{const n=56;let d=null;try{if(AN&&srcs&&srcs.length){d=new Uint8Array(AN.frequencyBinCount);AN.getByteFrequencyData(d)}}catch(e){}
+   cx.strokeStyle='#3b82f6';cx.lineWidth=3.2;cx.globalAlpha=0.95;rot+=0.004;
+   for(let i=0;i<n;i++){const a=rot+i/n*6.2832;let v;if(d){const k=Math.floor(Math.abs(Math.sin(i/n*3.1416))*(d.length*0.45))+2;v=d[Math.min(d.length-1,k)]/255}else v=Math.max(0,lvT)*(0.5+0.5*Math.sin(Date.now()/120+i*1.7));
+    const h=3+v*17;cx.beginPath();cx.moveTo(c+Math.cos(a)*R,c+Math.sin(a)*R);cx.lineTo(c+Math.cos(a)*(R+h),c+Math.sin(a)*(R+h));cx.stroke()}}
+  cx.globalAlpha=1}
+ requestAnimationFrame(loop);
+ /* ---- 2. pinned modes (long-press) ---- */
+ const mw=document.querySelector('details.modes .mwrap');
+ const modeBtns=()=>[...mw.querySelectorAll('.btn')];
+ const pins=()=>Array.isArray(S.pins)?S.pins:[];
+ function applyPins(){const p=pins();modeBtns().forEach(b=>{const i=p.indexOf(b.id);if(i>=0){b.style.order=String(-100+i);b.dataset.pin='1'}else{b.style.order='';delete b.dataset.pin}})}
+ let ptm=null,pfired=false;
+ const pdn=e=>{const b=e.target.closest&&e.target.closest('.mwrap .btn');if(!b)return;pfired=false;clearTimeout(ptm);ptm=setTimeout(()=>{pfired=true;let p=pins().slice();const i=p.indexOf(b.id);if(i>=0)p.splice(i,1);else p.push(b.id);S.pins=p;sv();applyPins();try{navigator.vibrate&&S.haptic!==false&&navigator.vibrate(40)}catch(x){}say(i>=0?'Unpinned':'Pinned to the front')},650)};
+ const pup=()=>clearTimeout(ptm);
+ mw.addEventListener('touchstart',pdn,{passive:true});mw.addEventListener('mousedown',pdn);['touchend','touchmove','touchcancel','mouseup','mouseleave'].forEach(ev=>mw.addEventListener(ev,pup));
+ mw.addEventListener('click',e=>{if(pfired){e.stopImmediatePropagation();e.preventDefault();pfired=false}},true);
+ mw.addEventListener('contextmenu',e=>{if(e.target.closest('.btn'))e.preventDefault()});
+ applyPins();
+ /* ---- 3. quick replies ---- */
+ const qr=document.createElement('div');qr.id='qr54';
+ ['كمّل','بسّط','أعيد','اختصر'].forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{if(!(ws&&ready))return;lastAct=Date.now();bub('u',t);commit('user',t);ws.send(JSON.stringify({realtimeInput:{text:t}}))};qr.appendChild(b)});
+ $('#subs').after(qr);
+ /* ---- 4. subtitle size (Comfort sheet) ---- */
+ const SF=[0.9,1,1.15,1.3,1.5];
+ const applySF=()=>document.body.style.setProperty('--sfs',SF.includes(S.sfs)?S.sfs:1);
+ window.setSubSize=d=>{let i=SF.indexOf(SF.includes(S.sfs)?S.sfs:1);i=Math.max(0,Math.min(SF.length-1,i+d));S.sfs=SF[i];sv();applySF();const l=$('#q_sfv');if(l)l.textContent=Math.round(S.sfs*100)+'%';return true};
+ applySF();
+ /* ---- 5. auto night dim ---- */
+ const ov=document.createElement('div');ov.id='nightov';document.body.appendChild(ov);
+ const isNight=()=>{const h=+new Date().toLocaleTimeString('en-GB',{timeZone:TZ,hour:'2-digit',hour12:false}).slice(0,2);return h>=21||h<6};
+ const night=()=>ov.classList.toggle('on',S.autonight!==false&&isNight());
+ night();setInterval(night,60000);
+ window.setAutoNight=on=>{S.autonight=!!on;sv();night();const b=$('#q_ngt');if(b){b.textContent=on?'On':'Off';b.classList.toggle('on',!!on)}return true};
+ /* ---- add the two new rows to the Comfort sheet ---- */
+ const qs=$('#q51');if(qs){const bx=qs.querySelector('.bx'),close=$('#q_close');
+  const r1=document.createElement('div');r1.className='row51';r1.innerHTML='<div>Subtitle size<small>Bigger or smaller subtitles · حجم الترجمة</small></div><div style="display:flex;gap:6px;align-items:center"><button class="sw" id="q_sm">A−</button><span id="q_sfv" style="min-width:44px;text-align:center"></span><button class="sw" id="q_sp">A+</button></div>';
+  const r2=document.createElement('div');r2.className='row51';r2.innerHTML='<div>Night dimming<small>Softer, warmer screen from 9 pm to 6 am · وضع الليل التلقائي</small></div><button class="sw" id="q_ngt"></button>';
+  bx.insertBefore(r1,close);bx.insertBefore(r2,close);
+  $('#q_sm').onclick=()=>setSubSize(-1);$('#q_sp').onclick=()=>setSubSize(1);$('#q_ngt').onclick=()=>setAutoNight(S.autonight===false);
+  const sync=()=>{$('#q_sfv').textContent=Math.round((SF.includes(S.sfs)?S.sfs:1)*100)+'%';const b=$('#q_ngt');const on=S.autonight!==false;b.textContent=on?'On':'Off';b.classList.toggle('on',on)};
+  sync();$('#qb').addEventListener('click',sync)}
+ /* ---- 6. soft colour per mode + switch animation ---- */
+ const TINT={tafsir:'16,185,129',dream:'99,102,241',clin:'14,165,233',drv:'249,115,22',cam:'100,116,139',meet:'168,85,247',interp:'6,182,212',prac:'245,158,11',deb:'239,68,68',scr:'71,85,105',cnote:'56,189,248',calc:'234,179,8',viva:'139,92,246',memo:'236,72,153',pray:'5,150,105',paper:'59,130,246',lnk:'10,102,194'};
+ const mg=document.createElement('div');mg.id='modeglow';document.body.insertBefore(mg,document.body.firstChild);
+ let last='';
+ function modeTint(){const b=mw.querySelector('.btn.mon');const id=b?b.id:'';if(id===last)return;last=id;
+  if(id&&TINT[id]){mg.style.setProperty('--mtint','rgba('+TINT[id]+',.5)');mg.classList.add('on')}else mg.classList.remove('on');
+  wrap.classList.remove('pop');void wrap.offsetWidth;wrap.classList.add('pop')}
+ new MutationObserver(modeTint).observe(mw,{attributes:true,attributeFilter:['class'],subtree:true});
+ modeTint();
 })();
 </script></body></html>
