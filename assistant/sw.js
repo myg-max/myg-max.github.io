@@ -1,7 +1,7 @@
-const C='myg-asst-v11';
+const C='myg-asst-v12';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png','./favicon-32.png'])).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('myg-asst-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.origin!==location.origin)return;e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(C).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request,{ignoreSearch:true})))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('myg-asst-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()).then(()=>self.clients.matchAll({type:'window'})).then(l=>l.forEach(c=>{try{c.navigate(c.url)}catch(x){}})))});
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.origin!==location.origin)return;if(u.pathname.endsWith('/version.json'))return;e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(C).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request,{ignoreSearch:true})))});
 
 self.addEventListener('message',e=>{const d=e.data||{};if(d.type==='cfg'&&d.u&&d.t){e.waitUntil(caches.open('myg-cfg').then(c=>c.put('cfg',new Response(JSON.stringify({u:d.u,t:d.t})))))}});
 self.addEventListener('push',e=>{e.waitUntil((async()=>{const cl=await self.clients.matchAll({type:'window',includeUncontrolled:true});if(cl.some(c=>c.visibilityState==='visible'))return;let items=[];try{const c=await caches.open('myg-cfg');const r=await c.match('cfg');if(r){const cfg=await r.json();const j=await (await fetch(cfg.u+'/push/last',{headers:{'X-Token':cfg.t}})).json();items=(j.items||[]).slice(0,5)}}catch(err){}
