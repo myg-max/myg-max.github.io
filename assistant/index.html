@@ -396,8 +396,11 @@ const LS={get(k,d){try{const v=localStorage.getItem(KEY(k));return v===null?d:JS
 const TZ='Asia/Kuwait';const IC=['app','video','research','content','clinical','business','personal','other'];
 const DEFOWN=PID==='default'?'Dr. Mostafa ElGendy - MRCOG':'';
 let S=Object.assign({uname:PID==='default'?'Mostafa':(PROFS.list.find(p=>p.id===PID)||{}).name||'friend',owner:DEFOWN,who:PID==='default'?'Dr. Mostafa ElGendy, an obstetrician-gynaecologist (MRCOG) in Kuwait':'a person who wants a helpful daily assistant',gender:'m',doc:PID==='default',key:'',name:'MYG Assistant',voice:'Kore',model:'gemini-4-live',tmodel:'gemini-3.8-flash',extra:''},LS.get('myg.set',{}));
-let M=Object.assign({facts:[],tasks:[],shifts:[],notes:[],ideas:[],health:{water:{},sleep:{},ex:{},meds:[]},fin:{budget:0,exp:[],bills:[],subs:[]},card:{},skills:[],books:[],days:[],log:[],summary:'',nid:1},LS.get('myg.mem',{}));
-const saveM=()=>{try{LS.set('myg.mem',M)}catch(e){say('Storage full. Export a backup.')}};
+function memLoad(){let raw=null;try{raw=localStorage.getItem(KEY('myg.mem'))}catch(e){}
+ if(raw===null)return {};try{return JSON.parse(raw)}catch(e){try{localStorage.setItem(KEY('myg.mem.corrupt'),raw)}catch(x){}
+  try{const b=localStorage.getItem(KEY('myg.mem.bak'));if(b){window._recovered=1;return JSON.parse(b)}}catch(x){}window._lostmem=1;return {}}}
+let M=Object.assign({facts:[],tasks:[],shifts:[],notes:[],ideas:[],health:{water:{},sleep:{},ex:{},meds:[]},fin:{budget:0,exp:[],bills:[],subs:[]},card:{},skills:[],books:[],days:[],log:[],summary:'',nid:1},memLoad());
+const saveM=()=>{try{LS.set('myg.mem',M);const d=new Date().toISOString().slice(0,10);if(LS.get('myg.membakday','')!==d&&(M.facts.length||M.tasks.length||M.notes.length)){const o=Object.assign({},M,{log:(M.log||[]).slice(-30)});LS.set('myg.mem.bak',o);LS.set('myg.membakday',d)}}catch(e){say('Storage full or blocked. Export a backup now (Memory tab).')}};
 const nid=()=>{const n=M.nid++;saveM();return n};
 const nowStr=()=>new Date().toLocaleString('en-GB',{timeZone:TZ,weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});
 const fmt=d=>{if(!d)return'';const x=new Date(d);return isNaN(x)?d:x.toLocaleString('en-GB',{timeZone:TZ,weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
@@ -412,6 +415,8 @@ document.querySelectorAll('nav button[data-p],#more button').forEach(b=>b.onclic
 let curU=null,curM=null;
 function bub(cls,txt){const d=document.createElement('div');d.className='b '+cls;d.textContent=txt;$('#log').appendChild(d);$('#log').scrollTop=1e9;return d}
 function say(t){bub('s',t)}
+window.ERRS=[];window.addEventListener('error',e=>{ERRS.push((e.message||'error')+' @'+(e.lineno||'?'));ERRS=ERRS.slice(-8)});window.addEventListener('unhandledrejection',e=>{ERRS.push('promise: '+((e.reason&&e.reason.message)||e.reason));ERRS=ERRS.slice(-8)});
+window.addEventListener('offline',()=>say('No internet. Voice and AI need a connection; your memory is safe on the phone.'));window.addEventListener('online',()=>say('Back online.'));
 function setSt(t){$('#st').textContent=t}
 function mark(){const d=new Date().toLocaleDateString('en-CA',{timeZone:TZ});M.days=M.days||[];if(!M.days.includes(d)){M.days.push(d);M.days=M.days.slice(-400)}}
 function commit(role,text){text=(text||'').trim();if(!text)return;mark();M.log.push({ts:Date.now(),role,text});if(M.log.length>400)M.log=M.log.slice(-300);saveM()}
@@ -1180,7 +1185,7 @@ $('#chk').onclick=async()=>{const o=[];const P=(ok,t)=>{o.push((ok?'✅ ':'❌ '
  try{const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop());P(true,'Microphone allowed')}catch(e){P(false,'Microphone blocked or missing')}
  if(S.key){try{const t=Date.now();const r=await gen('Reply with the single word: ok',{maxTokens:20});P(true,'Text model answers ('+S.tmodel+', '+(Date.now()-t)+' ms)')}catch(e){P(false,'Text model: '+e.message)}
   try{await new Promise((res,rej)=>{const w=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key='+encodeURIComponent(S.key));const to=setTimeout(()=>{w.close();rej(new Error('timeout'))},8000);w.onopen=()=>{w.send(JSON.stringify({setup:{model:'models/'+S.model,generationConfig:{responseModalities:['AUDIO']}}}))};w.onmessage=()=>{clearTimeout(to);w.close();res()};w.onclose=e=>{clearTimeout(to);rej(new Error('closed '+e.code+' '+(e.reason||'').slice(0,80)))}});P(true,'Live voice model connects ('+S.model+')')}catch(e){P(false,'Live voice: '+e.message)}}
- o.push('<br>Done. Tell the developer any ❌ line.');$('#chko').innerHTML=o.join('<br>')};
+ P(!window._lostmem,window._lostmem?'Memory could not be read and no backup existed':(window._recovered?'Memory was damaged and restored from yesterday\'s copy':'Memory storage healthy'));P(ERRS.length===0,ERRS.length?'App errors seen: '+ERRS.slice(-3).join(' | '):'No app errors since opening');o.push('<br>Done. Tell the developer any ❌ line.');$('#chko').innerHTML=o.join('<br>')};
 
 
 /* ---------- Connections ---------- */
@@ -1212,6 +1217,7 @@ $('#theme').onchange=()=>{S.theme=$('#theme').value;LS.set('myg.set',S);applyThe
 function saveGc(){const v=$('#gcid').value.trim();if(!/^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/i.test(v)){$('#gcm').textContent='This does not look like a Client ID. It ends with .apps.googleusercontent.com';return}S.gcid=v;LS.set('myg.set',S);loadGIS().catch(()=>{});$('#gcm').textContent='Saved. Now open "Backup and bot inbox" below, type a backup password (8+ characters), and tap Backup to Drive.'}
 $('#gcsv').onclick=saveGc;if(S.gcid)loadGIS().catch(()=>{});$('#gcid').onchange=()=>{if($('#gcid').value.trim())saveGc()};$('#gcid').onpaste=()=>setTimeout(()=>{if($('#gcid').value.trim())saveGc()},50);
 
+if(window._recovered)setTimeout(()=>say('Your memory file was damaged. I restored the copy from the last daily snapshot.'),500);if(window._lostmem)setTimeout(()=>say('Your memory could not be read. If you have a backup, restore it in Settings.'),500);
 /* settings */
 function loadSet(){$('#key').value=S.key;$('#aname').value=S.name;$('#persona').value=S.persona||'';$('#gcid').value=S.gcid||'';$('#own2').value=S.owner||'';$('#una').value=S.uname||'';$('#patient').checked=!!S.patient;$('#own').textContent=S.owner||'';$('#ytch').value=S.ytch||'';$('#voice').value=S.voice;$('#lang').value=S.lang||'auto';$('#model').value=S.model;$('#tmodel').value=S.tmodel;$('#extra').value=S.extra;$('#nm').textContent=S.name}
 $('#save').onclick=()=>{S.key=$('#key').value.trim();S.name=$('#aname').value.trim()||'MYG Assistant';if($('#aname').value.trim()&&$('#aname').value.trim()!=='MYG Assistant')S.named=true;S.persona=$('#persona').value;S.gcid=$('#gcid').value.trim();S.owner=$('#own2').value.trim();S.uname=$('#una').value.trim()||S.uname;S.patient=$('#patient').checked;S.ytch=$('#ytch').value.trim();S.voice=$('#voice').value;S.lang=$('#lang').value;S.model=$('#model').value;S.tmodel=$('#tmodel').value.trim()||'gemini-3.8-flash';S.extra=$('#extra').value.trim();LS.set('myg.set',S);$('#nm').textContent=S.name;fallback=0;$('#saved').textContent='Saved. Applies to the next conversation.'};
