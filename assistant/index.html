@@ -123,7 +123,72 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:4px 8px calc(6px +
 #avatar .e1{left:34%;top:12%;width:17%;height:17%}#avatar .e2{left:48%;top:12%;width:17%;height:17%}#avatar .sc{left:39%;top:35%;width:21%;height:17%;border-radius:8px;background:radial-gradient(ellipse,#9ff 0,#2ad8ee55 55%,transparent 75%)}
 body.live #avatar{opacity:.95;filter:none}body.live:not(.talking) #avatar{animation:idle 4s ease-in-out infinite}@keyframes idle{50%{transform:translateY(-3px)}}
 body.talking #avatar{box-shadow:0 0 calc(10px + var(--lv)*40px) rgba(40,220,240,.55)}
-#orb{width:52px;height:52px;font-size:22px}#backbar{display:flex;align-items:center;gap:10px;padding:0 10px 6px}#backbar[hidden]{display:none}#backb{padding:8px 14px;font-weight:600}#backt{color:var(--mut);font-size:14px}#emc{position:fixed;inset:0;z-index:90;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px}#emc[hidden],#rsm[hidden],#srm[hidden],#blk[hidden],#qim[hidden],#dcm[hidden]{display:none!important}#emc .bx{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;width:100%;max-width:440px;max-height:90vh;overflow:auto}#emc pre{white-space:pre-wrap;background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:8px;max-height:30vh;overflow:auto;font:13px/1.4 system-ui;unicode-bidi:plaintext}</style></head><body>
+#orb{width:52px;height:52px;font-size:22px}#backbar{display:flex;align-items:center;gap:10px;padding:0 10px 6px}#backbar[hidden]{display:none}#backb{padding:8px 14px;font-weight:600}#backt{color:var(--mut);font-size:14px}#emc{position:fixed;inset:0;z-index:90;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px}#emc[hidden],#rsm[hidden],#srm[hidden],#blk[hidden],#qim[hidden],#dcm[hidden]{display:none!important}#emc .bx{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;width:100%;max-width:440px;max-height:90vh;overflow:auto}#emc pre{white-space:pre-wrap;background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:8px;max-height:30vh;overflow:auto;font:13px/1.4 system-ui;unicode-bidi:plaintext}/* ===== build 49: Talk screen layout, states, subtitles, strip ===== */
+:root{--fs:1}
+.b{font-size:calc(16px*var(--fs))}
+main .pane:not(#talk){zoom:var(--fs)}
+#talk.on{display:flex!important;flex-direction:column;height:auto!important;min-height:100%}
+#ctl{flex:1;display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start!important;gap:8px!important;padding:2px 0 4px!important}
+body #ctl .row{display:flex!important}
+#ctl details.modes{display:block!important;width:100%;order:1;margin:0}
+#ctl details.modes>summary{display:none!important}
+#ctl details.modes .privw{display:none}
+body.vidon #ctl details.modes .privw{display:block;font-size:10px!important}
+#ctl details.modes .mwrap{display:flex!important;gap:6px;overflow-x:auto;padding:6px 8px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch;flex-wrap:nowrap}
+#ctl details.modes .mwrap::-webkit-scrollbar{display:none}
+body #ctl details.modes .row{display:contents!important}
+body #ctl details.modes .row .btn,#ctl .mwrap .btn{flex:0 0 auto!important;width:62px!important;height:62px;padding:3px 1px!important;font-size:0!important;line-height:1;border-radius:14px;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;white-space:normal!important}
+#ctl .mwrap .btn::before{content:attr(data-ic);font-size:22px;line-height:1;font-weight:400}
+#ctl .mwrap .btn::after{content:attr(data-lb);font-size:10px;line-height:1.1;color:var(--mut);font-weight:600}
+#ctl .mwrap .btn.mon::after{color:var(--txt)}
+#ctl .mwrap .btn.mon{box-shadow:0 0 0 2px #2563eb inset!important;animation:none!important}
+#cnote,#calc,#viva,#memo,#pray,#paper,#lnk{order:3!important}#tafsir{order:1!important}#dream{order:2!important}#clin{order:3!important}#drv{order:4!important}#cam{order:5!important}#meet{order:6!important}#interp{order:7!important}#prac{order:8!important}#deb{order:9!important}#scr{order:10!important}#brief{order:11!important}#stats{order:12!important}#wk{order:13!important}
+#strow{order:2;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;width:100%;min-height:30px}
+#ctl #st{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:calc(13px*var(--fs));font-weight:600;color:var(--txt)}
+#modename{display:none;padding:4px 10px;border-radius:999px;background:rgba(37,99,235,.18);border:1px solid #2563eb;font-size:12px;font-weight:700;color:var(--txt)}
+#modename.on{display:inline-block}
+#avbtn{padding:3px 8px;border-radius:999px;font-size:15px;background:var(--card);border:1px solid var(--line);color:var(--txt)}
+#dots{display:none;gap:3px}#dots i{width:6px;height:6px;border-radius:50%;background:#f59e0b;display:block;animation:dt 1s infinite ease-in-out}#dots i:nth-child(2){animation-delay:.15s}#dots i:nth-child(3){animation-delay:.3s}
+@keyframes dt{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-4px);opacity:1}}
+body.st-think #dots{display:inline-flex}
+body.st-listen #ctl #st{border-color:#14b8a6;background:rgba(20,184,166,.16)}
+body.st-think #ctl #st{border-color:#f59e0b;background:rgba(245,158,11,.16)}
+body.st-speak #ctl #st{border-color:#3b82f6;background:rgba(59,130,246,.18)}
+#ctl #avatar{order:3;width:min(60vw,236px)!important;height:min(60vw,236px)!important;max-height:34vh;margin:2px auto!important}
+body.live.st-listen #avatar{box-shadow:0 0 0 3px #14b8a6,0 0 22px rgba(20,184,166,.55);animation:avl 2.2s ease-in-out infinite}
+@keyframes avl{50%{box-shadow:0 0 0 3px #14b8a6,0 0 6px rgba(20,184,166,.15)}}
+body.live.st-think #avatar{box-shadow:0 0 0 3px #f59e0b,0 0 22px rgba(245,158,11,.55);animation:avt 1.6s ease-in-out infinite}
+@keyframes avt{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+body.live.st-think .av .eye{animation:lk 1.4s ease-in-out infinite}
+@keyframes lk{0%,100%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
+body.live.st-speak #avatar{box-shadow:0 0 0 3px #3b82f6,0 0 calc(12px + var(--lv)*44px) rgba(59,130,246,.65);animation:none}
+@media (prefers-reduced-motion:reduce){#avatar,.av .eye,#dots i,.av .ear,.av .ring{animation:none!important}}
+#subs{order:4;width:100%;max-width:460px;min-height:54px;max-height:92px;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;font-size:calc(17px*var(--fs));line-height:1.4;text-align:center;unicode-bidi:plaintext;cursor:pointer;color:var(--txt);display:flex;align-items:center;justify-content:center}
+#subs span{display:block;max-height:76px;overflow:hidden;width:100%}
+#subs.u{color:var(--mut);font-style:italic}
+#subs.ph{color:var(--mut);font-size:12px}
+#subs.off{min-height:0;height:24px;padding:2px 10px;font-size:11px;color:var(--mut)}
+#ctrl{order:5;display:flex;align-items:center;justify-content:center;gap:16px;width:100%;padding:4px 0}
+#ctrl #orb{width:88px!important;height:88px!important;font-size:36px!important;flex:none}
+body.drive #ctrl #orb{width:200px!important;height:200px!important;font-size:70px!important}
+#ctrl .btn{flex:none!important;width:88px;height:50px;padding:4px!important;font-size:12px!important;border-radius:14px;line-height:1.2}
+#pttrow{display:none!important}
+#txrow{order:6}
+#fxt{display:inline-block!important;font-size:12px!important;padding:3px 8px!important;border-radius:999px;border:1px solid var(--line)!important;background:var(--card)!important;text-decoration:none!important;color:var(--txt)!important}
+#ctl #pv{order:8}
+#log{display:none!important;order:9;flex:none!important}
+body.showlog #log{display:flex!important;width:100%;max-height:44vh;min-height:140px;overflow:auto}
+#volrow{order:20}
+#avbtn,#fsz,#thm{cursor:pointer}
+.sheet{position:fixed;inset:0;z-index:120;background:#000a;display:flex;align-items:flex-end;justify-content:center}.sheet[hidden]{display:none}
+.sheet .bx{background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:14px;width:100%;max-width:520px;max-height:82vh;overflow:auto}
+.sheet .bx h3{margin:0 0 8px;font-size:16px}
+.sheet .avs{grid-template-columns:repeat(4,1fr)}
+.sheet .avs button{font-size:11px;padding:5px 2px}
+.cmdg{display:grid;grid-template-columns:1fr;gap:6px;font-size:calc(14px*var(--fs))}
+.cmdg div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+.cmdg b{display:block;color:var(--acc);font-size:12px;margin-bottom:2px}
+</style></head><body>
 <div id="lock" hidden style="position:fixed;inset:0;z-index:99;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px"><h1 style="margin:0">MYG AI</h1><div class="note">Enter PIN</div><input id="lpin" type="password" inputmode="numeric" style="max-width:220px;text-align:center;font-size:22px" autocomplete="off"><button class="btn p" id="lgo" style="width:220px">Unlock</button><button class="btn" id="lbio" style="width:220px" hidden>Use fingerprint</button><div id="lmsg" class="note"></div><button class="btn d" id="lwipe" style="width:220px;margin-top:20px">Wipe memory</button></div>
 <header><div><h1 id="nm">MYG AI</h1><small id="own">Dr. Mostafa ElGendy</small></div><button class="btn" id="mute" title="Speaker">🔊</button></header>
 <div id="rsm" hidden style="position:fixed;inset:0;z-index:90;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px"><div class="bx" style="background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;width:100%;max-width:440px;max-height:90vh;overflow:auto"><b>Import my shift roster</b><div class="note">Choose a photo or PDF of the roster. It is read by Gemini; nothing is added until you confirm.</div><input type="file" id="rsf" accept="image/*,application/pdf" style="margin-top:8px"><div id="rss" class="note" style="margin-top:6px"></div><div id="rsl"></div><div class="row" style="margin-top:10px"><button class="btn" id="rsx" style="flex:1">Close</button><button class="btn p" id="rsa" style="flex:1" hidden>Add checked shifts</button></div></div></div>
@@ -848,7 +913,7 @@ function flushTurn(){if(curU){commit('user',curU.textContent);curU=null}if(curM)
 function handle_(m){
  if(m.setupComplete!==undefined){ready=true;live=true;tries=0;$('#orb').className='live';setSt(micOn?'Listening…':'Mic is off');
   if(!greeted){greeted=true;const od=M.tasks.filter(isOver).length;
-   ws.send(JSON.stringify({realtimeInput:{text:`[system] Session started. Greet ${S.uname} in one short sentence in Egyptian Arabic (this is only the opening greeting).${od?' Mention briefly that he has '+od+' overdue task(s).':''}`}}))}
+   ws.send(JSON.stringify({realtimeInput:{text:`[system] Session started. ${greetTail(od)}`}}))}
   if(pendingText){ws.send(JSON.stringify({realtimeInput:{text:pendingText}}));pendingText=null}
   return}
  if(m.sessionResumptionUpdate&&m.sessionResumptionUpdate.resumable&&m.sessionResumptionUpdate.newHandle){handle=m.sessionResumptionUpdate.newHandle}
@@ -857,10 +922,10 @@ function handle_(m){
  if(sc){
   if(sc.interrupted){stopPlay()}
   if(!cmdDone&&curU&&(sc.outputTranscription||(sc.modelTurn&&sc.modelTurn.parts))){cmdDone=true;try{if(voiceCmd(curU.textContent)){cmdMute=true;stopPlay()}}catch(e){}}
-  if(sc.inputTranscription&&sc.inputTranscription.text){if(curM){commit('assistant',curM.textContent);curM=null}lastAct=Date.now();if(!curU)curU=bub('u','');curU.textContent+=sc.inputTranscription.text;$('#log').scrollTop=1e9}
-  if(sc.outputTranscription&&sc.outputTranscription.text){if(curU){commit('user',curU.textContent);curU=null}lastAct=Date.now();if(!curM)curM=bub('m','');curM.textContent+=sc.outputTranscription.text;$('#log').scrollTop=1e9}
+  if(sc.inputTranscription&&sc.inputTranscription.text){if(curM){commit('assistant',curM.textContent);curM=null}lastAct=Date.now();if(!curU)curU=bub('u','');curU.textContent+=sc.inputTranscription.text;uAct=Date.now();$('#log').scrollTop=1e9}
+  if(sc.outputTranscription&&sc.outputTranscription.text){uAct=0;if(curU){commit('user',curU.textContent);curU=null}lastAct=Date.now();if(!curM)curM=bub('m','');curM.textContent+=sc.outputTranscription.text;$('#log').scrollTop=1e9}
   if(sc.modelTurn&&sc.modelTurn.parts)for(const p of sc.modelTurn.parts){if(p.inlineData&&p.inlineData.data&&/audio/.test(p.inlineData.mimeType||'audio')){play(unb64(p.inlineData.data))}}
-  if(sc.turnComplete){if(!cmdDone&&curU){try{voiceCmd(curU.textContent)}catch(e){}}cmdDone=false;cmdMute=false;flushTurn();maybeSummarize()}
+  if(sc.turnComplete){if(!cmdDone&&curU){try{voiceCmd(curU.textContent)}catch(e){}}cmdDone=false;cmdMute=false;uAct=0;flushTurn();if(window.__pendSay&&ws&&ws.readyState===1&&ready){const q=window.__pendSay;window.__pendSay=null;ws.send(JSON.stringify({realtimeInput:{text:'[system] '+q}}))}maybeSummarize()}
  }
  if(m.toolCall&&m.toolCall.functionCalls){
   Promise.all(m.toolCall.functionCalls.map(async fc=>{let r;try{r=await runTool(fc.name,fc.args)}catch(e){r={error:String(e.message||e)}}return{id:fc.id,name:fc.name,response:{result:r}}})).then(rs=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({toolResponse:{functionResponses:rs}}))});
@@ -1517,9 +1582,9 @@ const SKINS={
  minimal:{n:'Minimal',base:'light',sw:'#fff',v:{'--bg':'#ffffff','--card':'#ffffff','--line':'#e2e2e2','--txt':'#111111','--mut':'#666666','--acc':'#111111','--navon':'#efefef','--sheet':'#ffffff','--inp':'#fff','--cg':'0,0,0'},cls:'minimal'}};
 const NIGHT={dusk:{base:'dark',v:{'--bg':'#262a3a','--card':'#30354a','--line':'#454b63','--txt':'#ece6dc','--mut':'#a7a9bd','--acc':'#d8a35f','--navon':'#4a4358','--sheet':'#2b3043','--inp':'#202434','--c1':'#ffe2b3','--c3':'#7a4f1a','--cg':'216,163,95'}},
  night:{base:'dark',v:{'--bg':'#11141c','--card':'#1a1f2b','--line':'#2a3142','--txt':'#d9d4c9','--mut':'#8a8fa3','--acc':'#c99a58','--navon':'#2b2a33','--sheet':'#161a24','--inp':'#0d1017','--c1':'#f2cf9a','--c3':'#6a4519','--cg':'201,154,88'}}};
-function curLook(){let k=S.look||(S.theme&&SKINS[S.theme]?S.theme:'lighter');if(!SKINS[k])k='lighter';return k}
+function curLook(){let k=S.look||(S.theme&&SKINS[S.theme]?S.theme:'auto');if(!SKINS[k])k='lighter';return k}
 function applyTheme(){const k=curLook(),sk=SKINS[k];let base=sk.base,v=sk.v,cls=sk.cls||'';
- if(k==='auto'){const h=+new Date().toLocaleTimeString('en-GB',{timeZone:TZ,hour:'2-digit',hour12:false}).slice(0,2);const ph=(h>=21||h<6)?'night':(h>=18?'dusk':'');if(ph){base=NIGHT[ph].base;v=NIGHT[ph].v}}
+ if(k==='auto'){const h=+new Date().toLocaleTimeString('en-GB',{timeZone:TZ,hour:'2-digit',hour12:false}).slice(0,2);const ph=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'night':((h>=21||h<6)?'night':(h>=18?'dusk':''));if(ph){base=NIGHT[ph].base;v=NIGHT[ph].v}}
  const r=document.documentElement;[...r.style].filter(x=>x.startsWith('--')).forEach(x=>r.style.removeProperty(x));Object.keys(v).forEach(x=>r.style.setProperty(x,v[x]));r.dataset.theme=base;document.body.classList.toggle('minimal',cls==='minimal');
  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(r).getPropertyValue('--bg').trim()||'#e6edf4'}
 function setLook(k){if(!SKINS[k])return;S.look=k;M.look=k;LS.set('myg.set',S);try{saveM()}catch(e){}applyTheme();drawLooks()}
@@ -1969,7 +2034,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 {const od=M.tasks.filter(isOver).length,op=M.tasks.filter(t=>t.status!=='done').length;say(S.key?`${M.facts.length} facts and ${op} open tasks in memory${od?' ('+od+' overdue)':''}.`:'Welcome. Add your Gemini API key in Settings to begin.')}
 window.addEventListener('pagehide',()=>{flushTurn()});
 /* ---------- Voice commands: speak to press any on-screen control (Arabic + English) ---------- */
-let cmdDone=false,cmdMute=false;
+let cmdDone=false,cmdMute=false,uAct=0;
 const nrm=s=>String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\w\u0600-\u06FF\s]/g,' ').replace(/\s+/g,' ').trim();
 const ONW=/\b(on|enable|start|activate|open|show|turn on|switch on)\b|(^| )(شغل|فعل|ابدا|افتح|اظهر|اظهار|ركب|ايقاف? ?لا)( |$)/,OFFW=/\b(off|disable|stop|close|hide|turn off|switch off|cancel|end)\b|(^| )(اقفل|قفل|وقف|ايقاف|اطفي|اطفئ|الغي|عطل|اخفي|اخف|انهي|سكر)( |$)/;
 const vcOn=b=>{if(!b)return false;const t=b.textContent.trim();if(b.id==='scr')return/Stop/.test(t);const m=t.split(':');return m.length>1&&/^on$/i.test(m[1].trim())};
@@ -1978,7 +2043,7 @@ const VC=[ // [id, english regex, arabic regex, kind]  kind: t=toggle, p=press
  ['tafsir','tafs[ei]er( mode)?|tafsir|quran (tafsir|explanation)|explain (this |the |an? )?(ayah|aya|verse)','وضع التفسير|التفسير|تفسير القران|تفسير الايه|تفسير ايه|تفسير اية|فسر اية|فسر ايه|فسر الايه|فسرلي ايه|فسر لي ايه|فسر الاية|فسر آية','t'],
  ['dream','dream( interpretation| interpreter)?( mode)?|interpret (my |the )?dream|dreams','تفسير الاحلام|تفسير حلم|تفسير الحلم|فسر حلمي|فسرلي حلمي|فسر لي حلمي|فسر الحلم|وضع الاحلام|الاحلام|حلمي','t'],
  ['cam','camera|cam','كاميرا|الكاميرا|كاميره','t'],['scr','share screen|screen sharing|screen share|the screen','مشاركه الشاشه|شارك الشاشه|الشاشه','t'],
- ['clin','clinical( mode)?|clinic mode','وضع طبي|الوضع الطبي|وضع سريري|كلينيكال|اكلينيكي|سريري|الوضع الاكلينيكي','t'],
+ ['clin','clinical( mode)?','وضع طبي|الوضع الطبي|وضع سريري|كلينيكال|اكلينيكي|سريري|الوضع الاكلينيكي','t'],
  ['drv','driv(e|ing)( mode)?','وضع القياده|وضع السواقه|السواقه|القياده|سواقه|قياده|وضع السياره','t'],
  ['meet','meeting( mode)?','وضع الاجتماع|الاجتماع|اجتماع|ميتنج','t'],
  ['interp','interpreter( mode)?|translat(or|ion)( mode)?','المترجم|مترجم|الترجمه الفوريه|ترجمه فوريه|الترجمه','t'],
@@ -2008,6 +2073,12 @@ function closeApp(){try{say('مع السلامة. قفلت.')}catch(e){}try{if('
 window.closeApp=closeApp;
 const CLOSEW=/^(close|quit|exit|shut ?down|close (the )?app|close it|كلوز|اقفلي|اقفل|اغلاق|اغلق|اغلقي|قفل|قفلي|سكر|سكري|اقفل(ي)? (ال)?(تطبيق|برنامج))$/;
 function voiceCmd(raw){const t0=nrm(raw);let t=stripName(t0);if(t!==t0&&CLOSEW.test(t))return closeApp();if(!t||t.split(' ').length>9)return false;
+ if(t.split(' ').length<8&&/(^| )(commands|الاوامر|اوامر|what can you do|what can i say|help|مساعده|بتعمل ايه|تعمل ايه|تقدر تعمل ايه)( |$)/.test(t))return showHelp();
+ if(/(change|switch|next|new) (the |my )?(avatar|look|face)|غير(ي)? (ال)?(افاتار|شكلك|الشكل|الصوره|وشك)|افاتار (تاني|جديد)/.test(t))return cycleAvatar();
+ if(/(bigger|larger|increase|كبر|كبري|زود|اكبر) (the )?(text|font|خط|الخط|الكتابه|الكلام)|(text|font) (bigger|larger)/.test(t)){setFs(1);return true}
+ if(/(smaller|reduce|decrease|صغر|صغري|قلل|اصغر) (the )?(text|font|خط|الخط|الكتابه|الكلام)|(text|font) smaller/.test(t)){setFs(-1);return true}
+ if(/(dark|night) mode|الوضع الليلي|الوضع الداكن|دارك مود|مود ليلي/.test(t)){setDark(true);say('Dark mode');return true}
+ if(/(light|day) mode|الوضع النهاري|الوضع الفاتح|لايت مود/.test(t)){setDark(false);say('Light mode');return true}
  const on=OFFW.test(t)?false:(ONW.test(t)?true:null),off=OFFW.test(t)&&!/\b(open|show)\b/.test(t);const want=off?false:on;
  const hit=x=>new RegExp('(^| )('+x+')( |$)').test(t);
  if(/volume|loud|quiet|صوت|الصوت|وطي|ارفع|اخفض/.test(t)&&!/(muted?|كتم)/.test(t)&&!/(mic|مايك|مايكروفون|ميكروفون|text|النص)/.test(t)){if(vcVol(0,t))return true}
@@ -2020,7 +2091,7 @@ function voiceCmd(raw){const t0=nrm(raw);let t=stripName(t0);if(t!==t0&&CLOSEW.t
    if(k==='p'){$('#'+id).click();say('Done: '+$('#'+id).textContent.trim());return true}
    if(id==='micb'){const w=want===null?!micOn:want;if(w!==micOn)$('#micb').click();say('Mic '+(w?'on':'off'));return true}
    if(id==='cam'&&want===null&&!/camera|cam|كاميرا/.test(t)){continue}
-   vcToggle(id,(id==='dream'||id==='tafsir')&&want===null?true:want);say($('#'+id).textContent.trim());return true}}
+   if(id==='memo'&&/today|النهارده|اليوم|day/.test(t))window.__memoBrief=true;vcToggle(id,(id==='dream'||id==='tafsir'||M50IDS.includes(id))&&want===null?true:want);say($('#'+id).textContent.trim());return true}}
  for(const [id,e,a] of TABS){if(/(open|go to|show|switch to|take me to|افتح|روح|اذهب|ودني|وديني|اعرض|افتحلي)/.test(t)&&(hit(e)||hit(a))){const b=document.querySelector('[data-p="'+id+'"]');if(b){b.click();say('Opening '+b.textContent.trim());return true}}}
  if(/^(more|menu|المزيد|القائمه|المزيد من الخيارات)$|(open|show|افتح) (the )?(more|menu|المزيد|القائمه)/.test(t)){$('#moreb').click();return true}
  /* generic fallback: "press X" / "tap X" / "اضغط X" presses any visible button whose label matches X */
@@ -2052,4 +2123,148 @@ const MODEIDS=['clin','interp','prac','deb','drv','meet','cam','dream','tafsir',
 function syncModes(){MODEIDS.forEach(id=>{const b=document.getElementById(id);if(!b)return;const on=vcOn(b);b.classList.toggle('mon',on);b.setAttribute('aria-pressed',on?'true':'false');if(on)b.style.borderColor='';})}
 MODEIDS.forEach(id=>{const b=document.getElementById(id);if(b)new MutationObserver(syncModes).observe(b,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['style']})});
 syncModes();setInterval(syncModes,1500);
+
+/* ===== build 49 ===== */
+Object.assign(AVATARS,{
+ bluebot:{n:'Blue robot',svg:'<rect x="88" y="150" width="24" height="18" rx="6" fill="#2f5fb8"/><path d="M48 200Q48 164 100 164Q152 164 152 200Z" fill="#2f6fe0"/><line x1="100" y1="34" x2="100" y2="52" stroke="#2f5fb8" stroke-width="4"/><circle cx="100" cy="30" r="7" fill="#fde047" class="ear"/><rect x="32" y="84" width="12" height="32" rx="6" fill="#2f5fb8" class="ear"/><rect x="156" y="84" width="12" height="32" rx="6" fill="#2f5fb8" class="ear"/><rect x="44" y="50" width="112" height="100" rx="34" fill="#4b8bf5" stroke="#2f5fb8" stroke-width="3"/><rect x="56" y="68" width="88" height="62" rx="26" fill="#0f1c3d"/><g class="eye"><rect x="70" y="86" width="20" height="22" rx="8" fill="#7df9ff"/></g><g class="eye"><rect x="110" y="86" width="20" height="22" rx="8" fill="#7df9ff"/></g><ellipse class="mouth" cx="100" cy="118" rx="10" ry="4" fill="#ffb3c8"/>'},
+ sunbot:{n:'Golden robot',svg:'<path d="M50 200Q50 166 100 166Q150 166 150 200Z" fill="#d9a21f"/><rect x="88" y="150" width="24" height="20" rx="7" fill="#b98616"/><circle cx="100" cy="98" r="58" fill="#f7c948" stroke="#c9961a" stroke-width="3"/><path d="M100 32v-10M60 46l-6-8M140 46l6-8" stroke="#c9961a" stroke-width="4" stroke-linecap="round" class="ear"/><rect x="52" y="76" width="96" height="46" rx="23" fill="#2a1d05"/><g class="eye"><ellipse cx="80" cy="99" rx="9" ry="10" fill="#ffd75e"/></g><g class="eye"><ellipse cx="120" cy="99" rx="9" ry="10" fill="#ffd75e"/></g><ellipse class="mouth" cx="100" cy="138" rx="12" ry="5" fill="#7a4f10"/>'},
+ calmorb:{n:'Calm orb',svg:'<circle class="ring" cx="100" cy="100" r="84" fill="none" stroke="#a78bfa" stroke-opacity=".35" stroke-width="5"/><circle class="ring" cx="100" cy="100" r="68" fill="none" stroke="#818cf8" stroke-opacity=".5" stroke-width="5"/><circle class="ring" cx="100" cy="100" r="52" fill="#6366f1" fill-opacity=".35"/><circle class="ring" cx="100" cy="100" r="34" fill="#c7d2fe"/><circle cx="90" cy="90" r="9" fill="#fff" opacity=".75"/>'},
+ drfig:{n:'Friendly doctor',svg:'<path d="M34 200Q34 160 100 160Q166 160 166 200Z" fill="#fff" stroke="#c7d3e6" stroke-width="3"/><path d="M84 162l16 26 16-26z" fill="#2fb59a"/><path d="M70 164v16a16 16 0 0 0 32 0" fill="none" stroke="#3b5b8c" stroke-width="4" stroke-linecap="round"/><circle cx="118" cy="188" r="6" fill="#3b5b8c" class="ear"/><rect x="88" y="138" width="24" height="28" rx="10" fill="#e1ac80"/><ellipse cx="100" cy="98" rx="42" ry="50" fill="#f1c9a5"/><path d="M56 94Q50 40 100 40Q150 40 144 94Q132 64 100 62Q68 64 56 94Z" fill="#3b2a20"/><path d="M70 82q10-6 20 0M110 82q10-6 20 0" stroke="#3b2a20" stroke-width="3" fill="none" stroke-linecap="round"/><g class="eye"><ellipse cx="82" cy="98" rx="5" ry="6.5" fill="#2a1f1a"/></g><g class="eye"><ellipse cx="118" cy="98" rx="5" ry="6.5" fill="#2a1f1a"/></g><circle cx="70" cy="116" r="6" fill="#f4a6a0" opacity=".5"/><circle cx="130" cy="116" r="6" fill="#f4a6a0" opacity=".5"/><ellipse class="mouth" cx="100" cy="126" rx="11" ry="5" fill="#b4545e"/>'}});
+drawAvatar();
+(function(){
+ const ICON={tafsir:['📖','Tafsir'],dream:['🌙','Dreams'],clin:['🩺','Clinical'],drv:['🚗','Driving'],cam:['📷','Camera'],meet:['👥','Meeting'],interp:['🌐','Interpret'],prac:['🗣️','English'],deb:['⚖️','Debate'],scr:['🖥️','Screen'],brief:['☀️','Briefing'],stats:['📊','Channels'],wk:['📅','Weekly']};
+ const NAMES={cnote:'Clinic notes',calc:'Calculations',viva:'MRCOG viva',memo:'Day and memory',pray:'Prayer and adhkar',paper:'Paper review',lnk:'LinkedIn drafts',tafsir:'Tafsir',dream:'Dream interpretation',clin:'Clinical',drv:'Driving',cam:'Camera',meet:'Meeting',interp:'Interpreter',prac:'English practice',deb:'Debate',scr:'Screen share'};
+ Object.keys(ICON).forEach(id=>{const b=document.getElementById(id);if(b){b.dataset.ic=ICON[id][0];b.dataset.lb=ICON[id][1];b.title=(NAMES[id]||ICON[id][1])}});
+ const dm=document.querySelector('details.modes');if(dm)dm.open=true;
+ const ctl=$('#ctl');
+ /* state row */
+ const strow=document.createElement('div');strow.id='strow';strow.innerHTML='<span id="dots"><i></i><i></i><i></i></span>';
+ strow.insertBefore($('#st'),strow.firstChild);
+ const mn=document.createElement('span');mn.id='modename';strow.appendChild(mn);
+ const ab=document.createElement('button');ab.id='avbtn';ab.textContent='🎭';ab.title='Change avatar';ab.setAttribute('aria-label','Change avatar');strow.appendChild(ab);
+ strow.appendChild($('#fxt'));ctl.appendChild(strow);
+ /* subtitles */
+ const subs=document.createElement('div');subs.id='subs';subs.setAttribute('role','status');subs.setAttribute('aria-live','polite');subs.innerHTML='<span></span>';ctl.appendChild(subs);
+ /* big mic row */
+ const ctrl=document.createElement('div');ctrl.id='ctrl';ctl.appendChild(ctrl);ctrl.appendChild($('#micb'));ctrl.appendChild($('#orb'));ctrl.appendChild($('#ptt'));
+ const tx=$('#txt').closest('.row');if(tx)tx.id='txrow';
+ ctl.appendChild($('#log'));ctl.appendChild($('#volrow'));
+ /* header: text size + theme */
+ const mute=$('#mute');const wrap=document.createElement('div');wrap.style.cssText='display:flex;gap:6px';mute.parentNode.insertBefore(wrap,mute);
+ const fz=document.createElement('button');fz.className='btn';fz.id='fsz';fz.textContent='Aa';fz.title='Text size';fz.setAttribute('aria-label','Text size');
+ const th=document.createElement('button');th.className='btn';th.id='thm';th.textContent='🌓';th.title='Light / dark / auto';th.setAttribute('aria-label','Theme');
+ wrap.appendChild(fz);wrap.appendChild(th);wrap.appendChild(mute);
+ /* text size */
+ const FS=[0.9,1,1.15,1.3];
+ function applyFs(){const v=FS.includes(S.fs)?S.fs:1;document.body.style.setProperty('--fs',v)}
+ window.setFs=d=>{let i=FS.indexOf(FS.includes(S.fs)?S.fs:1);i=Math.max(0,Math.min(FS.length-1,i+d));S.fs=FS[i];LS.set('myg.set',S);applyFs();say('Text size '+Math.round(S.fs*100)+'%')};
+ fz.onclick=()=>{const i=FS.indexOf(FS.includes(S.fs)?S.fs:1);S.fs=FS[(i+1)%FS.length];LS.set('myg.set',S);applyFs();say('Text size '+Math.round(S.fs*100)+'%')};
+ applyFs();
+ /* theme button: auto -> dark -> light */
+ th.onclick=()=>{const k=curLook();const nx=k==='auto'?'dark':(k==='dark'?'lighter':'auto');setLook(nx);say('Look: '+SKINS[nx].n)};
+ window.setDark=on=>{setLook(on?'dark':'lighter')};
+ if(window.matchMedia){try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}}
+ /* subtitles bar */
+ let lastSub='',subKind='';
+ function subsTick(){const el=$('#subs'),sp=el.firstChild;let t='',k='';
+  if(curM&&curM.textContent){t=curM.textContent;k='m';lastSub=t;subKind='m'}else if(curU&&curU.textContent){t=curU.textContent;k='u';lastSub=t;subKind='u'}else{t=lastSub;k=subKind}
+  if(S.subsoff){el.className='off';sp.textContent='Subtitles hidden. Tap to show.';return}
+  if(!t){el.className='ph';sp.textContent='Subtitles appear here. Tap to hide.';return}
+  el.className=k==='u'?'u':'';sp.textContent=t.length>260?'…'+t.slice(-260):t;sp.scrollTop=1e9}
+ subs.onclick=()=>{S.subsoff=!S.subsoff;LS.set('myg.set',S);subsTick()};
+ window.subsReset=()=>{lastSub='';subKind=''};
+ /* state loop */
+ let prev='';
+ function stTick(){let s='idle';const forced=window.__forceState;
+  if(forced)s=forced;else if(live){if(/talk/.test($('#orb').className))s='speak';else if(uAct&&Date.now()-uAct>1100)s='think';else s='listen'}
+  const b=document.body;['idle','listen','think','speak'].forEach(x=>b.classList.toggle('st-'+x,x===s));
+  const st=$('#st');if(s==='think')st.textContent='Thinking…';else if(prev==='think'&&/^Thinking/.test(st.textContent))st.textContent=live?(micOn?'Listening…':'Mic is off'):'Tap to start';
+  prev=s;subsTick();syncModes()}
+ setInterval(stTick,250);stTick();
+ /* active mode name + privacy note */
+ const _sm=syncModes;
+ window.syncModes=function(){_sm();const on=['tafsir','dream','clin','drv','cam','meet','interp','prac','deb','scr'].concat(M50IDS).filter(id=>vcOn(document.getElementById(id)));const m=$('#modename');if(on.length){m.className='on';m.textContent=on.map(id=>NAMES[id]).join(' + ')}else{m.className='';m.textContent=''}document.body.classList.toggle('vidon',on.includes('cam')||on.includes('scr')||on.includes('cnote'))};
+ /* avatar picker: long-press, button, voice */
+ const pick=document.createElement('div');pick.className='sheet';pick.id='avpick';pick.hidden=true;pick.innerHTML='<div class="bx"><h3>Choose my look</h3><div class="avs" id="avs2"></div><button class="btn p" id="avclose" style="width:100%;margin-top:10px">Done</button></div>';document.body.appendChild(pick);
+ function fillPick(){const c=$('#avs2');c.innerHTML='';Object.keys(AVATARS).forEach(x=>{const b=document.createElement('button');b.className=x===avCur()?'on':'';b.innerHTML=(AVATARS[x].img?'<img src="'+document.querySelector('#avatar img').src+'">':avSvg(x,'avq'+x))+AVATARS[x].n;b.onclick=()=>{setAv(x);fillPick()};c.appendChild(b)})}
+ window.setAv=x=>{S.avatar=x;M.avatar=x;LS.set('myg.set',S);try{saveM()}catch(e){};drawAvatar()};
+ window.openPick=()=>{fillPick();pick.hidden=false};
+ $('#avclose').onclick=()=>{pick.hidden=true};pick.onclick=e=>{if(e.target===pick)pick.hidden=true};
+ ab.onclick=openPick;
+ window.cycleAvatar=()=>{const ks=Object.keys(AVATARS),i=ks.indexOf(avCur());const x=ks[(i+1)%ks.length];setAv(x);say('Avatar: '+AVATARS[x].n);return true};
+ {const av=$('#avatar');let tm=null,fired=false;const dn=()=>{fired=false;tm=setTimeout(()=>{fired=true;openPick()},650)},up=()=>{clearTimeout(tm)};
+  av.addEventListener('touchstart',dn,{passive:true});av.addEventListener('touchend',up);av.addEventListener('touchmove',up);av.addEventListener('touchcancel',up);av.addEventListener('mousedown',dn);av.addEventListener('mouseup',up);av.addEventListener('mouseleave',up);
+  av.addEventListener('click',e=>{if(fired){e.stopImmediatePropagation();e.preventDefault();fired=false}},true);av.addEventListener('contextmenu',e=>e.preventDefault())}
+ /* command help */
+ const help=document.createElement('div');help.className='sheet';help.id='cmdhelp';help.hidden=true;
+ help.innerHTML='<div class="bx"><h3>Voice commands (say "ميج" first, optional)</h3><div class="cmdg">'+
+ '<div><b>Modes (on / off)</b>drive mode · clinical mode · meeting · interpreter · English practice · debate · dream mode · tafsir mode<br>وضع السواقة · الوضع الطبي · الاجتماع · المترجم · تمرين الانجليزي · المناظرة · فسر حلمي · وضع التفسير</div>'+
+ '<div><b>Camera and screen</b>open camera / close camera · share screen<br>افتح الكاميرا · اقفل الكاميرا · شارك الشاشة</div>'+
+ '<div><b>Mic and voice</b>mic on / off · mute / unmute · push to talk · volume up / down / max / 50<br>اقفل المايك · كتم الصوت · ارفع الصوت · وطي الصوت</div>'+
+ '<div><b>Screens</b>open board · shifts · memory · studio · clinic · more · show / hide text<br>افتح المهام · المناوبات · الذاكرة · اظهر النص</div>'+
+ '<div><b>Reports</b>morning briefing · channel report · weekly report<br>ملخص الصباح · تقرير القنوات · التقرير الاسبوعي</div>'+
+ '<div><b>Look</b>change avatar · bigger / smaller text · dark mode / light mode<br>غيري الأفاتار · كبر الخط · صغر الخط · الوضع الليلي · الوضع النهاري</div>'+
+ '<div><b>Work modes (only when you ask)</b>clinic notes · calculator mode · viva (MYG asks viva questions) · my day / what is on today · prayer / adhkar / khatma · paper review · LinkedIn post<br>ملاحظات العيادة · وضع الحاسبة · اسألني viva · ايه عندي النهارده · مواقيت الصلاة / الأذكار / الختمة · راجع الورقة · لينكد ان</div>'+
+ '<div><b>Anything on screen</b>press / tap + the button name · اضغط + اسم الزر</div>'+
+ '<div><b>Close</b>close MYG · اقفلي ميج · كلوز ميج · end session · انهي الجلسة</div></div><button class="btn p" id="hclose" style="width:100%;margin-top:10px">Close</button></div>';
+ document.body.appendChild(help);$('#hclose').onclick=()=>{help.hidden=true};help.onclick=e=>{if(e.target===help)help.hidden=true};
+ window.showHelp=()=>{help.hidden=false;window.__pendSay='Tell him in one or two short Egyptian Arabic sentences that he can say any button name, for example open the camera, tafsir mode, volume up, or close MYG, and that the full list is on screen now. Do not ask him anything.';return true};
+})();
+
+/* ===== build 50: new voice modes (only on his request) ===== */
+const VOICE_RULE='\n\nVOICE CONSISTENCY (always): keep one steady voice, pitch, pace, energy and accent for the whole session, in every topic. Do not whisper, do not go deep, heavy, dramatic or theatrical, do not recite or chant, and do not change into a different reading style for religious, classical or emotional content. Speak natural, light, colloquial Egyptian Arabic (عامية مصرية) when he speaks Arabic; avoid long formal fusha passages in speech (a short quoted phrase is fine); put long quotes and lists on screen text instead.';
+const M50COMMON=()=>`You are ${S.name}, the voice assistant of ${S.uname} (Mostafa, an obstetrician-gynaecologist in Kuwait). You are a woman; speak to him in masculine forms and call him Mostafa (not دكتور, not حبيبي). No apologising or self-blame. Speak natural colloquial Egyptian Arabic (عامية مصرية) when he speaks Arabic and English when he speaks English; keep medical terms in English. Short spoken turns. NEVER start anything on your own and NEVER ask a question he did not invite, except what this mode explicitly allows. When he is quiet, stay quiet.\n\n`;
+const M50={
+ cnote:{ic:'📝',lb:'Notes',name:'Clinic notes',prompt:()=>M50COMMON()+`MODE: CLINIC NOTES BY VOICE. He dictates a clinic encounter. While he dictates, stay quiet. When he says he is done or asks for the note, give a tidy SOAP summary in English (S, O, A, P) in short clear lines, then "Differentials to consider" (ranked, 3 to 6, one line of reasoning each, and the red flags or tests that separate them), then "Missing information" (a short list only; do not interrogate him). Keep numbers exactly as dictated; never invent findings, vitals or history. Say a short Egyptian Arabic summary (3 to 4 sentences) and put the full written SOAP on screen with show_document (title "SOAP note, not saved"); it stays on the phone. PRIVACY: this is for no real patient data. If he gives names, ID numbers, phone numbers or other identifiers, do not repeat them, tell him in one short sentence to leave them out, and leave them out of the note. Never call remember, journal_save, trk_add, case_add, soap_note, email_me or any tool that stores or sends patient details. Nothing is saved or sent anywhere beyond this live session. The differentials are decision support for a clinician and not a diagnosis; say this once, briefly, with the first note.`},
+ calc:{ic:'🧮',lb:'Calc',name:'Calculations',prompt:()=>M50COMMON()+`MODE: MEDICAL CALCULATIONS BY VOICE (doses, EDD and gestational age, Bishop score, eGFR, BMI and similar). Always: (1) Never calculate in your head. Use the tools: edd_calc, anc_dates, dose_arith, bishop_score, egfr_ckdepi, bmi_calc. For any other formula, work it step by step, say the formula, and say it is a manual calculation to double-check. (2) Before you state any number, repeat the inputs with their units in one short sentence (for example weight 70 kg, dose 15 mg per kg, right?) and wait for his yes. If an input or unit is missing or ambiguous (kg or lb, mg or mcg, mmol/L or mg/dL, LMP or scan date), ask only for that one thing. (3) Then give the result with its unit, the formula and its source (for example Naegele's rule, Bishop 1964, CKD-EPI 2021). (4) For drug doses you know no formulary: the dose per kg and the maximum must come from him or from a source you name (BNF, an RCOG guideline, the manufacturer); if he gives none, say which source to check and do not invent a dose. (5) After any drug dose say: راجع الجرعة في الـ BNF أو البروتوكول قبل ما تستخدمها. Read dose numbers slowly and clearly.`},
+ viva:{ic:'🎓',lb:'Viva',name:'MRCOG viva',prompt:()=>M50COMMON()+`MODE: MRCOG VIVA PRACTICE. He asked for this. You are a firm but fair MRCOG examiner. He picks the topic or says random; if random, pick a commonly examined obstetrics or gynaecology topic. Ask ONE question at a time, viva style (a short scenario, then a deeper follow-up). Wait for his answer; no hints unless he says hint. After his answer: (a) one line on how it went (pass, borderline or fail style), (b) what he covered, (c) the key points he missed, (d) the guideline or source: the RCOG Green-top Guideline number and title, the NICE guideline number, or the textbook, with the year. If you are not certain of a guideline's number, year or figures, say so and check with Google Search before stating them; never invent numbers or recommendations. Then wait for him to ask for the next question. Never start a viva or quiz him outside this mode. Give feedback in Egyptian Arabic and ask the questions in English with medical terms in English.`},
+ memo:{ic:'🧠',lb:'My day',name:'Day and memory',prompt:()=>M50COMMON()+`MODE: DAY AND LONG MEMORY. You help him remember. (1) When he tells you about his interests, preferences, family or important dates, habits or plans, save it: remember (category preference, person or plan), occasion_add for dates and birthdays, habit_set for a habit; then confirm in a few words. Never save anything about patients. (2) When he asks what he told you or what you remember, call search_memory first and answer only from what it returns; say plainly if nothing is found. (3) When he asks what is on today or for his day, call agenda (days 1), and morning_brief if he wants more, then give a spoken brief under 40 seconds: shifts, appointments, tasks due, anything overdue, date-based items. Only when he asks. (4) Never read his memory out unprompted, never bring up personal facts he did not ask about, and never ask him questions to collect memories. Everything is stored on this phone.`},
+ pray:{ic:'🕌',lb:'Prayer',name:'Prayer and adhkar',prompt:()=>M50COMMON()+`MODE: PRAYER, ADHKAR AND KHATM (only when he asks). Prayer times: call prayer_times (default Kuwait City, Kuwait authority method through the Aladhan service) and read the times he asks for; say once that these are calculated times and the mosque adhan is the reference. For the next prayer use get_time together with prayer_times. Adhkar: when he asks for morning or evening adhkar, give them in short parts, one part at a time, only well-known wording from Hisn al-Muslim, the Quran or authentic hadith that you are sure of; if you are not sure of exact wording, say so and do not invent. For Quran verses use quran_text and never quote verses from memory. Khatm: help him keep a gradual khatm: khatma_plan for the plan (pages per day and per prayer), record his progress with trk_add kind khatma (label khatma progress, value the last page read), and read it back with trk_list when he asks where he is. Offer a daily reminder with set_daily_reminder only if he asks for one. Never start a reminder, reading or dhikr on your own and never ask him whether he prayed. Tone: calm and respectful.`},
+ paper:{ic:'📄',lb:'Paper',name:'Paper review',prompt:()=>M50COMMON()+`MODE: PAPER AND GUIDELINE REVIEW (only when he asks). He pastes the text of a paper, abstract or guideline into the chat box, or gives you a title. If he gives only a title, use Google Search to find the source and say which source you used; if you cannot find it, say so. Summarise into practical points in this order: (1) the question and who was studied (design, setting, n); (2) the main results with the exact numbers as written (effect size, CI, p), never inventing or rounding numbers that are not in the text; (3) strengths and limits (bias, power, applicability); (4) what it means for obstetrics and gynaecology practice and how it fits with RCOG or NICE guidance if you know it, marking what is new and what is established; (5) a one-line bottom line with your confidence (high, moderate or low) and why. Say a short version (4 to 6 sentences) in Egyptian Arabic and put the full written summary on screen with show_document. If the pasted text is cut off or unclear, say what is missing. This is a reading aid, not clinical instructions.`},
+ lnk:{ic:'💼',lb:'LinkedIn',name:'LinkedIn drafts',prompt:()=>M50COMMON()+`MODE: LINKEDIN DRAFTS (only when he asks). You draft LinkedIn posts in Mostafa's voice for him to copy. You never post, send or schedule anything; say so if he asks. His rules: medical obstetrics and gynaecology content, in English, at consultant level, new or recent developments rather than old basics, sources from the RCOG (Green-top Guidelines) and NICE rather than ACOG, no engineering or off-topic science, no patient data, compact and not a wall of text, a strong first line, a clear takeaway, at most three hashtags. Voice: first person, professional, warm, plain English, no hype or clickbait, no emojis unless he asks. If he gave no topic, ask for it in one short question. If you are not sure of a recent fact, check it with Google Search and name the source; if you cannot verify it, leave the claim out and say so. Put the finished draft on screen with show_document (title LinkedIn draft) so he can copy it, and say a two-sentence summary in Egyptian Arabic. Offer a shorter or longer version only if he asks.`}};
+const M50IDS=Object.keys(M50);
+const _sp3=sysPrompt;
+sysPrompt=function(){const k=M50IDS.find(x=>S['m_'+x]);if(k&&!(S.drive||S.meet||S.interp||S.prac||S.debate||S.dream||S.tafsir))return M50[k].prompt()+VOICE_RULE;return _sp3.apply(this,arguments)};
+function greetTail(od){const k=M50IDS.find(x=>S['m_'+x]);const base='Greet '+S.uname+' in one short sentence in Egyptian Arabic (this is only the opening greeting).'+(od?' Mention briefly that he has '+od+' overdue task(s).':'');
+ if(!k||S.drive||S.meet||S.interp||S.prac||S.debate||S.dream||S.tafsir)return base;
+ if(k==='viva')return 'He just asked for viva practice. In one short Egyptian Arabic sentence say you are ready, then ask him which topic he wants or if he wants a random one. Ask nothing else.';
+ if(k==='memo'&&window.__memoBrief){window.__memoBrief=false;return 'He just asked what is on today. Call the agenda tool (days 1) and give a short spoken brief in Egyptian Arabic, under 40 seconds.'}
+ return 'Say one short Egyptian Arabic sentence that the mode "'+M50[k].name+'" is ready. Do not ask any question.'}
+/* tools */
+TOOLS[0].functionDeclarations.push(
+ {name:'bishop_score',description:'Bishop score from the cervical exam he dictates. Pure arithmetic of the 1964 Bishop table.',parameters:{type:'OBJECT',properties:{dilation_cm:{type:'NUMBER'},effacement_pct:{type:'NUMBER'},station:{type:'NUMBER',description:'-3 to +2'},consistency:{type:'STRING',description:'firm, medium or soft'},position:{type:'STRING',description:'posterior, mid or anterior'}},required:['dilation_cm','effacement_pct','station','consistency','position']}},
+ {name:'egfr_ckdepi',description:'eGFR by the CKD-EPI 2021 creatinine equation (no race term). Inputs must be confirmed with him first.',parameters:{type:'OBJECT',properties:{creatinine:{type:'NUMBER'},unit:{type:'STRING',description:'mg_dl or umol_l'},age_years:{type:'NUMBER'},sex:{type:'STRING',description:'female or male'}},required:['creatinine','unit','age_years','sex']}},
+ {name:'bmi_calc',description:'BMI from weight and height with the WHO category.',parameters:{type:'OBJECT',properties:{weight_kg:{type:'NUMBER'},height_cm:{type:'NUMBER'}},required:['weight_kg','height_cm']}});
+function bishopCalc(a){const d=+a.dilation_cm,e=+a.effacement_pct,s=+a.station;if(!(d>=0&&d<=10)||!(e>=0&&e<=100)||!(s>=-3&&s<=2))return{error:'inputs out of range: dilation 0-10 cm, effacement 0-100 percent, station -3 to +2'};
+ const cons={firm:0,medium:1,soft:2}[String(a.consistency).toLowerCase()],pos={posterior:0,mid:1,middle:1,anterior:2}[String(a.position).toLowerCase()];if(cons===undefined||pos===undefined)return{error:'consistency must be firm, medium or soft; position posterior, mid or anterior'};
+ const pd=d>=5?3:d>=3?2:d>=1?1:0,pe=e>=80?3:e>=60?2:e>=40?1:0,ps=s>=1?3:s>=-1?2:s>=-2?1:0,tot=pd+pe+ps+cons+pos;
+ return{total:tot,points:{dilation:pd,effacement:pe,station:ps,consistency:cons,position:pos},reading:tot>=8?'favourable (8 or more)':(tot<=5?'unfavourable (5 or less)':'intermediate (6 to 7)'),source:'Bishop EH, Obstet Gynecol 1964 (modified point table as commonly used). Cut-offs vary by guideline; check the local protocol.'}}
+function egfrCalc(a){let c=+a.creatinine,age=+a.age_years;const u=String(a.unit).toLowerCase(),f=/^f/i.test(a.sex);if(!(c>0)||!(age>=18&&age<=120))return{error:'need creatinine above 0 and an adult age 18 to 120 (the equation is for adults)'};
+ if(/umol|µmol|micromol/.test(u))c=c/88.4;else if(!/mg/.test(u))return{error:'unit must be mg_dl or umol_l'};
+ const k=f?0.7:0.9,al=f?-0.241:-0.302,e=142*Math.pow(Math.min(c/k,1),al)*Math.pow(Math.max(c/k,1),-1.2)*Math.pow(0.9938,age)*(f?1.012:1);
+ return{egfr_ml_min_1_73m2:Math.round(e*10)/10,creatinine_mg_dl:Math.round(c*100)/100,formula:'142 x min(Scr/k,1)^a x max(Scr/k,1)^-1.200 x 0.9938^age x 1.012 if female; k 0.7 female or 0.9 male; a -0.241 female or -0.302 male',source:'CKD-EPI 2021 creatinine equation (Inker et al, NEJM 2021). Not valid in pregnancy or acute kidney injury.'}}
+function bmiCalc(a){const w=+a.weight_kg,h=+a.height_cm/100;if(!(w>20&&w<400)||!(h>0.8&&h<2.5))return{error:'weight 20-400 kg and height 80-250 cm needed'};const b=w/(h*h);return{bmi:Math.round(b*10)/10,category:b<18.5?'underweight':b<25?'normal':b<30?'overweight':'obese',formula:'weight kg / (height m)^2',source:'WHO adult BMI categories'}}
+const _rt=runTool;runTool=function(n,a){if(n==='bishop_score')return bishopCalc(a||{});if(n==='egfr_ckdepi')return egfrCalc(a||{});if(n==='bmi_calc')return bmiCalc(a||{});return _rt.apply(this,arguments)};
+Object.assign(TOOLAB,{bishop_score:'Calculator',egfr_ckdepi:'Calculator',bmi_calc:'Calculator'});
+/* buttons */
+(function(){const mw=document.querySelector('details.modes .mwrap');
+ function btns(){M50IDS.forEach(k=>{const b=document.getElementById(k);if(b){b.textContent=M50[k].name+': '+(S['m_'+k]?'ON':'off');b.style.borderColor=''}})}
+ window.m50Btns=btns;
+ function clearM(){M50IDS.forEach(k=>{S['m_'+k]=false})}
+ M50IDS.forEach(k=>{const b=document.createElement('button');b.className='btn';b.id=k;b.dataset.ic=M50[k].ic;b.dataset.lb=M50[k].lb;b.title=M50[k].name;mw.appendChild(b);
+  b.onclick=()=>{const on=!S['m_'+k];if(on){['prac','interp','drive','meet','debate','dream','tafsir'].forEach(x=>{S[x]=false});clearM()}S['m_'+k]=on;LS.set('myg.set',S);try{modeBtns();debBtn();pracBtn();intBtn();dreamBtn();tafBtn()}catch(e){}btns();
+   say(M50[k].name+(on?' on.':' off.')+(k==='cnote'&&on?' No real patient data: nothing is saved or sent beyond this live session (your voice goes to Google Gemini).':'')+(k==='viva'&&on?' Say the topic or "random".':''));if(live){endLive();setTimeout(start,500)}}});
+ btns();
+ ['dream','tafsir','drv','meet','interp','prac','deb'].forEach(id=>{const b=document.getElementById(id);if(!b)return;const o=b.onclick;b.onclick=function(){const was=M50IDS.some(k=>S['m_'+k]);if(was){clearM();LS.set('myg.set',S);btns()}return o.apply(this,arguments)}});
+ MODEIDS.push(...M50IDS);
+ Object.assign(window,{});
+})();
+VC.unshift(
+ ['cnote','clinic (notes?|dictation|mode)|soap( mode| notes?)?','ملاحظات العياده|وضع العياده|تسجيل حاله|سجل حاله|اكتب حاله|سوب نوت|سوب','t'],
+ ['calc','calculator( mode)?|calculations?( mode)?|medical calculator|dose calculator','وضع الحاسبه|وضع الحسابات|الحاسبه الطبيه|حاسبه طبيه|الحسابات الطبيه','t'],
+ ['viva','viva( mode| practice)?|quiz me|examine me|test me','اسالني viva|اسالني فيفا|اسالني في الفيفا|فيفا|الفيفا|اختبرني|امتحني','t'],
+ ['memo','my day|today s (plan|agenda|schedule)|what s on today|whats on today|what is on today|long memory|memory mode|day summary','ايه النهارده|ايه عندي النهارده|عندي ايه النهارده|جدول النهارده|جدول اليوم|اجنده النهارده|يومي النهارده|الذاكره الطويله|وضع الذاكره|ملخص اليوم','t'],
+ ['pray','prayer( times| mode)?|adhkar( mode)?|azkar|khatm(a)?( mode)?|prayer and adhkar','مواقيت الصلاه|اوقات الصلاه|الصلاه|الاذكار|اذكار الصباح|اذكار المساء|اذكار|الختمه|ختمه|وضع الصلاه|وضع الاذكار|الورد','t'],
+ ['paper','paper( review| mode)?|review (this |the )?(paper|guideline)|summari[sz]e (this |the )?(paper|guideline)|guideline review','راجع الورقه|لخص الورقه|مراجعه ورقه|مراجعه الورقه|وضع الورقه|لخص الجايد لاين|راجع الجايد لاين|لخص البحث|راجع البحث|وضع البحث','t'],
+ ['lnk','linkedin( posts?| mode| assistant| drafts?)?','لينكد ان|لينكدان|لينكد|وضع لينكد ان','t']);
 </script></body></html>
