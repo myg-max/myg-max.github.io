@@ -867,14 +867,14 @@ async function needVault(name){if(!VK){document.querySelector('[data-p=vault]').
 vrender();
 
 /* ---------- Gemini text helper with retry ---------- */
-async function gen(prompt,{maxTokens=8192,system='',json=false,signal,audio,tools,yt}={}){
+async function gen(prompt,{maxTokens=8192,system='',json=false,signal,audio,tools,yt,onRetry}={}){
  const pts=[{text:prompt}];if(yt)pts.unshift({fileData:{fileUri:yt}});if(audio)pts.unshift({inlineData:{mimeType:audio.mime,data:audio.data}});
  const body={contents:[{role:'user',parts:pts}],generationConfig:{maxOutputTokens:maxTokens,temperature:0.8}};
  if(system)body.systemInstruction={parts:[{text:system}]};
  if(json)body.generationConfig.responseMimeType='application/json';if(tools)body.tools=tools;
  for(let a=0;a<5;a++){
   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(S.tmodel)+':generateContent',{method:'POST',signal,headers:{'Content-Type':'application/json','x-goog-api-key':S.key},body:JSON.stringify(body)});
-  if(r.status===429||r.status===503){await new Promise(z=>setTimeout(z,Math.min(60000,8000*(a+1))));continue}
+  if(r.status===429||r.status===503){if(onRetry)onRetry(a+1,r.status);await new Promise((z,rj)=>{const t=setTimeout(z,Math.min(60000,8000*(a+1)));if(signal)signal.addEventListener('abort',()=>{clearTimeout(t);rj(new DOMException('Aborted','AbortError'))},{once:true})});continue}
   const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
   const c=j.candidates&&j.candidates[0];const t=c&&c.content&&c.content.parts?c.content.parts.map(p=>p.text||'').join(''):'';
   if(!t)throw new Error('Empty reply'+(c&&c.finishReason?' ('+c.finishReason+')':''));return t}
@@ -1480,17 +1480,26 @@ async function readEmail(a){if(!S.gcid)return{error:'Google Client ID is not sav
 /* ---------- Built-in skills: roster, SOAP, brief ---------- */
 function addShifts(arr){if(!Array.isArray(arr)||!arr.length)return{error:'no shifts'};let c=0,bad=0;arr.slice(0,62).forEach(x=>{const iso=`${x.date}T${String(x.start||'').padStart(5,'0')}:00+03:00`;if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00/.test(iso)||isNaN(new Date(iso))){bad++;return}if(M.shifts.some(y=>y.start===iso)){return}M.shifts.push({id:nid(),start:iso,hours:+x.hours||8});c++});saveM();render();return{ok:true,added:c,skipped_invalid:bad,note:'Reminders only ring while the app is open.'}}
 function openRoster(){$('#rsl').innerHTML='';$('#rss').textContent='';$('#rsa').hidden=true;$('#rsm').hidden=false;history.pushState({more:1},'')}
-$('#rsx').onclick=()=>{$('#rsm').hidden=true};
+$('#rsx').onclick=()=>{$('#rsm').hidden=true;try{if(RSCTL)RSCTL.abort()}catch(e){}};
 let RS=[];
-$('#rsf').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!S.key){$('#rss').textContent='Add the API key in Settings.';return}if(f.size>15e6){$('#rss').textContent='File over 15 MB.';return}
- $('#rss').textContent='Reading the roster…';$('#rsl').innerHTML='';$('#rsa').hidden=true;
- try{const data=b64(await f.arrayBuffer());const yr=new Date().getFullYear();
+function shrinkImage(f,maxPx=2000,q=0.85){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{try{let w=im.naturalWidth,h=im.naturalHeight;const k=Math.min(1,maxPx/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('Could not shrink the photo')),'image/jpeg',q)}catch(e){rej(e)}};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Could not open the photo'))};im.src=u})}
+let RSF=null,RSTIMER=null,RSCTL=null;
+function rsRetryBtn(show){let b=$('#rsr');if(!b){b=document.createElement('button');b.id='rsr';b.className='btn p';b.style.cssText='width:100%;margin-top:8px';b.textContent='Try again';$('#rss').after(b);b.onclick=()=>{if(RSF)readRoster(RSF)}}b.hidden=!show}
+async function readRoster(f){rsRetryBtn(false);if(RSTIMER)clearInterval(RSTIMER);if(RSCTL)RSCTL.abort();const ctl=new AbortController();RSCTL=ctl;let stage='Preparing the file',busy='',t0=Date.now(),timedOut=false;
+ const show=()=>{$('#rss').textContent=stage+busy+'… '+Math.round((Date.now()-t0)/1000)+' s'};RSTIMER=setInterval(()=>{if(Date.now()-t0>100000){timedOut=true;ctl.abort()}show()},1000);show();
+ $('#rsl').innerHTML='';$('#rsa').hidden=true;
+ try{let blob=f;if(/^image\//.test(f.type)&&f.size>600000){stage='Shrinking the photo ('+(Math.round(f.size/1e5)/10)+' MB)';show();try{blob=await shrinkImage(f)}catch(e){blob=f}}
+  stage='Sending '+(Math.round(blob.size/1e5)/10)+' MB';show();const data=b64(await blob.arrayBuffer());const mime=blob===f?(f.type||'image/jpeg'):'image/jpeg';const yr=new Date().getFullYear();
   const p=`This is a monthly duty roster (photo or PDF). Find the rows or columns for ${S.uname} (written Mostafa, Dr Mostafa, M. Elgendy, ElGendy or similar) and list ONLY his shifts. Use the roster legend for shift codes and times if present. Today is ${nowStr()}; the roster month is the one shown (year ${yr} unless the sheet says otherwise). Reply ONLY JSON: {"found":true/false,"shifts":[{"date":"YYYY-MM-DD","start":"HH:MM","hours":number,"label":"code or text as written"}],"unclear":["anything you could not read or a code with no known time"]}. Overnight shifts: hours is the total length. Never guess a time for a code without a legend; put it in unclear.`;
-  let r=await gen(p,{json:true,maxTokens:6000,audio:{mime:f.type||'image/jpeg',data}});r=JSON.parse(r.replace(/```json|```/g,''));
+  stage='Reading the roster (the AI is looking at it)';busy='';show();
+  let r=await gen(p,{json:true,maxTokens:6000,signal:ctl.signal,audio:{mime,data},onRetry:(n,c)=>{busy=' - server busy ('+c+'), retry '+n+' of 5';show()}});
+  stage='Checking the shifts';busy='';show();r=JSON.parse(r.replace(/```json|```/g,''));
   RS=(r.shifts||[]).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')&&/^\d{1,2}:\d{2}$/.test(x.start||'')).map(x=>({date:x.date,start:x.start,hours:+x.hours||8,label:x.label||''}));
+  clearInterval(RSTIMER);
   $('#rsl').innerHTML=RS.map((x,i)=>`<label style="display:flex;gap:8px;align-items:center;margin:4px 0;font-size:14px"><input type="checkbox" data-ri="${i}" checked style="width:auto"> ${esc(x.date)} ${esc(x.start)} · ${x.hours} h ${esc(x.label)}</label>`).join('')||'';
   $('#rss').textContent=(RS.length?RS.length+' shift(s) found. Check them against the photo, untick any wrong one, then tap Add.':(r.found===false?'I could not find your name on this roster.':'No shifts found.'))+((r.unclear||[]).length?' Unclear: '+r.unclear.join('; '):'');
-  $('#rsa').hidden=!RS.length}catch(err){$('#rss').textContent='Could not read it: '+err.message}};
+  $('#rsa').hidden=!RS.length}catch(err){clearInterval(RSTIMER);if(timedOut||err.name==='AbortError'){$('#rss').textContent=(timedOut?'This is taking too long (over 100 seconds). ':'Stopped. ')+'The server may be busy or the connection slow. Tap Try again, or use a clearer, smaller photo.';rsRetryBtn(true)}else{$('#rss').textContent='Could not read it: '+err.message;rsRetryBtn(true)}}}
+$('#rsf').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!S.key){$('#rss').textContent='Add the API key in Settings.';return}if(f.size>15e6){$('#rss').textContent='File over 15 MB.';return}RSF=f;e.target.value='';readRoster(f)};
 $('#rsa').onclick=()=>{const pick=[...document.querySelectorAll('[data-ri]')].filter(c=>c.checked).map(c=>RS[+c.dataset.ri]);const r=addShifts(pick);$('#rss').textContent='Added '+r.added+' shift(s) to Shifts. Reminders ring only while the app is open.';$('#rsa').hidden=true;say('Roster added: '+r.added+' shift(s).')};
 async function soapTool(a){const txt=String(a.dictation||'').trim();if(!txt)return{error:'empty dictation'};if(!S.key)return{error:'no key'};
  const p=`You are a clinical scribe for an obstetrician-gynaecologist. Turn the consultation dictation below into a concise SOAP note in ${a.language||'English'}. Sections: S (history, complaints, relevant negatives, obstetric/gynae history, medications, allergies), O (vitals, examination, scan or lab results stated), A (assessment / working diagnosis), P (plan, investigations, medication with dose and unit, follow-up, safety-netting). Rules: use only what was said, never invent findings or doses; mark anything unclear as [unclear]; replace every patient or relative name, hospital or ID number, phone, address and exact date of birth with [redacted] (use age and gestational age instead); check that every dose has a unit and flag a missing or odd unit as [check unit]. No preamble.\n\nDICTATION:\n${txt}`;
