@@ -30,6 +30,7 @@ body.live.fx:not(.showlog) #avatar{width:min(82vw,360px)!important;height:min(82
 body.live.fx.showlog #avatar{width:120px!important;height:120px!important}
 body.live.fx.showlog #log{display:flex}
 body.live.fx.showlog #ctl .row{display:flex}
+body.live.fx #ctl #pttrow{display:flex}
 body.live.fx.showlog #ctl details.modes{display:none}
 /* stable layout: same avatar size before and during a session, modes strip always reachable */
 body.fx:not(.showlog) #log{display:none}
@@ -149,7 +150,7 @@ body.talking #avatar{box-shadow:0 0 calc(10px + var(--lv)*40px) rgba(40,220,240,
   <div class="row"><button class="btn" id="scr" style="flex:1">Share screen</button><button class="btn" id="wk" style="flex:1">Weekly report</button></div>
   </div></details>
 <video id="pv" playsinline muted style="display:none;width:120px;border-radius:10px"></video>
-  <div class="row"><button class="btn" id="micb" style="flex:1">Mic: on</button><button class="btn" id="ptt" style="flex:1">Hold to talk</button></div>
+  <div class="row" id="pttrow"><button class="btn" id="micb" style="flex:1">Mic: on</button><button class="btn" id="ptt" style="flex:1">Hold to talk</button></div>
  </div>
 </section>
 <section id="tasks" class="pane">
@@ -791,11 +792,15 @@ async function stop(){endLive('Tap to start')}
 $('#orb').onclick=()=>{live||ws?stop():start()};
 $('#micb').onclick=()=>{micOn=!micOn;$('#micb').textContent='Mic: '+(micOn?'on':'off');if(!micOn&&ws&&ready){ws.send(JSON.stringify({realtimeInput:{audioStreamEnd:true}}))}if(live)setSt(micOn?'Listening…':'Mic is off')};
 $('#mute').onclick=()=>{spkOn=!spkOn;$('#mute').textContent=spkOn?'🔊':'🔇';if(!spkOn)stopPlay()};
-const pb=$('#ptt');
-pb.addEventListener('touchstart',e=>{e.preventDefault();if(!live)return;ptt=true;pb.textContent='Talking…'},{passive:false});
-['touchend','touchcancel'].forEach(t=>pb.addEventListener(t,e=>{e.preventDefault();ptt=false;pb.textContent='Hold to talk';if(ws&&ready)ws.send(JSON.stringify({realtimeInput:{audioStreamEnd:true}}))},{passive:false}));
-pb.addEventListener('mousedown',()=>{if(live){ptt=true;pb.textContent='Talking…'}});
-window.addEventListener('mouseup',()=>{if(ptt){ptt=false;pb.textContent='Hold to talk';if(ws&&ready)ws.send(JSON.stringify({realtimeInput:{audioStreamEnd:true}}))}});
+const pb=$('#ptt');let pttId=null;
+function pttOn(){if(!live){setSt('Tap the mic first to start, then hold this button to talk');pb.textContent='Start the session first';setTimeout(()=>{if(!ptt)pb.textContent='Hold to talk'},2500);return false}
+ if(micOn){micOn=false;$('#micb').textContent='Mic: off';setSt('Push-to-talk: the mic is off until you hold the button')}
+ ptt=true;pb.textContent='Talking…';pb.style.borderColor='#14b8a6';try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}return true}
+function pttOff(){if(!ptt)return;ptt=false;pb.textContent='Hold to talk';pb.style.borderColor='';if(ws&&ready)ws.send(JSON.stringify({realtimeInput:{audioStreamEnd:true}}));if(live)setSt('Push-to-talk: hold the button to talk')}
+pb.style.touchAction='none';pb.style.userSelect='none';pb.style.webkitUserSelect='none';pb.style.webkitTouchCallout='none';
+pb.addEventListener('contextmenu',e=>e.preventDefault());
+pb.addEventListener('pointerdown',e=>{e.preventDefault();pttId=e.pointerId;try{pb.setPointerCapture(e.pointerId)}catch(x){}pttOn()});
+['pointerup','pointercancel','lostpointercapture'].forEach(t=>pb.addEventListener(t,e=>{if(pttId===null||(e.pointerId!==undefined&&e.pointerId!==pttId&&t!=='lostpointercapture'))return;pttId=null;pttOff()}));
 let lastAct=Date.now(),liveSince=0,warned=false;
 async function sendText(){lastAct=Date.now();const t=$('#txt').value.trim();if(!t)return;$('#txt').value='';
  const b=bub('u',t);commit('user',t);
