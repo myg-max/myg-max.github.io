@@ -867,15 +867,15 @@ async function needVault(name){if(!VK){document.querySelector('[data-p=vault]').
 vrender();
 
 /* ---------- Gemini text helper with retry ---------- */
-async function gen(prompt,{maxTokens=8192,system='',json=false,signal,audio,tools,yt,onRetry}={}){
+async function gen(prompt,{maxTokens=8192,system='',json=false,signal,audio,tools,yt,onRetry,fallbackModel}={}){let model=S.tmodel;
  const pts=[{text:prompt}];if(yt)pts.unshift({fileData:{fileUri:yt}});if(audio)pts.unshift({inlineData:{mimeType:audio.mime,data:audio.data}});
  const body={contents:[{role:'user',parts:pts}],generationConfig:{maxOutputTokens:maxTokens,temperature:0.8}};
  if(system)body.systemInstruction={parts:[{text:system}]};
  if(json)body.generationConfig.responseMimeType='application/json';if(tools)body.tools=tools;
  for(let a=0;a<5;a++){
-  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(S.tmodel)+':generateContent',{method:'POST',signal,headers:{'Content-Type':'application/json','x-goog-api-key':S.key},body:JSON.stringify(body)});
-  if(r.status===429||r.status===503){if(onRetry)onRetry(a+1,r.status);await new Promise((z,rj)=>{const t=setTimeout(z,Math.min(60000,8000*(a+1)));if(signal)signal.addEventListener('abort',()=>{clearTimeout(t);rj(new DOMException('Aborted','AbortError'))},{once:true})});continue}
-  const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',signal,headers:{'Content-Type':'application/json','x-goog-api-key':S.key},body:JSON.stringify(body)});
+  if(r.status===429||r.status===503){if(fallbackModel&&a>=1&&model===S.tmodel&&fallbackModel!==S.tmodel)model=fallbackModel;else if(fallbackModel&&a>=2&&model!==S.tmodel)model=S.tmodel;if(onRetry)onRetry(a+1,r.status,model);await new Promise((z,rj)=>{const t=setTimeout(z,Math.min(45000,9000*(a+1)+Math.random()*6000));if(signal)signal.addEventListener('abort',()=>{clearTimeout(t);rj(new DOMException('Aborted','AbortError'))},{once:true})});continue}
+  const j=await r.json();if((r.status===404||r.status===400)&&model!==S.tmodel&&a<4&&/model|not found|not supported/i.test((j.error&&j.error.message)||'')){model=S.tmodel;continue}if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
   const c=j.candidates&&j.candidates[0];const t=c&&c.content&&c.content.parts?c.content.parts.map(p=>p.text||'').join(''):'';
   if(!t)throw new Error('Empty reply'+(c&&c.finishReason?' ('+c.finishReason+')':''));return t}
  throw new Error('Rate limit reached. Wait a few minutes (free plan) and press Start again.')}
@@ -1492,13 +1492,13 @@ async function readRoster(f){rsRetryBtn(false);if(RSTIMER)clearInterval(RSTIMER)
   stage='Sending '+(Math.round(blob.size/1e5)/10)+' MB';show();const data=b64(await blob.arrayBuffer());const mime=blob===f?(f.type||'image/jpeg'):'image/jpeg';const yr=new Date().getFullYear();
   const p=`This is a monthly duty roster (photo or PDF). Find the rows or columns for ${S.uname} (written Mostafa, Dr Mostafa, M. Elgendy, ElGendy or similar) and list ONLY his shifts. Use the roster legend for shift codes and times if present. Today is ${nowStr()}; the roster month is the one shown (year ${yr} unless the sheet says otherwise). Reply ONLY JSON: {"found":true/false,"shifts":[{"date":"YYYY-MM-DD","start":"HH:MM","hours":number,"label":"code or text as written"}],"unclear":["anything you could not read or a code with no known time"]}. Overnight shifts: hours is the total length. Never guess a time for a code without a legend; put it in unclear.`;
   stage='Reading the roster (the AI is looking at it)';busy='';show();
-  let r=await gen(p,{json:true,maxTokens:6000,signal:ctl.signal,audio:{mime,data},onRetry:(n,c)=>{busy=' - server busy ('+c+'), retry '+n+' of 5';show()}});
+  let r=await gen(p,{json:true,maxTokens:6000,signal:ctl.signal,audio:{mime,data},fallbackModel:'gemini-3.5-flash-lite',onRetry:(n,c,m)=>{busy=' - Google is busy ('+c+'), retry '+n+' of 5'+(m!==S.tmodel?' on a lighter model':'');show()}});
   stage='Checking the shifts';busy='';show();r=JSON.parse(r.replace(/```json|```/g,''));
   RS=(r.shifts||[]).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')&&/^\d{1,2}:\d{2}$/.test(x.start||'')).map(x=>({date:x.date,start:x.start,hours:+x.hours||8,label:x.label||''}));
   clearInterval(RSTIMER);
   $('#rsl').innerHTML=RS.map((x,i)=>`<label style="display:flex;gap:8px;align-items:center;margin:4px 0;font-size:14px"><input type="checkbox" data-ri="${i}" checked style="width:auto"> ${esc(x.date)} ${esc(x.start)} · ${x.hours} h ${esc(x.label)}</label>`).join('')||'';
   $('#rss').textContent=(RS.length?RS.length+' shift(s) found. Check them against the photo, untick any wrong one, then tap Add.':(r.found===false?'I could not find your name on this roster.':'No shifts found.'))+((r.unclear||[]).length?' Unclear: '+r.unclear.join('; '):'');
-  $('#rsa').hidden=!RS.length}catch(err){clearInterval(RSTIMER);if(timedOut||err.name==='AbortError'){$('#rss').textContent=(timedOut?'This is taking too long (over 100 seconds). ':'Stopped. ')+'The server may be busy or the connection slow. Tap Try again, or use a clearer, smaller photo.';rsRetryBtn(true)}else{$('#rss').textContent='Could not read it: '+err.message;rsRetryBtn(true)}}}
+  $('#rsa').hidden=!RS.length}catch(err){clearInterval(RSTIMER);if(timedOut||err.name==='AbortError'){$('#rss').textContent=(timedOut?'This is taking too long (over 100 seconds). ':'Stopped. ')+'The server may be busy or the connection slow. Tap Try again, or use a clearer, smaller photo.';rsRetryBtn(true)}else if(/Rate limit|429|quota|busy/i.test(err.message)){$('#rss').textContent='Google is limiting free requests right now. This is a temporary Google limit, not a problem with the app or your photo. Wait about a minute, then tap Try again.';rsRetryBtn(true)}else{$('#rss').textContent='Could not read it: '+err.message;rsRetryBtn(true)}}}
 $('#rsf').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!S.key){$('#rss').textContent='Add the API key in Settings.';return}if(f.size>15e6){$('#rss').textContent='File over 15 MB.';return}RSF=f;e.target.value='';readRoster(f)};
 $('#rsa').onclick=()=>{const pick=[...document.querySelectorAll('[data-ri]')].filter(c=>c.checked).map(c=>RS[+c.dataset.ri]);const r=addShifts(pick);$('#rss').textContent='Added '+r.added+' shift(s) to Shifts. Reminders ring only while the app is open.';$('#rsa').hidden=true;say('Roster added: '+r.added+' shift(s).')};
 async function soapTool(a){const txt=String(a.dictation||'').trim();if(!txt)return{error:'empty dictation'};if(!S.key)return{error:'no key'};
