@@ -258,7 +258,7 @@ body.min54:not(.live):not(.showall) #ctl #log,
 body.min54:not(.live):not(.showall) #ctl #abil{display:none!important}
 body.min54:not(.live):not(.showall) #ctl #ctrl #orb{width:104px!important;height:104px!important;font-size:42px!important}
 #more54{order:9;display:none;margin:4px auto 0;padding:6px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-size:13px;cursor:pointer}
-body:not(.live) #more54{display:block}
+body.min54:not(.live) #more54{display:block}
 body.live #more54{display:none}
 #resume54{order:0;display:none;width:100%;max-width:460px;box-sizing:border-box;padding:8px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:calc(13px*var(--fs));line-height:1.6;cursor:pointer;text-align:start;unicode-bidi:plaintext}
 #resume54.on{display:block}
@@ -2530,7 +2530,7 @@ VC.unshift(
 })();
 
 /* ===== build 52: no MRCOG text in the UI, stored-settings scrub, version self-heal ===== */
-const BUILD='57';
+const BUILD='58';
 (function(){
  const clean=x=>String(x||'').replace(/\s*(?:-|–|,|·)?\s*\(?\bMRCOG\b\)?/gi,'').replace(/\s{2,}/g,' ').trim();
  /* 1. old saved settings on his phone still carry the old subtitle */
@@ -2635,7 +2635,7 @@ const BUILD54=1;
  /* ---- 5. auto night dim ---- */
  const ov=document.createElement('div');ov.id='nightov';document.body.appendChild(ov);
  const isNight=()=>{const h=+new Date().toLocaleTimeString('en-GB',{timeZone:TZ,hour:'2-digit',hour12:false}).slice(0,2);return h>=21||h<6};
- const night=()=>ov.classList.toggle('on',S.autonight!==false&&isNight());
+ const night=()=>ov.classList.toggle('on',S.autonight===true&&isNight());
  night();setInterval(night,60000);
  window.setAutoNight=on=>{S.autonight=!!on;sv();night();const b=$('#q_ngt');if(b){b.textContent=on?'On':'Off';b.classList.toggle('on',!!on)}return true};
  /* ---- add the two new rows to the Comfort sheet ---- */
@@ -2643,8 +2643,8 @@ const BUILD54=1;
   const r1=document.createElement('div');r1.className='row51';r1.innerHTML='<div>Subtitle size<small>Bigger or smaller subtitles · حجم الترجمة</small></div><div style="display:flex;gap:6px;align-items:center"><button class="sw" id="q_sm">A−</button><span id="q_sfv" style="min-width:44px;text-align:center"></span><button class="sw" id="q_sp">A+</button></div>';
   const r2=document.createElement('div');r2.className='row51';r2.innerHTML='<div>Night dimming<small>Softer, warmer screen from 9 pm to 6 am · وضع الليل التلقائي</small></div><button class="sw" id="q_ngt"></button>';
   bx.insertBefore(r1,close);bx.insertBefore(r2,close);
-  $('#q_sm').onclick=()=>setSubSize(-1);$('#q_sp').onclick=()=>setSubSize(1);$('#q_ngt').onclick=()=>setAutoNight(S.autonight===false);
-  const sync=()=>{$('#q_sfv').textContent=Math.round((SF.includes(S.sfs)?S.sfs:1)*100)+'%';const b=$('#q_ngt');const on=S.autonight!==false;b.textContent=on?'On':'Off';b.classList.toggle('on',on)};
+  $('#q_sm').onclick=()=>setSubSize(-1);$('#q_sp').onclick=()=>setSubSize(1);$('#q_ngt').onclick=()=>setAutoNight(S.autonight!==true);
+  const sync=()=>{$('#q_sfv').textContent=Math.round((SF.includes(S.sfs)?S.sfs:1)*100)+'%';const b=$('#q_ngt');const on=S.autonight===true;b.textContent=on?'On':'Off';b.classList.toggle('on',on)};
   sync();$('#qb').addEventListener('click',sync)}
  /* ---- 6. soft colour per mode + switch animation ---- */
  const TINT={tafsir:'16,185,129',dream:'99,102,241',clin:'14,165,233',drv:'249,115,22',cam:'100,116,139',meet:'168,85,247',interp:'6,182,212',prac:'245,158,11',deb:'239,68,68',scr:'71,85,105',cnote:'56,189,248',calc:'234,179,8',viva:'139,92,246',memo:'236,72,153',pray:'5,150,105',paper:'59,130,246',lnk:'10,102,194'};
@@ -2663,7 +2663,7 @@ const BUILD54=1;
  const ctl=$('#ctl');
  const nz=t=>nrm(t);
  /* ---- 1. minimal start screen ---- */
- const applyMin=()=>{document.body.classList.toggle('min54',S.minimal!==false)};
+ const applyMin=()=>{document.body.classList.toggle('min54',S.minimal===true)};
  const more=document.createElement('button');more.id='more54';
  const setMore=()=>{more.textContent=document.body.classList.contains('showall')?'Show less · اخفاء':'Show all · عرض الكل'};
  more.onclick=()=>{document.body.classList.toggle('showall');setMore()};
@@ -2746,10 +2746,10 @@ const BUILD54=1;
   const r=document.createElement('div');r.className='row51';r.innerHTML='<div>Mode button size<small>Pinned modes are a bit bigger · حجم الأزرار</small></div><div style="display:flex;gap:6px"><button class="sw" id="q_s">S</button><button class="sw" id="q_m">M</button><button class="sw" id="q_l">L</button></div>';bx.insertBefore(r,close);
   mk('q_foc','Focus mode','Silent, only listens. Off in every new session · وضع التركيز');
   mk('q_bk','Back up conversation history','Saves a file on this phone, only when you tap · نسخة احتياطية');
-  $('#q_min').onclick=()=>setMinimal(S.minimal===false);$('#q_ctx').onclick=()=>setCtxTheme(S.ctxth===false);
+  $('#q_min').onclick=()=>setMinimal(S.minimal!==true);$('#q_ctx').onclick=()=>setCtxTheme(S.ctxth===false);
   $('#q_s').onclick=()=>setIsz('s');$('#q_m').onclick=()=>setIsz('m');$('#q_l').onclick=()=>setIsz('l');
   $('#q_foc').onclick=()=>{qs.hidden=true;setFocus(!window.__focus)};$('#q_bk').onclick=()=>{backup()};
-  syncC=()=>{const f=(id,on)=>{const b=$(id);if(!b)return;b.textContent=on?'On':'Off';b.classList.toggle('on',!!on)};f('#q_min',S.minimal!==false);f('#q_ctx',S.ctxth!==false);f('#q_foc',!!window.__focus);const z=S.isz==='s'||S.isz==='l'?S.isz:'m';['s','m','l'].forEach(k=>$('#q_'+k).classList.toggle('on',k===z));const b=$('#q_bk');if(b)b.textContent='Save'};
+  syncC=()=>{const f=(id,on)=>{const b=$(id);if(!b)return;b.textContent=on?'On':'Off';b.classList.toggle('on',!!on)};f('#q_min',S.minimal===true);f('#q_ctx',S.ctxth!==false);f('#q_foc',!!window.__focus);const z=S.isz==='s'||S.isz==='l'?S.isz:'m';['s','m','l'].forEach(k=>$('#q_'+k).classList.toggle('on',k===z));const b=$('#q_bk');if(b)b.textContent='Save'};
   syncC();$('#qb').addEventListener('click',syncC)}
  /* ---- voice commands ---- */
  const _vc=voiceCmd;voiceCmd=function(raw){
