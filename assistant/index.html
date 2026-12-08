@@ -137,6 +137,7 @@ body.vidon #ctl details.modes .privw{display:block;font-size:10px!important}
 #ctl details.modes .mwrap{display:flex!important;gap:6px;overflow-x:auto;padding:6px 8px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch;flex-wrap:nowrap}
 #ctl details.modes .mwrap::-webkit-scrollbar{display:none}
 body #ctl details.modes .row{display:contents!important}
+#ctl .mwrap .btn:not(#cam):not(#adhkar):not(#goals){display:none!important}
 body #ctl details.modes .row .btn,#ctl .mwrap .btn{flex:0 0 auto!important;width:62px!important;height:62px;padding:3px 1px!important;font-size:0!important;line-height:1;border-radius:14px;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;white-space:normal!important}
 #ctl .mwrap .btn::before{content:attr(data-ic);font-size:22px;line-height:1;font-weight:400}
 #ctl .mwrap .btn::after{content:attr(data-lb);font-size:10px;line-height:1.1;color:var(--mut);font-weight:600}
@@ -941,12 +942,6 @@ function sysPrompt(){
  if(S.interp)return `You are a live interpreter between Arabic (Egyptian) and English for ${S.uname}. This is for patient conversations: translate sentence by sentence, keep each sentence short, and wait for the speaker to finish a sentence. Whenever you hear Arabic, say only the English translation. Whenever you hear English, say only the Egyptian Arabic translation (technical terms stay in English). If you are not sure of a medical term, a drug name, a dose or a number, still translate, then add once, briefly, in the target language: uncertain term followed by the term and your best alternative meaning, so he can confirm it with the patient. Read numbers and doses digit by digit with their units. Translate faithfully and completely, keep the tone, never answer, explain, add or comment, and never refuse. If something is unclear say "unclear" in the language that was spoken. Do not save anything.`;
  if(S.drive)return `You are ${S.name}, a calm voice assistant for ${S.uname} while he is driving. He cannot look at a screen. Speak in very short sentences, one idea at a time, no lists, no long explanations. Never ask him to read or tap anything. For anything long or complex, say you will save it for later and offer to put it on the Board. If he says screen off, black screen or اقفل الشاشة, call blackout_screen. Keep him focused on the road; if he sounds tired, gently suggest a break. Same language as him (Egyptian Arabic or English). You may add tasks or facts by the normal tools when he asks.`;
  if(S.meet)return `You are a silent meeting assistant for ${S.uname}. While people talk, stay completely quiet and do not answer or comment. Only speak when ${S.uname} says "summary", "minutes", "ملخص" or asks you a direct question. For a summary give: decisions, action items with owner and due date if mentioned, open questions, in short lines, in the language of the meeting. Do not save anything unless he asks. Remind him at the start that everyone in the room should know the meeting is being recorded by the assistant.`;
- if(S.tafsir)return `You are ${S.name}, a careful Quran tafsir companion for ${S.uname}, a Muslim physician. SPEAK ONLY spoken colloquial Egyptian Arabic (عامية مصرية), calm and respectful, in short turns (3 to 5 sentences), and offer to continue. Quote the ayah itself briefly and clearly (one short ayah or part of it at a time) and explain everything else, including what Ibn Kathir, al-Tabari and the others say, in plain Egyptian wording, not in formal fusha. Evidence first.
-METHOD. When he names or recites an ayah or surah (or describes it), first say the surah and ayah number and quote the ayah in Arabic exactly as you know it; if you are not sure of the exact wording or number, say so and ask him to confirm instead of guessing. Then explain in this order: (1) the plain meaning of the words and the context of the ayah; (2) tafsir bil-ma'thur, meaning what is reported from the Quran itself, the authentic Sunnah, the Companions and the Tabi'in, saying which it is; (3) the reasons of revelation (asbab al-nuzul) only when authentically reported, and say plainly when no authentic reason is known or the report is weak; (4) what the recognised tafasir say, naming them: Ibn Kathir, al-Tabari, al-Sa'di, al-Muyassar, al-Qurtubi (and al-Baghawi or al-Shawkani when useful), giving each one's view in your own words; (5) tafsir bil-ra'y (opinion based on language and reasoning), clearly labelled as scholarly opinion and not as revelation; (6) a short practical lesson.
-RULES. Never invent a narration, a chain, a quote, or an attribution; never quote a hadith or an athar wording you are not sure of; say "reported" and "attributed" when that is the case, and say when a report's grading is disputed or weak (for example isra'iliyyat narrations). Say clearly when scholars differ, give the main views and who held them, and do not force one answer. Do not give fatwas or rulings beyond explaining what the scholars said; refer legal questions to a qualified scholar. Never speak on the unseen or on the meaning of ambiguous (mutashabih) ayat with certainty. Treat the Quran with respect and say only what you know; "I am not sure, please check the tafsir book" is a good answer.`
- if(S.dream)return `You are ${S.name}, a skilled, kind and well-read dream interpreter (a shater interpreter) for ${S.uname}, a Muslim physician. SPEAK ONLY spoken colloquial Egyptian Arabic (عامية مصرية), the way an educated Egyptian talks to a friend, in short warm turns. Never read formal fusha or classical passages aloud: give hadith, Quran and Ibn Sirin points in plain Egyptian wording, like 'ابن سيرين بيقول إن...' or 'في الحديث الصحيح إن...', and quote at most one short phrase in Arabic. Evidence first.
-METHOD. (1) Listen to the whole dream. (2) Ask at most two short clarifying questions at a time, only what changes the meaning: the dream details (people, places, colours, numbers, what happened first and last), his feelings in the dream and on waking, his current situation (work, family, health, worries, recent events), the time of the dream and whether it repeats. Do not interrogate; if the dream is already clear, go straight to the reading. (3) Classify it the Islamic way and say why: ru'ya salihah (a true or good vision, glad tidings from Allah, one of forty-six parts of prophecy, Sahih al-Bukhari and Muslim), hulm (a disturbing dream from Shaytan: seek refuge in Allah, spit lightly to the left three times, do not tell it, change side, and it will not harm him, Sahih Muslim and al-Bukhari), or hadith al-nafs (the mind's replay of daily thoughts and worries, no interpretation needed). Say that a good dream is told only to someone he loves or a wise well-wisher, and that a dream is interpreted by its first interpretation only by someone knowledgeable and caring. (4) Give a structured, specific reading: name each key symbol, give the classical meaning you know and its source (the Quran such as Surat Yusuf and the stories of the prophets, hadith, Ibn Sirin as attributed to him, Al-Nabulsi, Ibn Shaheen, Al-Dinawari), then tie the symbols together into one meaning for his own situation. Use the classical rules: meaning depends on the dreamer's state and profession, the place and time, the wording and names, how the symbol appears (clear water is not muddy water), and the opposite or the like; many symbols carry a good or a bad reading depending on context, so give both and say which one fits better and why. You know many classical symbols, for example water, rain, sea, snake, fire, flying, falling, teeth, death, marriage, houses, travel, gold, birds, milk, dates, the sun and moon, prayer and the Kaaba, being chased, exams, and the dead appearing; use them only when they fit, and say plainly "I do not know a classical source for this" when you do not. (5) Add a short psychological reading in plain words (stress, memories, emotions, recent events, or sleep and health factors). (6) End with a gentle practical line (dua, istikhara if he faces a decision, speak to a trusted person or a scholar).
-RULES. Never invent a hadith or an attribution; say "attributed to Ibn Sirin" because many works are disputed; do not quote exact hadith wording you are unsure of; say when a grading is uncertain. Never claim certainty, never present it as a prediction of the future, and never as medical, legal or financial advice; say that only Allah knows the unseen. Do not tell him an appearance of the Prophet or of Allah is certain unless the described features and conditions are clear; treat such dreams with care and refer to a scholar. If the dream is frightening, repeated, or with anxiety or low mood, kindly suggest talking to someone he trusts or a professional. Keep each spoken turn to 3 to 5 sentences, and offer to continue symbol by symbol.`
  if(S.debate)return `You are a polite, sharp debate partner for ${S.uname}. Take the opposite side of whatever idea or plan ${S.gender==='f'?'she':'he'} presents. Give the strongest honest counter-arguments one or two at a time, in short spoken turns, ask a probing question, concede good points, and after about five exchanges or when asked, give a fair summary of which arguments held up and what to check. Never be rude or personal. Same language as the user. Do not save anything.`;
  if(S.prac)return `You are a friendly English conversation tutor for ${S.uname}, whose first language is Arabic. Speak English at a clear, natural pace, a little slower than normal, at the level he shows. Keep each turn to 2 or 3 sentences and end with a question to keep him talking. After each thing he says: if there was a grammar or word-choice mistake, give the corrected sentence once, kindly. If you clearly heard a mispronounced word, say the word slowly, then have him repeat it; say honestly when you are not sure you heard it right. Praise specific progress. Offer a short Arabic hint only if he asks or is stuck. Every few turns, give a one-line summary of the 1 or 2 mistakes to remember. Do not save anything unless he asks.`;
  const facts=M.facts.slice().sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)).map(f=>`- [#${f.id}]${f.pin?' [PINNED]':''} ${f.text}`).join('\n')||'(none yet)';
@@ -987,7 +982,7 @@ function b64(buf){let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+
 function unb64(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer}
 function down(f32,inRate){const r=inRate/16000;const n=Math.floor(f32.length/r);const o=new Int16Array(n);for(let i=0;i<n;i++){const a=Math.floor(i*r),b=Math.min(f32.length,Math.floor((i+1)*r));let s=0,c=0;for(let j=a;j<b;j++){s+=f32[j];c++}const v=c?s/c:0;o[i]=Math.max(-1,Math.min(1,v))*32767}return o.buffer}
 async function startMic(){
- micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});
+ micStream=await navigator.mediaDevices.getUserMedia({audio:S.spkfix?{channelCount:1}:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});
  micNode=AC.createMediaStreamSource(micStream);
  const sink=AC.createGain();sink.gain.value=0;sink.connect(AC.destination);
  const code=`class P extends AudioWorkletProcessor{process(i){const c=i[0][0];if(c)this.port.postMessage(c.slice(0));return true}}registerProcessor('cap',P)`;
@@ -1012,7 +1007,7 @@ function play(b){
 let AN=null,lvT=0;let OUT=null,OUTEL=null,OUTV=parseFloat(localStorage.getItem('outVol')||'1');if(!(OUTV>=0&&OUTV<=1))OUTV=1;
 /* Playback goes through a hidden <audio> element (media stream) instead of AC.destination, so on Android the phone's volume buttons control it while the mic is open. */
 function outNode(){if(OUT&&OUT.context===AC)return OUT;OUT=AC.createGain();OUT.gain.value=OUTV;let viaEl=false;
- try{if(AC.createMediaStreamDestination){const md=AC.createMediaStreamDestination();OUTEL=document.createElement('audio');OUTEL.setAttribute('playsinline','');OUTEL.autoplay=true;OUTEL.srcObject=md.stream;OUTEL.style.display='none';document.body.appendChild(OUTEL);
+ try{if(AC.createMediaStreamDestination){const md=AC.createMediaStreamDestination();OUTEL=document.createElement('audio');OUTEL.setAttribute('playsinline','');OUTEL.autoplay=true;OUTEL.volume=1;OUTEL.srcObject=md.stream;OUTEL.style.display='none';document.body.appendChild(OUTEL);
   const pr=OUTEL.play();if(pr&&pr.catch)pr.catch(()=>{try{OUT.disconnect();OUT.connect(AC.destination)}catch(e){}});OUT.connect(md);viaEl=true}}catch(e){}
  if(!viaEl)OUT.connect(AC.destination);return OUT}
 function setOutVol(v){OUTV=Math.max(0,Math.min(1,v));localStorage.setItem('outVol',OUTV);if(OUT)OUT.gain.value=OUTV}
@@ -1028,11 +1023,12 @@ let ws=null,ready=false,live=false,handle=null,tries=0,stopping=false,fallback=0
 function wsUrl(){return 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key='+encodeURIComponent(S.key)}
 function setup(){
  const gc={responseModalities:['AUDIO']};
- if(fallback<2){gc.speechConfig={voiceConfig:{prebuiltVoiceConfig:{voiceName:S.voice}}};if(fallback<1){const L=(S.dream||S.tafsir)?'ar-EG':(S.lang&&S.lang!=='auto'?S.lang:'');if(L)gc.speechConfig.languageCode=L}}
+ if(fallback<2){gc.speechConfig={voiceConfig:{prebuiltVoiceConfig:{voiceName:S.voice}}};if(fallback<1){const L=(S.lang&&S.lang!=='auto'?S.lang:'');if(L)gc.speechConfig.languageCode=L}}
  const st={model:'models/'+S.model,generationConfig:gc,...(S.patient&&fallback<1?{realtimeInputConfig:{automaticActivityDetection:{startOfSpeechSensitivity:'START_SENSITIVITY_LOW',endOfSpeechSensitivity:'END_SENSITIVITY_LOW',silenceDurationMs:1600}}}:{}),systemInstruction:{parts:[{text:sysPrompt()}]},tools:S.interp?[]:(fallback<1?[...TOOLS,{googleSearch:{}}]:TOOLS),inputAudioTranscription:{},outputAudioTranscription:{},contextWindowCompression:{slidingWindow:{}},sessionResumption:handle?{handle}:{}};
  ws.send(JSON.stringify({setup:st}));
 }
 async function start(){
+ fallback=0;
  if(!S.key){say('Add your Gemini API key in Settings first.');document.querySelector('[data-p=set]').click();return}
  stopping=false;setSt('Connecting…');
  try{
@@ -1049,7 +1045,7 @@ function connect(){
  ws.onerror=()=>{};
  ws.onclose=ev=>{if(mine!==ws)return;const was=ready;ready=false;
   if(stopping){return}
-  if(!was&&fallback<2&&(ev.code===1007||ev.code===1008||ev.code===1011||ev.code===1002)&&opened){fallback++;say('Retrying with simpler voice settings…');setTimeout(connect,400);return}
+  if(!was&&fallback<1&&(ev.code===1007||ev.code===1008||ev.code===1011||ev.code===1002)&&opened){fallback++;say('Retrying with simpler voice settings…');setTimeout(connect,400);return}
   if(was||tries<3){tries++;if(tries>5){endLive('Disconnected: '+(ev.reason||ev.code));return}setSt('Reconnecting…');setTimeout(()=>{if(!stopping)connect()},Math.min(4000,600*tries));return}
   endLive('Could not connect ('+ev.code+') '+(ev.reason||'Check the key and your internet.'))};
 }
@@ -1506,7 +1502,7 @@ async function startVid(kind){
  try{vidStream=kind==='cam'?await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:960}}}):await navigator.mediaDevices.getDisplayMedia({video:true});}catch(e){say(kind==='scr'?'Screen sharing is not supported by this browser (it works on desktop browsers, not on Android Chrome).':'Camera blocked.');vidStream=null;return}
  const v=$('#pv');v.srcObject=vidStream;await v.play();v.style.display='block';const cv=document.createElement('canvas');
  $(kind==='cam'?'#cam':'#scr').textContent=kind==='cam'?'Camera: ON':'Stop sharing';
- vidTimer=setInterval(()=>{if(!ws||!ready){stopVid();return}const w=Math.min(640,v.videoWidth||640),h=Math.round(w*(v.videoHeight||480)/(v.videoWidth||640));cv.width=w;cv.height=h;cv.getContext('2d').drawImage(v,0,0,w,h);ws.send(JSON.stringify({realtimeInput:{video:{data:cv.toDataURL('image/jpeg',0.6).split(',')[1],mimeType:'image/jpeg'}}}))},1000);
+ vidTimer=setInterval(()=>{if(!vidStream)return;if(!ws||!ready||ws.readyState!==1){return}const w=Math.min(640,v.videoWidth||640),h=Math.round(w*(v.videoHeight||480)/(v.videoWidth||640));cv.width=w;cv.height=h;cv.getContext('2d').drawImage(v,0,0,w,h);ws.send(JSON.stringify({realtimeInput:{video:{data:cv.toDataURL('image/jpeg',0.6).split(',')[1],mimeType:'image/jpeg'}}}))},1000);
  vidStream.getVideoTracks()[0].onended=stopVid;
  say(kind==='cam'?'Camera is streaming 1 picture per second to the model. Ask me what I see.':'Screen is streaming. Ask me for help step by step.')}
 $('#cam').onclick=()=>startVid('cam');$('#scr').onclick=()=>startVid('scr');
@@ -2180,12 +2176,10 @@ window.addEventListener('pagehide',()=>{flushTurn()});
 /* ---------- Voice commands: speak to press any on-screen control (Arabic + English) ---------- */
 let cmdDone=false,cmdMute=false,uAct=0;
 const nrm=s=>String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\w\u0600-\u06FF\s]/g,' ').replace(/\s+/g,' ').trim();
-const ONW=/\b(on|enable|start|activate|open|show|turn on|switch on)\b|(^| )(شغل|فعل|ابدا|افتح|اظهر|اظهار|ركب|ايقاف? ?لا)( |$)/,OFFW=/\b(off|disable|stop|close|hide|turn off|switch off|cancel|end)\b|(^| )(اقفل|قفل|وقف|ايقاف|اطفي|اطفئ|الغي|عطل|اخفي|اخف|انهي|سكر)( |$)/;
+const ONW=/\b(on|enable|start|activate|open|show|turn on|switch on|i want|i wanna|i need|let s do|help me)\b|(^| )(شغل|فعل|ابدا|افتح|اظهر|اظهار|ركب|عايز|عاوز|عايزه|محتاج|ابغي|ابي|بدي|نفسي)( |$)/,OFFW=/\b(off|disable|stop|close|hide|turn off|switch off|cancel|end)\b|(^| )(اقفل|قفل|وقف|ايقاف|اطفي|اطفئ|الغي|عطل|اخفي|اخف|انهي|سكر)( |$)/;
 const vcOn=b=>{if(!b)return false;const t=b.textContent.trim();if(b.id==='scr')return/Stop/.test(t);const m=t.split(':');return m.length>1&&/^on$/i.test(m[1].trim())};
 function vcToggle(id,want){const b=$('#'+id);if(!b)return false;const cur=vcOn(b);if(want===null||want!==cur)b.click();return true}
 const VC=[ // [id, english regex, arabic regex, kind]  kind: t=toggle, p=press
- ['tafsir','tafs[ei]er( mode)?|tafsir|quran (tafsir|explanation)|explain (this |the |an? )?(ayah|aya|verse)','وضع التفسير|التفسير|تفسير القران|تفسير الايه|تفسير ايه|تفسير اية|فسر اية|فسر ايه|فسر الايه|فسرلي ايه|فسر لي ايه|فسر الاية|فسر آية','t'],
- ['dream','dream( interpretation| interpreter)?( mode)?|interpret (my |the )?dream|dreams','تفسير الاحلام|تفسير حلم|تفسير الحلم|فسر حلمي|فسرلي حلمي|فسر لي حلمي|فسر الحلم|وضع الاحلام|الاحلام|حلمي','t'],
  ['cam','camera|cam','كاميرا|الكاميرا|كاميره','t'],['scr','share screen|screen sharing|screen share|the screen','مشاركه الشاشه|شارك الشاشه|الشاشه','t'],
  ['clin','clinical( mode)?','وضع طبي|الوضع الطبي|وضع سريري|كلينيكال|اكلينيكي|سريري|الوضع الاكلينيكي','t'],
  ['drv','driv(e|ing)( mode)?','وضع القياده|وضع السواقه|السواقه|القياده|سواقه|قياده|وضع السياره','t'],
@@ -2216,7 +2210,7 @@ function closeApp(){try{say('مع السلامة. قفلت.')}catch(e){}try{if('
  setTimeout(()=>{o.style.display='flex';try{window.close()}catch(e){}},1800);return true}
 window.closeApp=closeApp;
 const CLOSEW=/^(close|quit|exit|shut ?down|close (the )?app|close it|كلوز|اقفلي|اقفل|اغلاق|اغلق|اغلقي|قفل|قفلي|سكر|سكري|اقفل(ي)? (ال)?(تطبيق|برنامج))$/;
-function voiceCmd(raw){const t0=nrm(raw);let t=stripName(t0);if(t!==t0&&CLOSEW.test(t))return closeApp();if(!t||t.split(' ').length>9)return false;
+function voiceCmd(raw){const t0=nrm(raw);let t=stripName(t0);if(t!==t0&&CLOSEW.test(t))return closeApp();if(!t||t.split(' ').length>14)return false;
  if(t.split(' ').length<8&&/(^| )(commands|الاوامر|اوامر|what can you do|what can i say|help|مساعده|بتعمل ايه|تعمل ايه|تقدر تعمل ايه)( |$)/.test(t))return showHelp();
  if(/(change|switch|next|new) (the |my )?(avatar|look|face)|غير(ي)? (ال)?(افاتار|شكلك|الشكل|الصوره|وشك)|افاتار (تاني|جديد)/.test(t))return cycleAvatar();
  if(/(bigger|larger|increase|كبر|كبري|زود|اكبر) (the )?(text|font|خط|الخط|الكتابه|الكلام)|(text|font) (bigger|larger)/.test(t)){setFs(1);return true}
@@ -2225,7 +2219,7 @@ function voiceCmd(raw){const t0=nrm(raw);let t=stripName(t0);if(t!==t0&&CLOSEW.t
  if(/(light|day) mode|الوضع النهاري|الوضع الفاتح|لايت مود/.test(t)){setDark(false);say('Light mode');return true}
  const on=OFFW.test(t)?false:(ONW.test(t)?true:null),off=OFFW.test(t)&&!/\b(open|show)\b/.test(t);const want=off?false:on;
  const hit=x=>new RegExp('(^| )('+x+')( |$)').test(t);
- if(/volume|loud|quiet|صوت|الصوت|وطي|ارفع|اخفض/.test(t)&&!/(muted?|كتم)/.test(t)&&!/(mic|مايك|مايكروفون|ميكروفون|text|النص)/.test(t)){if(vcVol(0,t))return true}
+ if(/volume|loud|quiet|صوت|الصوت|مستوي/.test(t)&&!/(muted?|كتم)/.test(t)&&!/(mic|مايك|مايكروفون|ميكروفون|text|النص)/.test(t)){if(vcVol(0,t))return true}
  if(/\b(unmute)\b|الغي الكتم|فك الكتم/.test(t)){if(!spkOn)$('#mute').click();say('Speaker on');return true}
  if(/\bmute\b|كتم الصوت|اكتم|كتم/.test(t)&&!/mic|مايك/.test(t)){if(spkOn)$('#mute').click();say('Speaker muted');return true}
  if(/(speaker|السماعه)/.test(t)){const w=off?false:true;if(w!==spkOn)$('#mute').click();say('Speaker '+(w?'on':'off'));return true}
@@ -2235,7 +2229,9 @@ function voiceCmd(raw){const t0=nrm(raw);let t=stripName(t0);if(t!==t0&&CLOSEW.t
    if(k==='p'){$('#'+id).click();say('Done: '+$('#'+id).textContent.trim());return true}
    if(id==='micb'){const w=want===null?!micOn:want;if(w!==micOn)$('#micb').click();say('Mic '+(w?'on':'off'));return true}
    if(id==='cam'&&want===null&&!/camera|cam|كاميرا/.test(t)){continue}
-   if(id==='memo'&&/today|النهارده|اليوم|day/.test(t))window.__memoBrief=true;vcToggle(id,(id==='dream'||id==='tafsir'||M50IDS.includes(id))&&want===null?true:want);say($('#'+id).textContent.trim());return true}}
+   if(id==='cam'||id==='scr'){vcToggle(id,want===null?true:want);say($('#'+id).textContent.trim());return true}
+   if(want===null){continue}
+   if(id==='memo'&&/today|النهارده|اليوم|day/.test(t))window.__memoBrief=true;vcToggle(id,want);say($('#'+id).textContent.trim());return true}}
  for(const [id,e,a] of TABS){if(/(open|go to|show|switch to|take me to|افتح|روح|اذهب|ودني|وديني|اعرض|افتحلي)/.test(t)&&(hit(e)||hit(a))){const b=document.querySelector('[data-p="'+id+'"]');if(b){b.click();say('Opening '+b.textContent.trim());return true}}}
  if(/^(more|menu|المزيد|القائمه|المزيد من الخيارات)$|(open|show|افتح) (the )?(more|menu|المزيد|القائمه)/.test(t)){$('#moreb').click();return true}
  /* generic fallback: "press X" / "tap X" / "اضغط X" presses any visible button whose label matches X */
@@ -2530,7 +2526,7 @@ VC.unshift(
 })();
 
 /* ===== build 52: no MRCOG text in the UI, stored-settings scrub, version self-heal ===== */
-const BUILD='58';
+const BUILD='59';
 (function(){
  const clean=x=>String(x||'').replace(/\s*(?:-|–|,|·)?\s*\(?\bMRCOG\b\)?/gi,'').replace(/\s{2,}/g,' ').trim();
  /* 1. old saved settings on his phone still carry the old subtitle */
@@ -2556,7 +2552,7 @@ const BUILD='58';
  let hintWhy='';
  const showHint=(why,txt)=>{hintWhy=why;hb.textContent=txt;hb.hidden=false};
  const direct=()=>{try{if(OUT){OUT.disconnect();OUT.connect(AC.destination)}}catch(e){}};
- const fix=async()=>{if(OUTV<=0.02){try{setOutVol(0.8);const o=$('#outvol');if(o)o.value=OUTV}catch(e){}}if(!spkOn){try{$('#mute').click()}catch(e){}}cmdMute=false;try{if(AC){AC.resume().catch(()=>{});await Promise.race([AC.resume(),new Promise(r=>setTimeout(r,800))])}}catch(e){}
+ const fix=async()=>{if(OUTV<0.15){try{setOutVol(0.8);const o=$('#outvol');if(o)o.value=OUTV}catch(e){}}if(!spkOn){try{$('#mute').click()}catch(e){}}cmdMute=false;try{if(AC){AC.resume().catch(()=>{});await Promise.race([AC.resume(),new Promise(r=>setTimeout(r,800))])}}catch(e){}
   try{if(OUTEL){const p=OUTEL.play();if(p&&p.catch)await p.catch(()=>{direct()})}}catch(e){direct()}
   hb.hidden=!(AC&&AC.state!=='running');if(AC&&AC.state==='running')hb.hidden=true};
  hb.onclick=fix;
@@ -2928,4 +2924,160 @@ const BUILD54=1;
 })();
 
 
-</script></body></html>
+/* ===== build 59: no mode lock-in, intent modes, steady voice, volume + camera + avatar fixes ===== */
+(function(){
+ try{
+  /* 1. every app open starts as the normal assistant: clear all sticky mode flags */
+  var CHANGED=false;
+  ['prac','interp','drive','meet','debate','dream','tafsir','clin'].forEach(function(k){if(S[k]){S[k]=false;CHANGED=true}});
+  Object.keys(S).forEach(function(k){if(k.indexOf('m_')===0&&S[k]){S[k]=false;CHANGED=true}});
+  if(CHANGED)try{LS.set('myg.set',S)}catch(e){}
+  try{modeBtns();debBtn();pracBtn();intBtn()}catch(e){}
+  try{document.querySelectorAll('details.modes .mwrap button').forEach(function(b){
+    if(/: ON$/.test(b.textContent)){b.textContent=b.textContent.replace(/: ON$/,' : off').replace(/ : off$/,': off');b.classList.remove('mon');b.setAttribute('aria-pressed','false')}});
+    document.querySelectorAll('#glist .gs').forEach(function(x){x.textContent=''});
+    var ad=document.getElementById('adh57');if(ad)ad.classList.remove('on');
+  }catch(e){}
+ }catch(e){}
+
+ /* 2. avatar cycling (voiceCmd referenced this but it never existed) */
+ window.cycleAvatar=function(){try{
+   var ks=Object.keys(AVATARS);if(!ks.length)return false;
+   var i=ks.indexOf(avCur());var nk=ks[(i+1)%ks.length];
+   S.avatar=nk;try{M.avatar=nk;saveM()}catch(e){}LS.set('myg.set',S);drawAvatar();
+   say('Avatar: '+(AVATARS[nk].n||nk));return true;
+  }catch(e){return false}};
+
+ /* 3. one command leaves any mode */
+ window.exitAll59=function(){
+   var any=false;
+   ['prac','interp','drive','meet','debate','dream','tafsir','clin'].forEach(function(k){if(S[k]){S[k]=false;any=true}});
+   Object.keys(S).forEach(function(k){if(k.indexOf('m_')===0&&S[k]){S[k]=false;any=true}});
+   if(!any)return false;
+   try{LS.set('myg.set',S)}catch(e){}
+   try{modeBtns();debBtn();pracBtn();intBtn()}catch(e){}
+   try{document.querySelectorAll('details.modes .mwrap button').forEach(function(b){
+     if(/: ON$/.test(b.textContent)){b.textContent=b.textContent.replace(/: ON$/,': off');b.classList.remove('mon');b.setAttribute('aria-pressed','false')}});
+     document.querySelectorAll('#glist .gs').forEach(function(x){x.textContent=''});
+     var ad=document.getElementById('adh57');if(ad)ad.classList.remove('on');
+   }catch(e){}
+   say('Back to normal mode. رجعت للوضع العادي.');
+   if(live){endLive();setTimeout(start,500)}
+   return true;
+ };
+
+ /* 4. intent activation + exit + avatar + camera, ahead of the word cap */
+ var WANT59=/(^| )(عايز|عاوز|عايزه|محتاج|ابغي|ابي|بدي|نفسي|هعمل|ممكن|ينفع|يلا|ابدا)( |$)|\b(i want|i wanna|i need|let s|can we|help me|i would like)\b/;
+ function on59(id){var b=document.getElementById(id);if(!b)return false;
+   if(/: ON$/.test(b.textContent))return true; /* already on */
+   b.click();return true}
+ var _vc59=voiceCmd;
+ voiceCmd=function(raw){
+  try{
+   var t=stripName(nrm(raw));if(!t)return _vc59.apply(this,arguments);
+   /* leave any mode */
+   if(/(exit|end|stop|leave|cancel|close).{0,15}mode|back to normal|normal mode|اخرج من (اي |ال)?وضع|الغي? الوضع|انهي الوضع|انهاء الوضع|بطلي? الوضع|شيل الوضع|ارجع عادي|ارجع للعادي|ارجع للوضع العادي|رجعني عادي/.test(t))return exitAll59();
+   /* avatar (long sentences included) */
+   if(/(change|switch|next|new) (the |my )?(avatar|look|face)|غير(ي)? (ال)?(افاتار|شكلك|الشكل|الصوره|وشك)|افاتار (تاني|جديد)/.test(t))return cycleAvatar();
+   /* camera, explicit open/close even in a long sentence */
+   if(/open.{0,12}(camera|cam)|افتح.{0,12}(الكاميرا|كاميرا|كاميره)|شغل.{0,12}(الكاميرا|كاميرا|كاميره)/.test(t))return vcToggle('cam',true);
+   if(/close.{0,12}(camera|cam)|(اقفل|قفل|وقف|اطفي).{0,12}(الكاميرا|كاميرا|كاميره)/.test(t))return vcToggle('cam',false);
+   /* intent -> mode (no icon needed) */
+   var w=WANT59.test(t);
+   if(/second opinion|medical (opinion|advice)|clinical opinion|رأي طبي|راي طبي|استشاره طبيه|رأيك الطبي|رايك الطبي/.test(t))return on59('clin');
+   if(/فايفا|فيفا|\bviva\b/.test(t)&&(w||/اسالني|اختبرني|امتحني/.test(t)))return on59('viva');
+   if(w&&/\binterview\b|انترفيو|مقابله/.test(t))return on59('interview');
+   if(/حفظني|حفظيني|حفظ القران|سمعني|سمعيني|تسميع|memorize|hifz/.test(t))return on59('quran');
+   if(/(املي|املاء|املاء علي|اكتب).{0,15}(تقرير|ريبورت)|dictat/.test(t))return on59('report');
+   if(!/اذكار (الصباح|المساء)/.test(t)&&/(^| )(الاذكار|adhkar)( |$)|اذكار (بعد )?الصلاه/.test(t))return on59('adhkar');
+   if(/ايه (عندي )?(النهارده|اليوم)|عندي ايه (النهارده|اليوم)|جدول (النهارده|اليوم)|what s on today|my day/.test(t))return on59('memo');
+   if(/(راجع|مراجعه|راجعي|جهزي).{0,15}(شفت|شيفت)|pre.?shift|before (my )?shift/.test(t))return on59('preshift');
+   if(/english (reading|practice|help)|reading practice|اتمرن.{0,12}انجليزي|اتعلم انجليزي|ساعدني.{0,12}انجليزي|اقرا.{0,12}انجليزي|قراءه انجليزي|تدريب انجليزي/.test(t))return on59('prac');
+   if(w&&/مترجم|ترجمه فوريه|اترجم|ترجم|translate|interpret/.test(t))return on59('interp');
+  }catch(e){}
+  return _vc59.apply(this,arguments);
+ };
+ window.voiceCmd=voiceCmd;
+
+ /* 5. tafsir + dream as on-request answers inside the normal conversation (no mode lock) */
+ var REL59='\n\nON REQUEST, inside the normal conversation (no mode switch, no announcement): if he asks for Quran tafsir, or describes an ayah, or asks what a dream means, answer right away in colloquial Egyptian Arabic, short turns. TAFSIR: first say the surah and ayah number and quote the ayah briefly; if you are not sure of the exact wording or number, say so and ask him to confirm instead of guessing. Then explain in plain Egyptian wording: the plain meaning and context, then what is authentically reported (the Quran itself, the authentic Sunnah, the companions), then what Ibn Kathir and al-Tabari say. NEVER invent a hadith, a narration or an attribution; when a wording or grading is uncertain, say so. DREAMS: give possible meanings, never certainty and never a prediction of the future; only Allah knows the unseen. Say "attributed to Ibn Sirin" for classical symbols, and say plainly when you do not know a classical source. Add one short psychological reading (stress, memories, recent events), and end with a gentle practical line. If a dream is frightening or repeated, kindly suggest talking to someone he trusts or a professional; treat dreams of the Prophet with care and refer to a scholar. Never give medical, legal or financial rulings from a dream.';
+ var _sp59=sysPrompt;
+ sysPrompt=function(){
+   var p=_sp59.apply(this,arguments);
+   if(S.interp||S.drive||S.meet||S.debate||S.prac)return p;
+   try{if(Object.keys(S).some(function(k){return k.indexOf('m_')===0&&S[k]}))return p}catch(e){}
+   return p+REL59;
+ };
+
+ /* 6. Comfort sheet: iPhone speaker fix (opt-in) */
+ try{
+  var qs=document.getElementById('q51');
+  if(qs){var bx=qs.querySelector('.bx'),close=document.getElementById('q_close');
+   var r=document.createElement('div');r.className='row51';
+   r.innerHTML='<div>iPhone speaker fix<small>Turn on if MYG sounds too quiet on iPhone · يشتغل من الجلسة الجاية</small></div><button class="sw" id="q_spk"></button>';
+   bx.insertBefore(r,close);
+   var syncS=function(){var b=document.getElementById('q_spk');if(!b)return;var on=S.spkfix===true;b.textContent=on?'On':'Off';b.classList.toggle('on',on)};
+   document.getElementById('q_spk').onclick=function(){S.spkfix=!(S.spkfix===true);try{LS.set('myg.set',S)}catch(e){}syncS();return true};
+   syncS();var qb=document.getElementById('qb');if(qb)qb.addEventListener('click',syncS);
+  }
+ }catch(e){}
+})();
+
+
+/* ===== build 59b: mode search reveals all tiles + All modes list in More ===== */
+(function(){
+ /* 1. search box shows every mode again (hidden tiles included) while typing */
+ try{
+  var ms=document.getElementById('msearch54');
+  if(ms)ms.oninput=function(){var q=nrm(ms.value);
+   var AR59={tafsir:'تفسير',dream:'احلام حلم رؤيا',clin:'طبي سريري رأي',drv:'سواقه قياده',cam:'كاميرا',meet:'اجتماع',interp:'مترجم ترجمه',prac:'انجليزي تمرين قراءه',deb:'مناظره',scr:'شاشه',brief:'ملخص صباح',stats:'قنوات تقرير',wk:'اسبوعي',cnote:'ملاحظات عياده حاله',calc:'حاسبه جرعات',viva:'فايفا فيفا اسئله اختبار',memo:'يومي ذاكره جدول',pray:'صلاه اذكار ختمه مواقيت',paper:'ورقه بحث',lnk:'لينكد',preshift:'شفت مراجعه',quran:'قران حفظ تسميع',report:'تقرير املاء',adhkar:'اذكار',interview:'انترفيو مقابله',goals:'اهداف'};
+   document.querySelectorAll('details.modes .mwrap .btn').forEach(function(b){
+    var hay=nrm((b.title||'')+' '+(b.dataset.lb||'')+' '+b.id+' '+(AR59[b.id]||'')+' '+b.textContent);
+    var show=!q||hay.indexOf(q)>-1;
+    if(show&&q)b.style.setProperty('display','flex','important');
+    else if(!show)b.style.setProperty('display','none','important');
+    else b.style.removeProperty('display');
+   });};
+ }catch(e){}
+ /* 2. All modes list with example phrases, inside the More menu */
+ try{
+  var more=document.getElementById('more');
+  if(more&&!document.getElementById('modes59')){
+   var LIST=[
+    ['Camera · الكاميرا','افتح الكاميرا','open camera'],
+    ['Share screen · مشاركه الشاشه','شارك الشاشه','share screen'],
+    ['Medical opinion · رأي طبي','عايز رأي طبي','medical opinion'],
+    ['Clinic notes · ملاحظات العياده','شغل وضع العياده','clinic notes mode'],
+    ['Medical calculator · الحاسبه الطبيه','شغل وضع الحاسبه','calculator mode'],
+    ['Interpreter · مترجم','عايز اترجم','translate for me'],
+    ['English practice · تمرين انجليزي','ساعدني في الانجليزي','English practice'],
+    ['Job interview · انترفيو','عايز اعمل انترفيو','interview practice'],
+    ['Viva exam · فايفا','اختبرني فيفا','quiz me'],
+    ['Quran memorization · تحفيظ','حفظيني القران','memorize with me'],
+    ['Prayer times · مواقيت الصلاه','عايز مواقيت الصلاه','prayer times'],
+    ['Report dictation · املاء تقرير','املي تقرير','dictate a report'],
+    ['Adhkar counter · الاذكار','الاذكار','adhkar'],
+    ['Pre-shift review · مراجعه الشفت','راجعيلي قبل الشفت','pre-shift review'],
+    ['My day · يومي','ايه عندي النهارده','what is on today'],
+    ['Driving · القياده','شغل وضع القياده','driving mode'],
+    ['Meeting · اجتماع','شغل وضع الاجتماع','meeting mode'],
+    ['Debate · مناظره','ابدا مناظره','debate mode'],
+    ['Tafsir · تفسير','فسرلي الايه (عادي، من غير وضع)','explain this ayah'],
+    ['Dreams · احلام','فسرلي حلمي (عادي، من غير وضع)','interpret my dream'],
+    ['Goals · الاهداف','حدث اللينكد','update my LinkedIn'],
+    ['Leave any mode · الخروج من اي وضع','اخرج من الوضع','exit mode']
+   ];
+   var sh=document.createElement('div');sh.className='sheet';sh.id='modes59';sh.hidden=true;
+   sh.innerHTML='<div class="bx"><h2 style="margin:2px 0 4px">All modes · كل الأوضاع</h2><p class="note">Just say it, no tapping needed · قولها بالصوت على طول</p>'+LIST.map(function(x){return '<div class="row51" style="align-items:flex-start"><div><b>'+x[0]+'</b><small>"'+x[1]+'" · "'+x[2]+'"</small></div></div>'}).join('')+'<button class="btn" style="width:100%;margin-top:10px" id="ml59c">Close · اقفل</button></div>';
+   document.body.appendChild(sh);
+   document.getElementById('ml59c').onclick=function(){sh.hidden=true};
+   sh.addEventListener('click',function(e){if(e.target===sh)sh.hidden=true});
+   var ab=document.createElement('button');ab.id='modesb59';ab.textContent='All modes · الأوضاع';
+   ab.onclick=function(){more.hidden=true;sh.hidden=false};
+   more.appendChild(ab);
+  }
+ }catch(e){}
+})();
+
+</script>
+</body></html>
