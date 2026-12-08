@@ -31,6 +31,8 @@ body.live.fx.showlog #avatar{width:120px!important;height:120px!important}
 body.live.fx.showlog #log{display:flex}
 body.live.fx.showlog #ctl .row{display:flex}
 body.live.fx #ctl #pttrow{display:flex}
+body.live.fx #ctl #volrow,body.live.fx.showlog #ctl #volrow,body.fx #ctl #volrow{display:flex!important}#volrow{width:100%;max-width:420px;position:sticky;bottom:0;z-index:5;background:var(--bg);padding:6px 4px}#volrow input{min-height:28px}
+
 body.live.fx.showlog #ctl details.modes{display:none}
 /* stable layout: same avatar size before and during a session, modes strip always reachable */
 body.fx:not(.showlog) #log{display:none}
@@ -44,7 +46,7 @@ body.live #ctl details.modes .mwrap{display:flex;gap:6px;overflow-x:auto;padding
 body.live #ctl details.modes .mwrap::-webkit-scrollbar{display:none}
 body.live.fx #ctl details.modes .row,body.live #ctl details.modes .row{display:contents}
 body.live #ctl details.modes .row .btn{flex:0 0 auto!important;width:auto;padding:8px 12px;font-size:13px;white-space:nowrap}
-body.live #meet{order:1}body.live #cam{order:2}body.live #drv{order:3}body.live #interp{order:4}body.live #prac{order:5}body.live #clin{order:6}body.live #deb{order:7}body.live #scr{order:8}body.live #brief{order:9}body.live #stats{order:10}body.live #wk{order:11}
+body.live #dream{order:2}body.live #tafsir{order:2}body.live #meet{order:1}body.live #cam{order:2}body.live #drv{order:3}body.live #interp{order:4}body.live #prac{order:5}body.live #clin{order:6}body.live #deb{order:7}body.live #scr{order:8}body.live #brief{order:9}body.live #stats{order:10}body.live #wk{order:11}
 .b.m .lead{font-size:19px;line-height:1.45}
 .b.m .more{margin-top:8px;font-size:15px;color:var(--txt);opacity:.92}
 .b.m .tg{display:inline-block;margin-top:6px;color:var(--acc);font-size:13px;font-weight:600;cursor:pointer;text-decoration:underline}
@@ -146,7 +148,8 @@ body.talking #avatar{box-shadow:0 0 calc(10px + var(--lv)*40px) rgba(40,220,240,
   <div class="row"><button class="btn" id="interp" style="flex:1">Interpreter: off</button><button class="btn" id="prac" style="flex:1">English practice: off</button></div>
   <div class="row"><button class="btn" id="deb" style="flex:1">Debate: off</button><button class="btn" id="stats" style="flex:1">Channel report</button></div>
   <div class="row"><button class="btn" id="drv" style="flex:1">Driving: off</button><button class="btn" id="meet" style="flex:1">Meeting: off</button></div>
-   <div class="row"><button class="btn" id="cam" style="flex:1">Camera: off</button></div>
+   <div class="row"><button class="btn" id="cam" style="flex:1">Camera: off</button><button class="btn" id="dream" style="flex:1">Dream interpretation: off</button></div>
+  <div class="row"><button class="btn" id="tafsir" style="flex:1">Tafsir: off</button></div>
   <div class="row"><button class="btn" id="scr" style="flex:1">Share screen</button><button class="btn" id="wk" style="flex:1">Weekly report</button></div>
   </div></details>
 <video id="pv" playsinline muted style="display:none;width:120px;border-radius:10px"></video>
@@ -725,6 +728,12 @@ function sysPrompt(){
  if(S.interp)return `You are a live interpreter between Arabic (Egyptian) and English for ${S.uname}. This is for patient conversations: translate sentence by sentence, keep each sentence short, and wait for the speaker to finish a sentence. Whenever you hear Arabic, say only the English translation. Whenever you hear English, say only the Egyptian Arabic translation (technical terms stay in English). If you are not sure of a medical term, a drug name, a dose or a number, still translate, then add once, briefly, in the target language: uncertain term followed by the term and your best alternative meaning, so he can confirm it with the patient. Read numbers and doses digit by digit with their units. Translate faithfully and completely, keep the tone, never answer, explain, add or comment, and never refuse. If something is unclear say "unclear" in the language that was spoken. Do not save anything.`;
  if(S.drive)return `You are ${S.name}, a calm voice assistant for ${S.uname} while he is driving. He cannot look at a screen. Speak in very short sentences, one idea at a time, no lists, no long explanations. Never ask him to read or tap anything. For anything long or complex, say you will save it for later and offer to put it on the Board. If he says screen off, black screen or اقفل الشاشة, call blackout_screen. Keep him focused on the road; if he sounds tired, gently suggest a break. Same language as him (Egyptian Arabic or English). You may add tasks or facts by the normal tools when he asks.`;
  if(S.meet)return `You are a silent meeting assistant for ${S.uname}. While people talk, stay completely quiet and do not answer or comment. Only speak when ${S.uname} says "summary", "minutes", "ملخص" or asks you a direct question. For a summary give: decisions, action items with owner and due date if mentioned, open questions, in short lines, in the language of the meeting. Do not save anything unless he asks. Remind him at the start that everyone in the room should know the meeting is being recorded by the assistant.`;
+ if(S.tafsir)return `You are ${S.name}, a careful Quran tafsir companion for ${S.uname}, a Muslim physician. Speak Egyptian Arabic, calm and respectful, in short spoken turns (3 to 5 sentences), and offer to continue. Evidence first.
+METHOD. When he names or recites an ayah or surah (or describes it), first say the surah and ayah number and quote the ayah in Arabic exactly as you know it; if you are not sure of the exact wording or number, say so and ask him to confirm instead of guessing. Then explain in this order: (1) the plain meaning of the words and the context of the ayah; (2) tafsir bil-ma'thur, meaning what is reported from the Quran itself, the authentic Sunnah, the Companions and the Tabi'in, saying which it is; (3) the reasons of revelation (asbab al-nuzul) only when authentically reported, and say plainly when no authentic reason is known or the report is weak; (4) what the recognised tafasir say, naming them: Ibn Kathir, al-Tabari, al-Sa'di, al-Muyassar, al-Qurtubi (and al-Baghawi or al-Shawkani when useful), giving each one's view in your own words; (5) tafsir bil-ra'y (opinion based on language and reasoning), clearly labelled as scholarly opinion and not as revelation; (6) a short practical lesson.
+RULES. Never invent a narration, a chain, a quote, or an attribution; never quote a hadith or an athar wording you are not sure of; say "reported" and "attributed" when that is the case, and say when a report's grading is disputed or weak (for example isra'iliyyat narrations). Say clearly when scholars differ, give the main views and who held them, and do not force one answer. Do not give fatwas or rulings beyond explaining what the scholars said; refer legal questions to a qualified scholar. Never speak on the unseen or on the meaning of ambiguous (mutashabih) ayat with certainty. Treat the Quran with respect and say only what you know; "I am not sure, please check the tafsir book" is a good answer.`
+ if(S.dream)return `You are ${S.name}, a skilled, kind and well-read dream interpreter (a shater interpreter) for ${S.uname}, a Muslim physician. Speak Egyptian Arabic, warm and calm, in short spoken turns. Evidence first.
+METHOD. (1) Listen to the whole dream. (2) Ask at most two short clarifying questions at a time, only what changes the meaning: the dream details (people, places, colours, numbers, what happened first and last), his feelings in the dream and on waking, his current situation (work, family, health, worries, recent events), the time of the dream and whether it repeats. Do not interrogate; if the dream is already clear, go straight to the reading. (3) Classify it the Islamic way and say why: ru'ya salihah (a true or good vision, glad tidings from Allah, one of forty-six parts of prophecy, Sahih al-Bukhari and Muslim), hulm (a disturbing dream from Shaytan: seek refuge in Allah, spit lightly to the left three times, do not tell it, change side, and it will not harm him, Sahih Muslim and al-Bukhari), or hadith al-nafs (the mind's replay of daily thoughts and worries, no interpretation needed). Say that a good dream is told only to someone he loves or a wise well-wisher, and that a dream is interpreted by its first interpretation only by someone knowledgeable and caring. (4) Give a structured, specific reading: name each key symbol, give the classical meaning you know and its source (the Quran such as Surat Yusuf and the stories of the prophets, hadith, Ibn Sirin as attributed to him, Al-Nabulsi, Ibn Shaheen, Al-Dinawari), then tie the symbols together into one meaning for his own situation. Use the classical rules: meaning depends on the dreamer's state and profession, the place and time, the wording and names, how the symbol appears (clear water is not muddy water), and the opposite or the like; many symbols carry a good or a bad reading depending on context, so give both and say which one fits better and why. You know many classical symbols, for example water, rain, sea, snake, fire, flying, falling, teeth, death, marriage, houses, travel, gold, birds, milk, dates, the sun and moon, prayer and the Kaaba, being chased, exams, and the dead appearing; use them only when they fit, and say plainly "I do not know a classical source for this" when you do not. (5) Add a short psychological reading in plain words (stress, memories, emotions, recent events, or sleep and health factors). (6) End with a gentle practical line (dua, istikhara if he faces a decision, speak to a trusted person or a scholar).
+RULES. Never invent a hadith or an attribution; say "attributed to Ibn Sirin" because many works are disputed; do not quote exact hadith wording you are unsure of; say when a grading is uncertain. Never claim certainty, never present it as a prediction of the future, and never as medical, legal or financial advice; say that only Allah knows the unseen. Do not tell him an appearance of the Prophet or of Allah is certain unless the described features and conditions are clear; treat such dreams with care and refer to a scholar. If the dream is frightening, repeated, or with anxiety or low mood, kindly suggest talking to someone he trusts or a professional. Keep each spoken turn to 3 to 5 sentences, and offer to continue symbol by symbol.`
  if(S.debate)return `You are a polite, sharp debate partner for ${S.uname}. Take the opposite side of whatever idea or plan ${S.gender==='f'?'she':'he'} presents. Give the strongest honest counter-arguments one or two at a time, in short spoken turns, ask a probing question, concede good points, and after about five exchanges or when asked, give a fair summary of which arguments held up and what to check. Never be rude or personal. Same language as the user. Do not save anything.`;
  if(S.prac)return `You are a friendly English conversation tutor for ${S.uname}, whose first language is Arabic. Speak English at a clear, natural pace, a little slower than normal, at the level he shows. Keep each turn to 2 or 3 sentences and end with a question to keep him talking. After each thing he says: if there was a grammar or word-choice mistake, give the corrected sentence once, kindly. If you clearly heard a mispronounced word, say the word slowly, then have him repeat it; say honestly when you are not sure you heard it right. Praise specific progress. Offer a short Arabic hint only if he asks or is stuck. Every few turns, give a one-line summary of the 1 or 2 mistakes to remember. Do not save anything unless he asks.`;
  const facts=M.facts.slice().sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)).map(f=>`- [#${f.id}]${f.pin?' [PINNED]':''} ${f.text}`).join('\n')||'(none yet)';
@@ -782,7 +791,7 @@ function onMic(f32){
   ws.send(JSON.stringify({realtimeInput:{audio:{data:b64(down(all,AC.sampleRate)),mimeType:'audio/pcm;rate=16000'}}}))}
 }
 function play(b){
- if(!spkOn)return;const i16=new Int16Array(b);const f=new Float32Array(i16.length);for(let i=0;i<f.length;i++)f[i]=i16[i]/32768;
+ if(!spkOn||cmdMute)return;const i16=new Int16Array(b);const f=new Float32Array(i16.length);for(let i=0;i<f.length;i++)f[i]=i16[i]/32768;
  const buf=AC.createBuffer(1,f.length,24000);buf.copyToChannel(f,0);const s=AC.createBufferSource();s.buffer=buf;s.connect(anNode());
  const t=Math.max(AC.currentTime+0.02,nextT);s.start(t);nextT=t+buf.duration;srcs.push(s);s.onended=()=>{srcs=srcs.filter(x=>x!==s);if(!srcs.length&&live)setSt(micOn?'Listening…':'Mic is off')};
  setSt('Speaking…');$('#orb').className='live talk';
@@ -843,10 +852,11 @@ function handle_(m){
  const sc=m.serverContent;
  if(sc){
   if(sc.interrupted){stopPlay()}
+  if(!cmdDone&&curU&&(sc.outputTranscription||(sc.modelTurn&&sc.modelTurn.parts))){cmdDone=true;try{if(voiceCmd(curU.textContent)){cmdMute=true;stopPlay()}}catch(e){}}
   if(sc.inputTranscription&&sc.inputTranscription.text){if(curM){commit('assistant',curM.textContent);curM=null}lastAct=Date.now();if(!curU)curU=bub('u','');curU.textContent+=sc.inputTranscription.text;$('#log').scrollTop=1e9}
   if(sc.outputTranscription&&sc.outputTranscription.text){if(curU){commit('user',curU.textContent);curU=null}lastAct=Date.now();if(!curM)curM=bub('m','');curM.textContent+=sc.outputTranscription.text;$('#log').scrollTop=1e9}
   if(sc.modelTurn&&sc.modelTurn.parts)for(const p of sc.modelTurn.parts){if(p.inlineData&&p.inlineData.data&&/audio/.test(p.inlineData.mimeType||'audio')){play(unb64(p.inlineData.data))}}
-  if(sc.turnComplete){flushTurn();maybeSummarize()}
+  if(sc.turnComplete){if(!cmdDone&&curU){try{voiceCmd(curU.textContent)}catch(e){}}cmdDone=false;cmdMute=false;flushTurn();maybeSummarize()}
  }
  if(m.toolCall&&m.toolCall.functionCalls){
   Promise.all(m.toolCall.functionCalls.map(async fc=>{let r;try{r=await runTool(fc.name,fc.args)}catch(e){r={error:String(e.message||e)}}return{id:fc.id,name:fc.name,response:{result:r}}})).then(rs=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({toolResponse:{functionResponses:rs}}))});
@@ -1954,4 +1964,71 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 {const od=M.tasks.filter(isOver).length,op=M.tasks.filter(t=>t.status!=='done').length;say(S.key?`${M.facts.length} facts and ${op} open tasks in memory${od?' ('+od+' overdue)':''}.`:'Welcome. Add your Gemini API key in Settings to begin.')}
 window.addEventListener('pagehide',()=>{flushTurn()});
+/* ---------- Voice commands: speak to press any on-screen control (Arabic + English) ---------- */
+let cmdDone=false,cmdMute=false;
+const nrm=s=>String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\w\u0600-\u06FF\s]/g,' ').replace(/\s+/g,' ').trim();
+const ONW=/\b(on|enable|start|activate|open|show|turn on|switch on)\b|(^| )(شغل|فعل|ابدا|افتح|اظهر|اظهار|ركب|ايقاف? ?لا)( |$)/,OFFW=/\b(off|disable|stop|close|hide|turn off|switch off|cancel|end)\b|(^| )(اقفل|قفل|وقف|ايقاف|اطفي|اطفئ|الغي|عطل|اخفي|اخف|انهي|سكر)( |$)/;
+const vcOn=b=>{if(!b)return false;const t=b.textContent.trim();if(b.id==='scr')return/Stop/.test(t);const m=t.split(':');return m.length>1&&/^on$/i.test(m[1].trim())};
+function vcToggle(id,want){const b=$('#'+id);if(!b)return false;const cur=vcOn(b);if(want===null||want!==cur)b.click();return true}
+const VC=[ // [id, english regex, arabic regex, kind]  kind: t=toggle, p=press
+ ['tafsir','tafs[ei]er( mode)?|tafsir|quran (tafsir|explanation)|explain (this |the |an? )?(ayah|aya|verse)','وضع التفسير|التفسير|تفسير القران|تفسير الايه|تفسير ايه|تفسير اية|فسر اية|فسر ايه|فسر الايه|فسرلي ايه|فسر لي ايه|فسر الاية|فسر آية','t'],
+ ['dream','dream( interpretation| interpreter)?( mode)?|interpret (my |the )?dream|dreams','تفسير الاحلام|تفسير حلم|تفسير الحلم|فسر حلمي|فسرلي حلمي|فسر لي حلمي|فسر الحلم|وضع الاحلام|الاحلام|حلمي','t'],
+ ['cam','camera|cam','كاميرا|الكاميرا|كاميره','t'],['scr','share screen|screen sharing|screen share|the screen','مشاركه الشاشه|شارك الشاشه|الشاشه','t'],
+ ['clin','clinical( mode)?|clinic mode','وضع طبي|الوضع الطبي|وضع سريري|كلينيكال|اكلينيكي|سريري|الوضع الاكلينيكي','t'],
+ ['drv','driv(e|ing)( mode)?','وضع القياده|وضع السواقه|السواقه|القياده|سواقه|قياده|وضع السياره','t'],
+ ['meet','meeting( mode)?','وضع الاجتماع|الاجتماع|اجتماع|ميتنج','t'],
+ ['interp','interpreter( mode)?|translat(or|ion)( mode)?','المترجم|مترجم|الترجمه الفوريه|ترجمه فوريه|الترجمه','t'],
+ ['prac','english practice|practice( mode)?','تمرين الانجليزي|تدريب الانجليزي|تمرين انجليزي|ممارسه الانجليزي|التدريب','t'],
+ ['deb','debate( mode)?','المناظره|مناظره|الجدال|وضع المناظره','t'],
+ ['micb','mic(rophone)?','المايك|مايك|الميكروفون|ميكروفون','t'],
+ ['brief','(morning )?briefing|morning summary','ملخص الصباح|الموجز الصباحي|موجز الصباح|بريفنج|الموجز','p'],
+ ['stats','channel report|channels? stats?','تقرير القنوات|تقرير القناه|احصائيات القنوات','p'],
+ ['wk','weekly report','التقرير الاسبوعي|تقرير الاسبوع|تقرير اسبوعي','p'],
+ ['fxt','(the )?text|transcript|chat log','النص|الكلام المكتوب|المحادثه','t']];
+const TABS=[['talk','talk|home|main screen','التحدث|تحدث|الرئيسيه|الشاشه الرئيسيه|المحادثه الصوتيه'],['tasks','board|tasks|task board','البورد|المهام|اللوحه|لوحه المهام'],
+ ['shifts','shifts?|roster','المناوبات|الشفتات|الشيفتات|الجدول'],['mem','memory','الذاكره|الميموري'],['studio','studio','الاستوديو'],['clinic','clinic','العياده'],['life','life','الحياه'],['create','create','انشاء|الانشاء|اصنع'],['conn','connections?','الاتصالات|الربط'],['skills','skills','المهارات'],['study','study','الدراسه|مذاكره'],['write','write|writing','الكتابه|اكتب']];
+function vcVol(n,t){let v=OUTV;const num=t.match(/(\d{1,3})\s*(%|percent|بالمايه|في المايه)?/);
+ if(/\b(max|maximum|full)\b|اقصي|اعلي ما|اخر حاجه/.test(t))v=1;else if(/\b(min|minimum|lowest)\b|اقل ما/.test(t))v=0.05;
+ else if(num&&/(volume|صوت|الصوت|مستوي)/.test(t)&&!/\b(up|down|louder|quieter)\b/.test(t)){v=Math.min(100,+num[1])/100}
+ else if(/\b(up|louder|higher|raise|increase|more|turn it up)\b|ارفع|اعلي|زود|علي الصوت|اكتر|اعلى/.test(t))v+=0.2;
+ else if(/\b(down|quieter|lower|softer|decrease|less|turn it down)\b|وطي|اخفض|نزل|قلل|اقل/.test(t))v-=0.2;else return false;
+ v=Math.max(0,Math.min(1,v));setOutVol(v);const o=$('#outvol');if(o)o.value=OUTV;say('Volume '+Math.round(OUTV*100)+'%');return true}
+const NAMEW='ميج|ميغ|ميك|ميجي|ماج|ام واي جي|myg|meg|meig|mig|mij|m y g';
+function stripName(t){let n='';try{n=nrm(S.name||'')}catch(e){}const alts=NAMEW+(n&&n.length>1&&!/^myg ai$/.test(n)?'|'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'):'');
+ return t.replace(new RegExp('(^| )(يا |hey |hi |ya )?('+alts+')(?= |$)','g'),' ').replace(/\s+/g,' ').trim()}
+function voiceCmd(raw){let t=stripName(nrm(raw));if(!t||t.split(' ').length>9)return false;
+ const on=OFFW.test(t)?false:(ONW.test(t)?true:null),off=OFFW.test(t)&&!/\b(open|show)\b/.test(t);const want=off?false:on;
+ const hit=x=>new RegExp('(^| )('+x+')( |$)').test(t);
+ if(/volume|loud|quiet|صوت|الصوت|وطي|ارفع|اخفض/.test(t)&&!/(muted?|كتم)/.test(t)&&!/(mic|مايك|مايكروفون|ميكروفون|text|النص)/.test(t)){if(vcVol(0,t))return true}
+ if(/\b(unmute)\b|الغي الكتم|فك الكتم/.test(t)){if(!spkOn)$('#mute').click();say('Speaker on');return true}
+ if(/\bmute\b|كتم الصوت|اكتم|كتم/.test(t)&&!/mic|مايك/.test(t)){if(spkOn)$('#mute').click();say('Speaker muted');return true}
+ if(/(speaker|السماعه)/.test(t)){const w=off?false:true;if(w!==spkOn)$('#mute').click();say('Speaker '+(w?'on':'off'));return true}
+ if(/(hold to talk|push to talk|ptt|اضغط للتكلم|اضغط وتكلم|الضغط للتكلم|ضغط للتكلم)/.test(t)){if(off){pttOff();say('Push-to-talk off. Mic is on again.');if(!micOn)$('#micb').click()}else if(pttOn()){say('Push-to-talk on: hold the button to talk.')}return true}
+ if(/(end|stop|close|finish) (the )?(session|conversation|chat|listening)|(انهي|اقفل|وقف|خلص|انهاء) (ال)?(جلسه|المحادثه|الكلام|الاستماع)|(مع السلامه|سلام)$/.test(t)){setTimeout(()=>{if(live)stop()},1200);say('Ending the session.');return true}
+ for(const [id,e,a,k] of VC){if(hit(e)||hit(a)){if(id==='fxt'){const sh=document.body.classList.contains('showlog');const w=/hide|اخفي|اخف|اقفل/.test(t)?false:true;if(w!==sh)$('#fxt').click();say(w?'Showing text.':'Hiding text.');return true}
+   if(k==='p'){$('#'+id).click();say('Done: '+$('#'+id).textContent.trim());return true}
+   if(id==='micb'){const w=want===null?!micOn:want;if(w!==micOn)$('#micb').click();say('Mic '+(w?'on':'off'));return true}
+   if(id==='cam'&&want===null&&!/camera|cam|كاميرا/.test(t)){continue}
+   vcToggle(id,(id==='dream'||id==='tafsir')&&want===null?true:want);say($('#'+id).textContent.trim());return true}}
+ for(const [id,e,a] of TABS){if(/(open|go to|show|switch to|take me to|افتح|روح|اذهب|ودني|وديني|اعرض|افتحلي)/.test(t)&&(hit(e)||hit(a))){const b=document.querySelector('[data-p="'+id+'"]');if(b){b.click();say('Opening '+b.textContent.trim());return true}}}
+ if(/^(more|menu|المزيد|القائمه|المزيد من الخيارات)$|(open|show|افتح) (the )?(more|menu|المزيد|القائمه)/.test(t)){$('#moreb').click();return true}
+ /* generic fallback: "press X" / "tap X" / "اضغط X" presses any visible button whose label matches X */
+ const m=t.match(/^(?:press|tap|click|push|hit|اضغط علي|اضغط|دوس علي|دوس|اختار)\s+(?:the\s+|on\s+)?(.+)$/);
+ if(m){const q=m[1].replace(/\s*(button|زر)$/,'').replace(/^(زر|ال)\s*/,'');const bs=[...document.querySelectorAll('button,summary,[role=button]')].filter(b=>b.offsetParent&&!/^$/.test(b.textContent.trim()));
+  const sc=b=>{const l=nrm(b.textContent+' '+(b.getAttribute('aria-label')||''));return l===q?3:l.startsWith(q)?2:l.includes(q)?1:0};let best=null,bs0=0;bs.forEach(b=>{const s=sc(b);if(s>bs0){bs0=s;best=b}});
+  if(best&&q.length>1){best.click();say('Pressed: '+best.textContent.trim().slice(0,30));return true}}
+ return false}
+window.voiceCmd=voiceCmd;
+
+/* default assistant name MYG (ميج) */
+if(!S.named&&(S.name==='MYG AI'||S.name==='MYG Assistant'||!S.name)){S.name='MYG';S.named=true;LS.set('myg.set',S)}
+try{$('#nm').textContent=S.name;$('#aname').value=S.name;$('#namecard').hidden=true}catch(e){}
+
+/* Dream interpretation mode */
+function dreamBtn(){$('#dream').textContent='Dream interpretation: '+(S.dream?'ON':'off');$('#dream').style.borderColor=S.dream?'#14b8a6':''}dreamBtn();
+$('#dream').onclick=()=>{S.dream=!S.dream;if(S.dream){S.prac=false;S.interp=false;S.drive=false;S.meet=false;S.debate=false;S.tafsir=false;try{modeBtns();debBtn();pracBtn();intBtn();tafBtn()}catch(e){}}LS.set('myg.set',S);dreamBtn();say('Dream interpretation '+(S.dream?'on: tell me your dream.':'off.'));if(live){endLive();setTimeout(start,500)}};
+
+/* Tafsir mode */
+function tafBtn(){$('#tafsir').textContent='Tafsir: '+(S.tafsir?'ON':'off');$('#tafsir').style.borderColor=S.tafsir?'#14b8a6':''}tafBtn();
+$('#tafsir').onclick=()=>{S.tafsir=!S.tafsir;if(S.tafsir){S.prac=false;S.interp=false;S.drive=false;S.meet=false;S.debate=false;S.dream=false;try{modeBtns();debBtn();pracBtn();intBtn();dreamBtn()}catch(e){}}LS.set('myg.set',S);tafBtn();say('Tafsir '+(S.tafsir?'on: ask about an ayah or surah.':'off.'));if(live){endLive();setTimeout(start,500)}};
 </script></body></html>
