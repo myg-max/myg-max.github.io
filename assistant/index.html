@@ -292,6 +292,21 @@ body.focus54 #qr54,body.focus54 #stopb{display:none!important}
 @media print{body.printing>*:not(#print54){display:none!important}body.printing #print54{display:block!important;color:#000;background:#fff;font-family:"Noto Naskh Arabic","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;font-size:13pt;line-height:1.8;padding:12mm}#print54 h1{font-size:16pt}#print54 .pl{margin:6px 0;white-space:pre-wrap;unicode-bidi:plaintext}#print54 .pl b{display:block;font-size:9pt;color:#555}}
 #h51 #hday{width:100%;box-sizing:border-box;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--txt);margin-bottom:4px}
 
+/* ===== build 56 ===== */
+#rem56{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:400;width:min(92vw,420px);background:var(--card);border:2px solid var(--acc);border-radius:16px;padding:10px 12px;box-shadow:0 8px 30px #0006;display:none;unicode-bidi:plaintext}
+#rem56.on{display:block;animation:remin .35s ease}
+@keyframes remin{from{transform:translate(-50%,-16px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+#rem56 .rt{font-size:calc(15px*var(--fs));line-height:1.6;margin-bottom:8px}
+#rem56 .rb{display:flex;gap:8px}
+#rem56 .rb button{flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--navon,var(--card));color:var(--txt);font-weight:600}
+#r56 .ritem{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line);unicode-bidi:plaintext}
+#r56 .ritem .rtime{font-size:11px;color:var(--mut);min-width:110px}
+#r56 .ritem .rtext{flex:1;font-size:calc(14px*var(--fs));line-height:1.5}
+#r56 .ritem button{border:1px solid var(--line);background:transparent;color:var(--mut);border-radius:8px;padding:4px 10px}
+#pipv56{position:fixed;left:-9999px;top:0;width:320px;height:180px}
+#pipc56{display:none}
+
+
 #log{display:none!important;order:9;flex:none!important}
 body.showlog #log{display:flex!important;width:100%;max-height:44vh;min-height:140px;overflow:auto}
 #volrow{order:20}
@@ -2502,7 +2517,7 @@ VC.unshift(
 })();
 
 /* ===== build 52: no MRCOG text in the UI, stored-settings scrub, version self-heal ===== */
-const BUILD='55';
+const BUILD='56';
 (function(){
  const clean=x=>String(x||'').replace(/\s*(?:-|–|,|·)?\s*\(?\bMRCOG\b\)?/gi,'').replace(/\s{2,}/g,' ').trim();
  /* 1. old saved settings on his phone still carry the old subtitle */
@@ -2737,4 +2752,90 @@ const BUILD54=1;
   return _vc.apply(this,arguments)};
  /* focus and haptics: no buzz or tick while focused */
 })();
+/* ===== build 56: in-app reminders + experimental floating window (PiP) ===== */
+(function(){
+ const sv=()=>LS.set('myg.set',S);
+ const rems=()=>{M.rems=M.rems||[];return M.rems};
+ /* ---------- 9. reminders (in-app only) ---------- */
+ const ban=document.createElement('div');ban.id='rem56';document.body.appendChild(ban);
+ let banQ=[];
+ function chime(){if(window.__focus)return;try{const c=window.AC||(window.AC=new (window.AudioContext||window.webkitAudioContext)());[880,1175].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.value=0.06;o.connect(g);g.connect(c.destination);const t=c.currentTime+i*0.18;o.start(t);o.stop(t+0.16)})}catch(e){}}
+ function speakDev(t){if(window.__focus)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='ar-EG';u.rate=0.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+ function showBan(r){ban.innerHTML='';const d=document.createElement('div');d.className='rt';d.textContent='⏰ '+r.text;ban.appendChild(d);
+  const rb=document.createElement('div');rb.className='rb';
+  const done=document.createElement('button');done.textContent='Done · تم';done.onclick=()=>{r.done=true;saveM();ban.classList.remove('on');const n=banQ.shift();if(n)showBan(n);fillRems()};
+  const snz=document.createElement('button');snz.textContent='+10 min · بعد شوية';snz.onclick=()=>{r.due=new Date(Date.now()+600000).toISOString();saveM();ban.classList.remove('on');const n=banQ.shift();if(n)showBan(n);fillRems()};
+  rb.appendChild(done);rb.appendChild(snz);ban.appendChild(rb);ban.classList.add('on')}
+ function fire(r){chime();
+  if(ws&&ready&&!window.__focus){try{ws.send(JSON.stringify({realtimeInput:{text:'[Reminder he set for himself] Announce this reminder to him right now, in one short Egyptian Arabic sentence, warmly, then stop. The reminder: '+r.text}}))}catch(e){speakDev(r.text)}}
+  else speakDev(r.text);
+  if(ban.classList.contains('on'))banQ.push(r);else showBan(r)}
+ setInterval(()=>{const n=Date.now();rems().forEach(r=>{if(!r.done&&!r.fired&&new Date(r.due).getTime()<=n){r.fired=true;saveM();fire(r)}})},20000);
+ async function addReminder(t){try{const o=await gen('He wants to set a reminder for himself. Now is '+nowStr()+' (Asia/Kuwait, UTC+3). Extract what to remind him about and when. Return JSON {"text":string (short, keep his language, no patient identifiers), "due":string (ISO 8601 with +03:00 offset)}. If no time is stated, guess the nearest sensible hour today. Request: '+t,{json:true,maxTokens:400});
+  const j=JSON.parse(o.replace(/^```json|```$/g,''));if(!j||!j.text||!j.due){say('مش قادر أفهم المعاد. قوله تاني بالوقت.');return true}
+  rems().push({id:nid(),text:String(j.text).slice(0,200),due:new Date(j.due).toISOString(),done:false});saveM();fillRems();
+  say('تمام يا مصطفى، هفكرك: '+j.text+'، '+fmt(new Date(j.due))+'. التذكير بيشتغل طول ما التطبيق مفتوح.')}catch(e){say('Reminder failed: '+e.message)}return true}
+ window.addReminder=addReminder;
+ /* reminders sheet */
+ const sh=document.createElement('div');sh.className='sheet';sh.id='r56';sh.hidden=true;
+ sh.innerHTML='<div class="bx"><h2 style="margin:2px 0 8px">Reminders · التذكيرات</h2><p class="note">In-app only: they fire while the app is open. بيشتغلوا طول ما التطبيق مفتوح.</p><div id="rlist"></div><button class="btn" style="width:100%;margin-top:10px" id="rclose">Close</button></div>';
+ document.body.appendChild(sh);$('#rclose').onclick=()=>{sh.hidden=true};sh.addEventListener('click',e=>{if(e.target===sh)sh.hidden=true});
+ function fillRems(){const l=$('#rlist');if(!l)return;l.innerHTML='';const up=rems().filter(r=>!r.done).sort((a,b)=>a.due<b.due?-1:1);
+  if(!up.length){l.innerHTML='<p class="note">No upcoming reminders. Say: ميج فكرني…</p>';return}
+  up.forEach(r=>{const d=document.createElement('div');d.className='ritem';
+   const tm=document.createElement('span');tm.className='rtime';tm.textContent=fmt(new Date(r.due));
+   const tx=document.createElement('span');tx.className='rtext';tx.textContent=r.text;
+   const x=document.createElement('button');x.textContent='✕';x.onclick=()=>{r.done=true;saveM();fillRems()};
+   d.appendChild(tm);d.appendChild(tx);d.appendChild(x);l.appendChild(d)})}
+ window.showRems=()=>{fillRems();sh.hidden=false};
+ /* ---------- 5. experimental floating window (video PiP) ---------- */
+ const cv=document.createElement('canvas');cv.id='pipc56';cv.width=320;cv.height=180;
+ const vd=document.createElement('video');vd.id='pipv56';vd.muted=true;vd.playsInline=true;vd.setAttribute('playsinline','');
+ document.body.appendChild(cv);document.body.appendChild(vd);
+ const pc=cv.getContext('2d');let pipOn=false,drawT=0;
+ const pipOK=()=>!!(document.pictureInPictureEnabled||vd.webkitSupportsPictureInPicture)&&!!(cv.captureStream)&&!!window.HTMLMediaElement;
+ function draw(){const acc=getComputedStyle(document.body).getPropertyValue('--acc').trim()||'#14b8a6';
+  pc.fillStyle='#0b1220';pc.fillRect(0,0,320,180);
+  const st=document.body.classList.contains('st-speak')?'Speaking':document.body.classList.contains('st-think')?'Thinking':document.body.classList.contains('st-listen')?'Listening':'MYG';
+  const r=26+Math.max(0,lvT)*26;pc.beginPath();pc.arc(60,80,r,0,7);pc.fillStyle=acc;pc.globalAlpha=.9;pc.fill();pc.globalAlpha=.25;pc.beginPath();pc.arc(60,80,r+10,0,7);pc.fill();pc.globalAlpha=1;
+  pc.fillStyle='#e2e8f0';pc.font='700 20px system-ui';pc.fillText(st,120,76);
+  pc.font='13px system-ui';pc.fillStyle='#94a3b8';const sub=(window.__focus?'Focus mode':(typeof lastSub==='string'?lastSub:'')).slice(0,46);pc.fillText(sub,120,104);
+  pc.fillStyle='#475569';pc.font='11px system-ui';pc.fillText(new Date().toLocaleTimeString('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit'}),268,24)}
+ function drawLoop(){if(!pipOn)return;draw();drawT=requestAnimationFrame(drawLoop)}
+ const wt=(p,ms)=>Promise.race([p,new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),ms||5000))]);
+ async function pipToggle(on){try{
+  if(on===undefined)on=!(document.pictureInPictureElement||pipOn);
+  if(on){if(!pipOK()){say('المتصفح ده مش بيدعم النافذه العائمه.');return true}
+   if(!vd.srcObject)vd.srcObject=cv.captureStream(15);
+   await wt(vd.play(),3000);pipOn=true;drawLoop();
+   if(document.pictureInPictureEnabled)await wt(vd.requestPictureInPicture(),6000);
+   else if(vd.webkitSupportsPictureInPicture)vd.webkitSetPresentationMode('picture-in-picture');
+   say('النافذه العائمه شغاله. دي تجريبيه: بتوريك الحاله بس، والمايك سامع طول ما التطبيق شغال.')}
+  else{pipOn=false;cancelAnimationFrame(drawT);
+   if(document.pictureInPictureElement)await wt(document.exitPictureInPicture(),4000);
+   else if(vd.webkitSupportsPictureInPicture)vd.webkitSetPresentationMode('inline')}
+  syncP()}catch(e){pipOn=false;say('النافذه العائمه مشتغلتش: '+e.message)}return true}
+ window.pipToggle=pipToggle;
+ const _el=endLive;endLive=function(m){try{if(pipOn)pipToggle(false)}catch(e){}return _el.apply(this,arguments)};
+ /* ---------- Comfort rows ---------- */
+ const qs=$('#q51');let syncP=()=>{};
+ if(qs){const bx=qs.querySelector('.bx'),close=$('#q_close');
+  const r1=document.createElement('div');r1.className='row51';r1.innerHTML='<div>Reminders · التذكيرات<small>Set by voice: ميج فكرني… In-app only, spoken while the app is open</small></div><button class="sw" id="q_rem">Open</button>';
+  const r2=document.createElement('div');r2.className='row51';r2.innerHTML='<div>Floating window<small>Experimental: a small floating view while talking. Android Chrome and iPhone only · نافذه عائمه</small></div><button class="sw" id="q_pip"></button>';
+  bx.insertBefore(r1,close);bx.insertBefore(r2,close);
+  $('#q_rem').onclick=()=>{qs.hidden=true;showRems()};
+  $('#q_pip').onclick=()=>{qs.hidden=true;pipToggle()};
+  syncP=()=>{const b=$('#q_pip');if(!b)return;b.textContent=pipOn?'On':'Off';b.classList.toggle('on',pipOn)};
+  syncP();$('#qb').addEventListener('click',syncP)}
+ /* ---------- voice commands ---------- */
+ const _vc=voiceCmd;voiceCmd=function(raw){
+  try{const t=stripName(nrm(raw));
+   if(t&&t.split(' ').length<40){
+    if(/^(فكرني|فكريني|ذكرني|ذكريني)(?=\s|$)|^remind me(?=\s|$)/.test(t))return addReminder(t.replace(/^(فكرني|فكريني|ذكرني|ذكريني|remind me)\s*(ب|أن|ان|to)?\s*/,''));
+    if(/التذكيرات|المنبهات|my reminders|show reminders/.test(t)&&!/فكرني|ذكرني|remind me/.test(t)){showRems();return true}
+    if(/النافذه العائمه|نافذه عائمه|float(ing)? window|floating view/.test(t))return pipToggle();
+   }}catch(e){}
+  return _vc.apply(this,arguments)};
+})();
+
 </script></body></html>
