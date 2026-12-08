@@ -244,6 +244,54 @@ body.live #qr54{display:flex}
 #nightov{position:fixed;inset:0;z-index:300;pointer-events:none;background:linear-gradient(rgba(255,160,60,.10),rgba(255,160,60,.10)),rgba(0,0,0,.14);opacity:0;transition:opacity 1.2s ease}
 #nightov.on{opacity:1}
 
+/* ===== build 55 ===== */
+/* minimal start screen: only when idle */
+body.min54:not(.live):not(.showall) #dash,
+body.min54:not(.live):not(.showall) #ctl details.modes,
+body.min54:not(.live):not(.showall) #ctl #subs,
+body.min54:not(.live):not(.showall) #ctl #qr54,
+body.min54:not(.live):not(.showall) #ctl #txrow,
+body.min54:not(.live):not(.showall) #ctl #micb,
+body.min54:not(.live):not(.showall) #ctl #ptt,
+body.min54:not(.live):not(.showall) #ctl #volrow,
+body.min54:not(.live):not(.showall) #ctl #log,
+body.min54:not(.live):not(.showall) #ctl #abil{display:none!important}
+body.min54:not(.live):not(.showall) #ctl #ctrl #orb{width:104px!important;height:104px!important;font-size:42px!important}
+#more54{order:9;display:none;margin:4px auto 0;padding:6px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-size:13px;cursor:pointer}
+body:not(.live) #more54{display:block}
+body.live #more54{display:none}
+#resume54{order:0;display:none;width:100%;max-width:460px;box-sizing:border-box;padding:8px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:calc(13px*var(--fs));line-height:1.6;cursor:pointer;text-align:start;unicode-bidi:plaintext}
+#resume54.on{display:block}
+body.live #resume54{display:none}
+#resume54 b{display:block;font-size:11px;color:var(--mut);font-weight:700}
+#resume54 span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* mode search */
+#msearch54{width:100%;box-sizing:border-box;margin:2px 0 4px;padding:7px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:14px}
+/* button size (strip) */
+body[data-isz="s"] #ctl .mwrap .btn{width:50px!important;height:50px!important}
+body[data-isz="s"] #ctl .mwrap .btn::before{font-size:18px}
+body[data-isz="s"] #ctl .mwrap .btn::after{font-size:9px}
+body[data-isz="l"] #ctl .mwrap .btn{width:80px!important;height:80px!important}
+body[data-isz="l"] #ctl .mwrap .btn::before{font-size:32px}
+body[data-isz="l"] #ctl .mwrap .btn::after{font-size:12px}
+#ctl .mwrap .btn[data-pin]{width:calc(var(--bsz,62px) + 12px)!important;height:calc(var(--bsz,62px) + 12px)!important}
+#ctl .mwrap .btn[data-pin]::before{font-size:calc(22px + 6px)}
+body[data-isz="s"]{--bsz:50px}body[data-isz="l"]{--bsz:80px}
+/* nod while listening */
+body.live.st-listen #avatar svg.av{transform-origin:50% 85%;animation:nod54 4s ease-in-out infinite}
+@keyframes nod54{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(1.4deg) translateY(2px)}55%{transform:rotate(-1.2deg) translateY(-1px)}80%{transform:rotate(.4deg) translateY(1px)}}
+@media (prefers-reduced-motion:reduce){body.live.st-listen #avatar svg.av{animation:none}}
+/* focus mode */
+#focus54{position:fixed;left:0;right:0;bottom:0;z-index:205;display:none;align-items:center;justify-content:center;gap:10px;padding:10px 12px;background:#0f172ae6;color:#e2e8f0;font-size:14px;font-weight:600}
+body.focus54 #focus54{display:flex}
+#focus54 button{padding:6px 14px;border-radius:999px;border:1px solid #fff8;background:transparent;color:#fff}
+body.focus54 #avatar{filter:grayscale(.6) brightness(.8)}
+body.focus54 #qr54,body.focus54 #stopb{display:none!important}
+/* print view for PDF export */
+#print54{display:none}
+@media print{body.printing>*:not(#print54){display:none!important}body.printing #print54{display:block!important;color:#000;background:#fff;font-family:"Noto Naskh Arabic","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;font-size:13pt;line-height:1.8;padding:12mm}#print54 h1{font-size:16pt}#print54 .pl{margin:6px 0;white-space:pre-wrap;unicode-bidi:plaintext}#print54 .pl b{display:block;font-size:9pt;color:#555}}
+#h51 #hday{width:100%;box-sizing:border-box;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--txt);margin-bottom:4px}
+
 #log{display:none!important;order:9;flex:none!important}
 body.showlog #log{display:flex!important;width:100%;max-height:44vh;min-height:140px;overflow:auto}
 #volrow{order:20}
@@ -2340,8 +2388,8 @@ VC.unshift(
 /* ===== build 51: comfort, safety and history ===== */
 (function(){
  const sv=()=>LS.set('myg.set',S);
- const vib=p=>{try{if(S.haptic!==false&&navigator.vibrate)navigator.vibrate(p)}catch(e){}};
- const tick=on=>{if(!S.tick)return;try{const c=AC||(AC=new (window.AudioContext||window.webkitAudioContext)());const o=c.createOscillator(),g=c.createGain();o.frequency.value=on?880:620;g.gain.value=0.04;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+0.06)}catch(e){}};
+ const vib=p=>{try{if(S.haptic!==false&&!window.__focus&&navigator.vibrate)navigator.vibrate(p)}catch(e){}};
+ const tick=on=>{if(!S.tick||window.__focus)return;try{const c=AC||(AC=new (window.AudioContext||window.webkitAudioContext)());const o=c.createOscillator(),g=c.createGain();o.frequency.value=on?880:620;g.gain.value=0.04;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+0.06)}catch(e){}};
  /* ---- haptic + tick on mode toggles ---- */
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.mwrap .btn');if(!b)return;setTimeout(()=>{let on=false;try{on=vcOn(b)}catch(x){}vib(on?[35]:[15,60,15]);tick(on)},40)},true);
  /* ---- one-hand ---- */
@@ -2365,7 +2413,7 @@ VC.unshift(
  hs.innerHTML='<div class="bx"><h3>Conversation history · سجل المحادثات</h3><div style="font-size:11px;color:var(--mut)">Stored only on this phone. Last ~300 lines.</div><input id="hq" placeholder="Search · بحث" autocomplete="off"><div style="display:flex;gap:8px"><button class="btn" id="hcall" style="flex:1">Copy shown</button><button class="btn p" id="hcl" style="flex:1">Close</button></div><div id="hl"></div></div>';
  document.body.appendChild(hs);
  const nz=s=>nrm(s);
- function fillH(){const q=nz($('#hq').value),L=(M.log||[]).filter(x=>!q||nz(x.text).includes(q)).slice().reverse();window.__hshown=L;const box=$('#hl');box.innerHTML='';if(!L.length){box.innerHTML='<div style="padding:14px;color:var(--mut)">Nothing found.</div>';return}let last='';L.slice(0,200).forEach(x=>{const d=new Date(x.ts).toLocaleDateString('en-GB',{timeZone:TZ,day:'numeric',month:'short'});if(d!==last){last=d;const h=document.createElement('div');h.className='hday';h.textContent=d;box.appendChild(h)}const r=document.createElement('div');r.className='hrow';const tm=new Date(x.ts).toLocaleTimeString('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit'});const t=document.createElement('div');t.className='t';const b=document.createElement('b');b.textContent=(x.role==='user'?'You':S.name)+' · '+tm;t.appendChild(b);t.appendChild(document.createTextNode(x.text));const c=document.createElement('button');c.textContent='Copy';c.onclick=async()=>{c.textContent=(await copy(x.text))?'Copied':'Failed';setTimeout(()=>c.textContent='Copy',1200)};r.appendChild(t);r.appendChild(c);box.appendChild(r)})}
+ function fillH(){const q=nz($('#hq').value),dsel=$('#hday')?$('#hday').value:'',L=(M.log||[]).filter(x=>(!q||nz(x.text).includes(q))&&(!dsel||new Date(x.ts).toLocaleDateString('en-CA',{timeZone:TZ})===dsel)).slice().reverse();window.__hshown=L;const box=$('#hl');box.innerHTML='';if(!L.length){box.innerHTML='<div style="padding:14px;color:var(--mut)">Nothing found.</div>';return}let last='';L.slice(0,200).forEach(x=>{const d=new Date(x.ts).toLocaleDateString('en-GB',{timeZone:TZ,day:'numeric',month:'short'});if(d!==last){last=d;const h=document.createElement('div');h.className='hday';h.textContent=d;box.appendChild(h)}const r=document.createElement('div');r.className='hrow';const tm=new Date(x.ts).toLocaleTimeString('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit'});const t=document.createElement('div');t.className='t';const b=document.createElement('b');b.textContent=(x.role==='user'?'You':S.name)+' · '+tm;t.appendChild(b);t.appendChild(document.createTextNode(x.text));const c=document.createElement('button');c.textContent='Copy';c.onclick=async()=>{c.textContent=(await copy(x.text))?'Copied':'Failed';setTimeout(()=>c.textContent='Copy',1200)};r.appendChild(t);r.appendChild(c);box.appendChild(r)})}
  $('#hq').oninput=fillH;$('#hcl').onclick=()=>{hs.hidden=true};hs.onclick=e=>{if(e.target===hs)hs.hidden=true};
  $('#hcall').onclick=async()=>{const L=(window.__hshown||[]).slice(0,200).reverse();const ok=await copy(L.map(x=>(x.role==='user'?'You':S.name)+' ['+new Date(x.ts).toLocaleString('en-GB',{timeZone:TZ})+']: '+x.text).join('\n\n'));$('#hcall').textContent=ok?'Copied':'Failed';setTimeout(()=>$('#hcall').textContent='Copy shown',1200)};
  window.showHist=()=>{$('#hq').value='';fillH();hs.hidden=false;return true};
@@ -2454,7 +2502,7 @@ VC.unshift(
 })();
 
 /* ===== build 52: no MRCOG text in the UI, stored-settings scrub, version self-heal ===== */
-const BUILD='54';
+const BUILD='55';
 (function(){
  const clean=x=>String(x||'').replace(/\s*(?:-|–|,|·)?\s*\(?\bMRCOG\b\)?/gi,'').replace(/\s{2,}/g,' ').trim();
  /* 1. old saved settings on his phone still carry the old subtitle */
@@ -2579,5 +2627,114 @@ const BUILD54=1;
   wrap.classList.remove('pop');void wrap.offsetWidth;wrap.classList.add('pop')}
  new MutationObserver(modeTint).observe(mw,{attributes:true,attributeFilter:['class'],subtree:true});
  modeTint();
+})();
+
+/* ===== build 55: minimal start, button size, mode search, context themes, resume card, export, focus, backup ===== */
+(function(){
+ const sv=()=>LS.set('myg.set',S);
+ const ctl=$('#ctl');
+ const nz=t=>nrm(t);
+ /* ---- 1. minimal start screen ---- */
+ const applyMin=()=>{document.body.classList.toggle('min54',S.minimal!==false)};
+ const more=document.createElement('button');more.id='more54';
+ const setMore=()=>{more.textContent=document.body.classList.contains('showall')?'Show less · اخفاء':'Show all · عرض الكل'};
+ more.onclick=()=>{document.body.classList.toggle('showall');setMore()};
+ ctl.appendChild(more);applyMin();setMore();
+ window.setMinimal=on=>{S.minimal=!!on;sv();applyMin();syncC();return true};
+ /* ---- 2. button size ---- */
+ const applySz=()=>{document.body.dataset.isz=(S.isz==='s'||S.isz==='l')?S.isz:'m'};
+ window.setIsz=k=>{S.isz=k;sv();applySz();syncC();return true};
+ applySz();
+ /* ---- 4. mode search ---- */
+ const mw=document.querySelector('details.modes .mwrap');
+ const AR={tafsir:'تفسير',dream:'احلام حلم رؤيا',clin:'طبي سريري',drv:'سواقه قياده',cam:'كاميرا',meet:'اجتماع',interp:'مترجم ترجمه',prac:'انجليزي تمرين',deb:'مناظره',scr:'شاشه',brief:'ملخص صباح',stats:'قنوات تقرير',wk:'اسبوعي',cnote:'ملاحظات عياده',calc:'حاسبه حسابات',viva:'فايفا اسئله اختبار',memo:'يومي ذاكره',pray:'صلاه اذكار ختمه',paper:'ورقه بحث',lnk:'لينكد'};
+ const ms=document.createElement('input');ms.id='msearch54';ms.placeholder='Search modes · ابحث عن وضع';ms.setAttribute('autocomplete','off');ms.setAttribute('aria-label','Search modes');
+ mw.parentNode.insertBefore(ms,mw);
+ ms.oninput=()=>{const q=nz(ms.value);[...mw.querySelectorAll('.btn')].forEach(b=>{const hay=nz((b.title||'')+' '+(b.dataset.lb||'')+' '+b.id+' '+(AR[b.id]||''));b.style.display=(!q||hay.includes(q))?'':'none'});if(q)mw.scrollLeft=0};
+ /* ---- 8. where we stopped ---- */
+ const rc=document.createElement('div');rc.id='resume54';rc.setAttribute('role','button');ctl.insertBefore(rc,ctl.firstChild);
+ const cut=(t,n)=>{t=String(t||'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n)+'…':t};
+ function fillResume(){const L=(M.log||[]).filter(x=>x.text);if(!L.length){rc.classList.remove('on');return}
+  const u=[...L].reverse().find(x=>x.role==='user'),a=[...L].reverse().find(x=>x.role!=='user');
+  const when=new Date(L[L.length-1].ts).toLocaleString('en-GB',{timeZone:TZ,day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  rc.innerHTML='';const b=document.createElement('b');b.textContent='Where we stopped · وين وقفنا · '+when;rc.appendChild(b);
+  if(u){const s=document.createElement('span');s.textContent='You: '+cut(u.text,90);rc.appendChild(s)}
+  if(a){const s=document.createElement('span');s.textContent=S.name+': '+cut(a.text,90);rc.appendChild(s)}
+  rc.classList.add('on')}
+ rc.onclick=()=>showHist();fillResume();setInterval(fillResume,4000);
+ /* ---- 6. context themes (only while the app is open; never overrides his colour choice) ---- */
+ const CT={pray:{'--acc':'#059669','--c1':'#a7f3d0','--c2':'#059669','--c3':'#064e3b','--cg':'5,150,105'},drive:{'--acc':'#ea580c','--c1':'#fed7aa','--c2':'#ea580c','--c3':'#7c2d12','--cg':'234,88,12'},shift:{'--acc':'#4f46e5','--c1':'#c7d2fe','--c2':'#4f46e5','--c3':'#312e81','--cg':'79,70,229'}};
+ const onShift=()=>{const n=Date.now();return (M.shifts||[]).some(x=>{const t=new Date(x.start).getTime();return t<=n&&n<t+x.hours*36e5})};
+ const isOn=id=>{const b=document.getElementById(id);return !!(b&&b.classList.contains('mon'))};
+ let ctxCur='';
+ function ctx(){if(S.ctxth===false||S.ctheme){if(ctxCur){Object.keys(CT.pray).forEach(k=>document.body.style.removeProperty(k));ctxCur=''}return}
+  const k=isOn('pray')?'pray':(isOn('drv')||S.drive?'drive':(onShift()?'shift':''));
+  if(k===ctxCur)return;
+  if(ctxCur&&!k)Object.keys(CT.pray).forEach(x=>document.body.style.removeProperty(x));
+  ctxCur=k;if(k)Object.keys(CT[k]).forEach(x=>document.body.style.setProperty(x,CT[k][x]));
+  document.body.dataset.ctx=k}
+ new MutationObserver(ctx).observe(mw,{attributes:true,attributeFilter:['class'],subtree:true});
+ setInterval(ctx,60000);
+ const _at=applyTheme;applyTheme=function(){_at.apply(this,arguments);ctxCur='';ctx()};
+ ctx();
+ window.setCtxTheme=on=>{S.ctxth=!!on;sv();ctxCur='';ctx();syncC();return true};
+ /* ---- 10. history sheet: day filter, PDF, copy ---- */
+ const hx=$('#h51');if(hx){const bx=hx.querySelector('.bx');
+  const sel=document.createElement('select');sel.id='hday';sel.onchange=()=>{try{fillHx()}catch(e){}};
+  bx.insertBefore(sel,$('#hq'));
+  const pdf=document.createElement('button');pdf.className='btn';pdf.id='hpdf';pdf.style.flex='1';pdf.textContent='PDF';$('#hcall').after(pdf);
+  const bk=document.createElement('button');bk.className='btn';bk.id='hbk';bk.style.flex='1';bk.textContent='Back up';pdf.after(bk);
+  const dk=ts=>new Date(ts).toLocaleDateString('en-CA',{timeZone:TZ});
+  function days(){const s=new Set((M.log||[]).map(x=>dk(x.ts)));return [...s].sort().reverse()}
+  function fillSel(){const cur=sel.value;sel.innerHTML='<option value="">All days · كل الأيام</option>'+days().map(d=>'<option>'+d+'</option>').join('');sel.value=cur}
+  function fillHx(){$('#hq').oninput()}
+  const _sh=window.showHist;window.showHist=function(){fillSel();return _sh.apply(this,arguments)};
+  pdf.onclick=()=>{const L=(window.__hshown||[]).slice(0,200).reverse();if(!L.length)return;let p=$('#print54');if(!p){p=document.createElement('div');p.id='print54';document.body.appendChild(p)}p.innerHTML='';const h=document.createElement('h1');h.textContent='Conversation · '+(sel.value||'all days');p.appendChild(h);L.forEach(x=>{const d=document.createElement('div');d.className='pl';const b=document.createElement('b');b.textContent=(x.role==='user'?'You':S.name)+' · '+new Date(x.ts).toLocaleString('en-GB',{timeZone:TZ});d.appendChild(b);d.appendChild(document.createTextNode(x.text));p.appendChild(d)});document.body.classList.add('printing');hx.hidden=true;setTimeout(()=>{try{window.print()}catch(e){}setTimeout(()=>document.body.classList.remove('printing'),500)},150)};
+  bk.onclick=()=>backup();
+ }
+ /* ---- 13. backup (only when he asks) ---- */
+ async function backup(){try{const day=new Date().toLocaleDateString('en-CA',{timeZone:TZ});const data=JSON.stringify({app:'MYG',exported:new Date().toISOString(),summary:M.summary||'',log:M.log||[]},null,1);const name='myg-history-'+day+'.json';const f=new File([data],name,{type:'application/json'});
+   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});say('History backup shared.');return true}catch(e){if(e&&e.name==='AbortError')return true}}
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);say('History backup saved as '+name)}catch(e){say('Backup failed: '+e.message)}return true}
+ window.backupHistory=backup;
+ /* ---- 11. focus mode (runtime only, off in every new session) ---- */
+ const fb=document.createElement('div');fb.id='focus54';fb.innerHTML='<span>🎧 Focus mode · listening only · وضع التركيز</span><button id="focx">Exit</button>';document.body.appendChild(fb);
+ let wasSpk=true;window.__focus=false;
+ const FTXT='[FOCUS MODE, he asked for it] Stay completely silent. Do not speak, do not answer, do not ask anything, do not react. Just listen and keep the transcript. Say nothing until he tells you focus mode is off.';
+ window.setFocus=on=>{if(on===!!window.__focus)return true;window.__focus=!!on;document.body.classList.toggle('focus54',!!on);
+  if(on){wasSpk=spkOn;if(spkOn){try{$('#mute').click()}catch(e){}}try{stopPlay()}catch(e){}window.__pendSay=null;if(ws&&ready){try{ws.send(JSON.stringify({realtimeInput:{text:FTXT}}))}catch(e){}}}
+  else{if(wasSpk&&!spkOn){try{$('#mute').click()}catch(e){}}if(ws&&ready){window.__pendSay='Focus mode is off. Say one very short Egyptian Arabic sentence that you are back. Do not ask him anything.'}}
+  syncC();return true};
+ $('#focx').onclick=()=>setFocus(false);
+ const _sp=sysPrompt;sysPrompt=function(){return _sp.apply(this,arguments)+(window.__focus?'\n\n'+FTXT:'')};
+ const _en=endLive;endLive=function(msg){if(!/^(Disconnected|Could not connect)/.test(msg||'')&&window.__focus)setFocus(false);return _en.apply(this,arguments)};
+ /* focus silences buzz and tick too */
+ /* ---- Comfort sheet rows ---- */
+ const qs=$('#q51');let syncC=()=>{};
+ if(qs){const bx=qs.querySelector('.bx'),close=$('#q_close');
+  const mk=(id,t,sm)=>{const r=document.createElement('div');r.className='row51';r.innerHTML='<div>'+t+'<small>'+sm+'</small></div><button class="sw" id="'+id+'"></button>';bx.insertBefore(r,close)};
+  mk('q_min','Minimal start screen','Only the avatar and the mic when idle · شاشة بسيطة');
+  mk('q_ctx','Context colours','Prayer, shift on duty, driving · ألوان حسب الموقف');
+  const r=document.createElement('div');r.className='row51';r.innerHTML='<div>Mode button size<small>Pinned modes are a bit bigger · حجم الأزرار</small></div><div style="display:flex;gap:6px"><button class="sw" id="q_s">S</button><button class="sw" id="q_m">M</button><button class="sw" id="q_l">L</button></div>';bx.insertBefore(r,close);
+  mk('q_foc','Focus mode','Silent, only listens. Off in every new session · وضع التركيز');
+  mk('q_bk','Back up conversation history','Saves a file on this phone, only when you tap · نسخة احتياطية');
+  $('#q_min').onclick=()=>setMinimal(S.minimal===false);$('#q_ctx').onclick=()=>setCtxTheme(S.ctxth===false);
+  $('#q_s').onclick=()=>setIsz('s');$('#q_m').onclick=()=>setIsz('m');$('#q_l').onclick=()=>setIsz('l');
+  $('#q_foc').onclick=()=>{qs.hidden=true;setFocus(!window.__focus)};$('#q_bk').onclick=()=>{backup()};
+  syncC=()=>{const f=(id,on)=>{const b=$(id);if(!b)return;b.textContent=on?'On':'Off';b.classList.toggle('on',!!on)};f('#q_min',S.minimal!==false);f('#q_ctx',S.ctxth!==false);f('#q_foc',!!window.__focus);const z=S.isz==='s'||S.isz==='l'?S.isz:'m';['s','m','l'].forEach(k=>$('#q_'+k).classList.toggle('on',k===z));const b=$('#q_bk');if(b)b.textContent='Save'};
+  syncC();$('#qb').addEventListener('click',syncC)}
+ /* ---- voice commands ---- */
+ const _vc=voiceCmd;voiceCmd=function(raw){
+  try{const t=stripName(nrm(raw));const n=t.split(' ').length;
+   if(t&&n<10){const off=OFFW.test(t);
+    if(window.__focus&&/(exit|stop|leave|end|off|اخرج|اخرجي|خلص|كفايه|اقفل|اقفلي)/.test(t)&&/(focus|التركيز)/.test(t))return setFocus(false);
+    if(/(focus|concentrat)( mode)?|وضع التركيز|التركيز|ركزي/.test(t)&&!/(camera|كاميرا)/.test(t))return setFocus(!off);
+    if(/(back ?up|export|save).*(history|chats?|conversations?)|نسخه احتياطيه|احتياطي للمحادثات|احفظي المحادثات|صدر المحادثات/.test(t))return backup();
+    if(/(minimal|simple) (start )?(screen|mode)|الشاشه البسيطه|شاشه بسيطه/.test(t))return setMinimal(!off);
+    if(/(show|open) (all|everything)|اعرض الكل|عرض الكل|اظهر الكل/.test(t)){document.body.classList.add('showall');setMore();return true}
+    if(/(icon|button) size (small|medium|large|big)|(small|medium|large|big) (icons?|buttons?)|ازرار (صغيره|كبيره|وسط)/.test(t)){return setIsz(/small|صغيره/.test(t)?'s':(/large|big|كبيره/.test(t)?'l':'m'))}
+   }}catch(e){}
+  return _vc.apply(this,arguments)};
+ /* focus and haptics: no buzz or tick while focused */
 })();
 </script></body></html>
