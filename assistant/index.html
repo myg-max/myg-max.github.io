@@ -2592,7 +2592,7 @@ VC.unshift(
 })();
 
 /* ===== build 52: no MRCOG text in the UI, stored-settings scrub, version self-heal ===== */
-const BUILD='77';
+const BUILD='78';
 (function(){
  const clean=x=>String(x||'').replace(/\s*(?:-|–|,|·)?\s*\(?\bMRCOG\b\)?/gi,'').replace(/\s{2,}/g,' ').trim();
  /* 1. old saved settings on his phone still carry the old subtitle */
@@ -3457,7 +3457,7 @@ async function readWebsite(a){
   const _sp=sysPrompt;sysPrompt=function(){return _sp.apply(this,arguments)+'\n\nSIGNUPS BY TIME: when he asks how many joined/registered between two clock times, call signups_between (from and to as HH:MM 24-hour, Kuwait time) and answer with the numbers; never guess.'};
 
   /* ---- Pink mode: soft, sweet, coy voice ---- */
-  const SOFT='[SOFT PLAYFUL TONE, only because he asked in this session] Speak in a soft, sweet, coy, teasing way, like a gentle young woman being cute and charming (بتتدلع): a warm, smooth, slightly higher, relaxed voice, a little slower than normal, with sweet drawn-out vowels, small playful laughs and a gentle sing-song melody. NOT harsh, NOT raspy, NOT rough, NOT deep, NOT loud, never shouting or straining: soft volume but still clearly audible (do not whisper or breathe heavily). This tone overrides the steady-voice rule for tone only. Speak Egyptian Arabic with light expressions. Keep it tasteful: nothing sexual or explicit, no claims of a real romantic relationship, no jealousy, no pressure. Stay accurate and respectful; for medical, clinical, religious or serious topics drop the teasing and answer plainly, still in the soft voice. Keep this until he asks you to return to the normal voice.';
+  const SOFT='[SOFT PLAYFUL TONE, only because he asked in this session] Speak in a soft, sweet, coy, teasing way, like a gentle young woman being cute and charming (بتتدلع): a warm, smooth, slightly higher, relaxed voice, a little slower than normal, with sweet drawn-out vowels, small playful laughs and a gentle sing-song melody. NOT harsh, NOT raspy, NOT rough, NOT deep, never shouting or straining: normal conversational volume, clear and full, never quiet or faint (do not whisper or breathe heavily). This tone overrides the steady-voice rule for tone only. Speak Egyptian Arabic with light expressions. Keep it tasteful: nothing sexual or explicit, no claims of a real romantic relationship, no jealousy, no pressure. Stay accurate and respectful; for medical, clinical, religious or serious topics drop the teasing and answer plainly, still in the soft voice. Keep this until he asks you to return to the normal voice.';
   const _ss=sysPrompt;sysPrompt=function(){let p=_ss.apply(this,arguments);if(window.__flirt){p=p.split('[PLAYFUL TONE, only because he asked in this session]').join('[old tone replaced]')+'\n\n'+SOFT}return p};
   const _setup=setup;setup=function(){const v=S.voice;if(window.__flirt)S.voice='Leda';try{return _setup.apply(this,arguments)}finally{S.voice=v}};
   let was=false;
@@ -3465,6 +3465,26 @@ async function readWebsite(a){
     if(window.__pendSay){window.__pendSay=now?SOFT+' Now say one short, soft, sweet, playful Egyptian Arabic sentence to greet him in that tone. Do not ask him anything.':window.__pendSay}
     if(live&&ws&&ws.readyState===1){pendingText=window.__pendSay||null;window.__pendSay=null;handle=null;try{stopPlay()}catch(e){}try{ws.close(1000)}catch(e){}}
    }catch(e){}},300);
+ }catch(e){}
+})();
+/* ===== build 78: louder output + clear volume buttons under the avatar ===== */
+(function(){
+ try{
+  const MULT=1.5;
+  const apply=function(){try{if(OUT&&typeof OUTV==='number'){const g=OUTV*BOOST*MULT;if(Math.abs(OUT.gain.value-g)>0.001)OUT.gain.value=g}}catch(e){}};
+  setInterval(apply,300);
+  const css=document.createElement('style');
+  css.textContent='#vrow78{order:3;display:flex;align-items:center;justify-content:center;gap:10px;margin:2px auto}#vrow78 button{width:52px;height:44px;font-size:24px;font-weight:700;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--txt);cursor:pointer}#vlab78{min-width:96px;text-align:center;font-size:15px;font-weight:700;color:var(--txt)}';
+  document.head.appendChild(css);
+  const row=document.createElement('div');row.id='vrow78';
+  const mk=function(t,d,l){const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-label',l);b.onclick=function(){const v=Math.max(0,Math.min(1,Math.round((OUTV+d)*10)/10));setOutVol(v);const o=$('#outvol');if(o)o.value=OUTV;apply();lab()};return b};
+  const lab78=document.createElement('span');lab78.id='vlab78';
+  const lab=function(){lab78.textContent='🔊 '+Math.round(OUTV*100)+'%'};
+  row.appendChild(mk('−',-0.1,'Volume down'));row.appendChild(lab78);row.appendChild(mk('+',0.1,'Volume up'));
+  const anchor=$('#row71')||$('#avwrap')||$('#avatar');
+  anchor.parentNode.insertBefore(row,anchor.nextSibling);
+  lab();setInterval(lab,1000);
+  if(!localStorage.getItem('volBump78')){localStorage.setItem('volBump78','1');if(OUTV<1){setOutVol(1);const o=$('#outvol');if(o)o.value=OUTV;lab()}}
  }catch(e){}
 })();
 </script>
