@@ -2517,7 +2517,7 @@ VC.unshift(
  const qb=document.createElement('button');qb.className='btn';qb.id='qb';qb.textContent='⚙️';qb.title='Comfort, history, colours';qb.setAttribute('aria-label','Comfort and history');
  const fz=$('#fsz');fz.parentNode.insertBefore(qb,fz);qb.onclick=()=>{syncQ();qs.hidden=false};
  /* ---- stop button ---- */
- const sb=document.createElement('button');sb.id='stopb';sb.innerHTML='⏹ Stop · اسكتي';sb.setAttribute('aria-label','Stop speaking');
+ const sb=document.createElement('button');sb.id='stopb';sb.innerHTML='⏹ Stop';sb.setAttribute('aria-label','Stop speaking');
  $('#ctl').appendChild(sb);
  window.stopSpeak=()=>{cmdMute=true;stopPlay();vib([20]);return true};
  sb.onclick=stopSpeak;
@@ -2592,7 +2592,7 @@ VC.unshift(
 })();
 
 /* ===== build 52: no MRCOG text in the UI, stored-settings scrub, version self-heal ===== */
-const BUILD='80';
+const BUILD='81';
 (function(){
  const clean=x=>String(x||'').replace(/\s*(?:-|–|,|·)?\s*\(?\bMRCOG\b\)?/gi,'').replace(/\s{2,}/g,' ').trim();
  /* 1. old saved settings on his phone still carry the old subtitle */
@@ -3525,6 +3525,21 @@ async function readWebsite(a){
   const set=document.querySelector('#more button[data-p=set]');if(set)set.style.display='none';const qb=document.getElementById('qb');if(qb)qb.textContent='🎛️';
   const wrap=document.getElementById('thm')&&document.getElementById('thm').parentNode;
   if(wrap){const g=document.createElement('button');g.type='button';g.className='btn';g.id='gear80';g.textContent='⚙️';g.title='Settings';g.setAttribute('aria-label','Settings');g.onclick=function(){const b=document.querySelector('#more button[data-p=set]');if(b)b.click()};wrap.appendChild(g)}
+ }catch(e){}
+})();
+
+/* ===== build 81: remove the quick-reply row; Stop label; one-page Talk layout ===== */
+(function(){
+ try{
+  const css=document.createElement('style');
+  css.textContent='#qr54{display:none!important}html body #ctl #avatar{width:var(--avs,200px)!important;height:var(--avs,200px)!important;max-height:none!important;margin:2px auto!important}body #ctl{gap:6px!important;padding-top:4px!important}body #ctl #ctrl{padding-top:0!important;padding-bottom:0!important;margin:0 auto!important}main{padding-bottom:4px!important}';
+  document.head.appendChild(css);
+  const mn=document.querySelector('main'),av=document.getElementById('avatar');let cur=200,busy=0;
+  const fit=function(){try{const t=document.getElementById('talk');if(!t||!t.classList.contains('on')||!mn||!av||busy)return;busy=1;
+   let sz=cur;document.documentElement.style.setProperty('--avs',sz+'px');
+   for(let k=0;k<4;k++){const over=mn.scrollHeight-mn.clientHeight;if(Math.abs(over)<=2)break;if(over<0&&sz>=240)break;sz=Math.max(84,Math.min(240,sz-over));document.documentElement.style.setProperty('--avs',sz+'px')}
+   cur=sz;busy=0}catch(e){busy=0}};
+  window.addEventListener('resize',function(){cur=240;fit()});setInterval(function(){cur=240;fit()},2000);setTimeout(function(){cur=240;fit()},300);setTimeout(function(){cur=240;fit()},1500);
  }catch(e){}
 })();
 </script>
