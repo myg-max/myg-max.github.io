@@ -2592,7 +2592,7 @@ VC.unshift(
 })();
 
 /* ===== build 52: no MRCOG text in the UI, stored-settings scrub, version self-heal ===== */
-const BUILD='71';
+const BUILD='72';
 (function(){
  const clean=x=>String(x||'').replace(/\s*(?:-|–|,|·)?\s*\(?\bMRCOG\b\)?/gi,'').replace(/\s{2,}/g,' ').trim();
  /* 1. old saved settings on his phone still carry the old subtitle */
@@ -2747,7 +2747,7 @@ const BUILD54=1;
  function fillResume(){const L=(M.log||[]).filter(x=>x.text);if(!L.length){rc.classList.remove('on');return}
   const u=[...L].reverse().find(x=>x.role==='user'),a=[...L].reverse().find(x=>x.role!=='user');
   const when=new Date(L[L.length-1].ts).toLocaleString('en-GB',{timeZone:TZ,day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-  rc.innerHTML='';const b=document.createElement('b');b.textContent='Where we stopped · وين وقفنا · '+when;rc.appendChild(b);
+  rc.innerHTML='';const b=document.createElement('b');b.textContent='فين وقفنا · '+when;rc.appendChild(b);
   if(u){const s=document.createElement('span');s.textContent='You: '+cut(u.text,90);rc.appendChild(s)}
   if(a){const s=document.createElement('span');s.textContent=S.name+': '+cut(a.text,90);rc.appendChild(s)}
   rc.classList.add('on')}
@@ -3352,6 +3352,16 @@ async function readWebsite(a){
   const ap=function(){const on=!!S.txt71;document.body.classList.toggle('txt71',on);b.classList.toggle('on',on);b.textContent=on?'اخفي النص':'اظهر النص';b.setAttribute('aria-pressed',on)};
   b.onclick=function(){S.txt71=!S.txt71;if(S.txt71)S.subsoff=false;LS.set('myg.set',S);ap()};
   ap();
+ }catch(e){}
+})();
+/* ===== build 72: "where we stopped" is a button; its content shows only after he taps it ===== */
+(function(){
+ try{
+  const css=document.createElement('style');
+  css.textContent='#resume54:not(.open){width:auto;padding:5px 14px;border-radius:999px;text-align:center}#resume54:not(.open) span{display:none}#resume54:not(.open) b{font-size:0;line-height:0}#resume54:not(.open) b::before{content:"فين وقفنا ▾";font-size:calc(13px*var(--fs));line-height:1.6;color:var(--txt);font-weight:700}#resume54.open b::after{content:" ▴"}';
+  document.head.appendChild(css);
+  const r=$('#resume54');if(!r)return;
+  r.onclick=function(){r.classList.toggle('open')};
  }catch(e){}
 })();
 </script>
