@@ -618,6 +618,7 @@ body.showlog #log{display:flex!important;width:100%;max-height:44vh;min-height:1
  <p class="note" id="vmsg"></p>
 </section>
 <section id="set" class="pane">
+ <div class="card" id="sndchk"><b>Sound check · تجربة الصوت</b><div class="note" id="sndst">…</div><div class="row" style="margin-top:6px"><button class="btn" id="sndt" type="button" style="flex:1">اسمع صوت تجريبي · Play test tone</button></div><div class="note" id="updline" hidden style="cursor:pointer;font-weight:600"></div></div>
  <label>Gemini API key (saved on this phone only)</label>
  <input id="key" type="password" placeholder="Paste key from Google AI Studio" autocomplete="off">
  <button class="btn p" id="keysv" style="width:100%;margin-top:6px">Save key</button><div id="keym" class="note"></div>
@@ -1049,7 +1050,7 @@ function play(b){
  const i16=new Int16Array(b);const f=new Float32Array(i16.length);for(let i=0;i<f.length;i++)f[i]=i16[i]/32768;
  const buf=AC.createBuffer(1,f.length,24000);buf.copyToChannel(f,0);const s=AC.createBufferSource();s.buffer=buf;s.connect(anNode());
  const t=Math.max(AC.currentTime+0.02,nextT);s.start(t);nextT=t+buf.duration;srcs.push(s);s.onended=()=>{srcs=srcs.filter(x=>x!==s);if(!srcs.length&&live)setSt(micOn?'Listening…':'Mic is off')};
- setSt('Speaking…');$('#orb').className='live talk';
+ window.__lastAudioAt=Date.now();setSt('Speaking…');$('#orb').className='live talk';
 }
 let AN=null,lvT=0;let OUT=null,OUTEL=null,OUTV=parseFloat(localStorage.getItem('outVol')||'1');if(!(OUTV>=0&&OUTV<=1))OUTV=1;
 const BOOST=2.2;let LIM=null;
@@ -2591,7 +2592,7 @@ VC.unshift(
 })();
 
 /* ===== build 52: no MRCOG text in the UI, stored-settings scrub, version self-heal ===== */
-const BUILD='68';
+const BUILD='69';
 (function(){
  const clean=x=>String(x||'').replace(/\s*(?:-|–|,|·)?\s*\(?\bMRCOG\b\)?/gi,'').replace(/\s{2,}/g,' ').trim();
  /* 1. old saved settings on his phone still carry the old subtitle */
@@ -3309,6 +3310,30 @@ async function readWebsite(a){
    say(txt);document.body.classList.add('showlog');const fx=document.querySelector('#fxt');if(fx)fx.textContent='Hide text';
    window.__pendSay='Greet Mostafa good morning in one or two short Egyptian Arabic sentences and weave in these numbers: '+r.grandTotal+' active accounts across his apps'+(r.grandNewYesterday?', '+r.grandNewYesterday+' new yesterday':'')+(r.grandPending?', '+r.grandPending+' pending requests':'')+'. Congratulate him briefly if there is a paid or threshold alert. Do not ask him anything.';
   }catch(e){}},8000);
+ }catch(e){}
+})();
+
+/* ===== build 69: sound check + version banner ===== */
+(function(){
+ try{
+  const st=function(){const el=$('#sndst');if(!el)return;const p=['Build '+BUILD];
+   p.push('ctx: '+(AC?AC.state:'none'));
+   p.push('out: '+(window.__outViaEl?'element':(OUT?'direct':'not yet')));
+   p.push('vol: '+Math.round(OUTV*100)+'%');
+   if(OUTEL)p.push('el.paused: '+OUTEL.paused);
+   p.push('last model audio: '+(window.__lastAudioAt?new Date(window.__lastAudioAt).toLocaleTimeString():'none'));
+   if(window.__lastTone)p.push('test tone sent '+new Date(window.__lastTone).toLocaleTimeString());
+   el.textContent=p.join(' · ')};
+  setInterval(st,2000);st();
+  $('#sndt').onclick=async function(){try{
+   if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+   try{await AC.resume()}catch(e){}
+   const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=660;g.gain.value=0.3;o.connect(g);g.connect(anNode());o.start();o.stop(AC.currentTime+0.7);
+   window.__lastTone=Date.now();st();
+  }catch(e){const el=$('#sndst');if(el)el.textContent='Sound error: '+e.message}};
+  fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+   if(+j.build>+BUILD){const u=$('#updline');if(!u)return;u.hidden=false;u.textContent='فيه تحديث جديد ('+j.build+') · اضغط هنا للتحديث';u.onclick=function(){try{if('caches' in window)caches.keys().then(function(ks){ks.forEach(function(k){if(k.indexOf('myg-asst-')===0)caches.delete(k)})})}catch(e){}setTimeout(function(){location.reload()},300)}}
+  }).catch(function(){});
  }catch(e){}
 })();
 </script>
