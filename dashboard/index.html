@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
+<head><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
@@ -207,6 +207,7 @@ var APPS=[
 ];
 function appCounts(k,c){return k==='mg'?{t:c.mg,f:c.mgPaid}:k==='qb'?{t:c.qb,f:c.qbPaid}:{t:0,f:0}}
 var PAY_MSG="";
+(function(){var B='d2';fetch('/dashboard/build.txt?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){t=(t||'').trim();if(t&&t!==B&&location.search.indexOf('r='+t)<0)location.replace(location.pathname+'?r='+encodeURIComponent(t))}).catch(function(){})})();
 var PROMOS=[
  ['My Guidelines','The full O&G guideline library','my-guidelines','my-guidelines.jpg'],
  ['MRCOG Part 1 Question Bank','Question bank with study plan','part1-bank','part1-bank.jpg'],
