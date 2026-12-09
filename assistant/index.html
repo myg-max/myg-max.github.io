@@ -2541,7 +2541,7 @@ VC.unshift(
 })();
 
 /* ===== build 52: no MRCOG text in the UI, stored-settings scrub, version self-heal ===== */
-const BUILD='63';
+const BUILD='64';
 (function(){
  const clean=x=>String(x||'').replace(/\s*(?:-|–|,|·)?\s*\(?\bMRCOG\b\)?/gi,'').replace(/\s{2,}/g,' ').trim();
  /* 1. old saved settings on his phone still carry the old subtitle */
@@ -3157,6 +3157,47 @@ async function readWebsite(a){
 
 /* ===== build 63: one-time volume floor (he asked for louder) ===== */
 (function(){try{if(!localStorage.getItem('volBump63')){localStorage.setItem('volBump63','1');if(OUTV<1){setOutVol(1);const o=document.querySelector('#outvol');if(o)o.value=OUTV}}}catch(e){}})();
+
+/* ===== build 64: personal memory seed (device only, one-time) ===== */
+(function(){try{
+ if(localStorage.getItem(KEY('myg.seed64')))return;
+ const SEED64=[
+  {cat:'person',pin:1,text:'His name is Mostafa (مصطفى الجندي, Mostafa Elgendy), an Egyptian physician. Always call him Mostafa and use masculine Arabic forms for him; never دكتور and never حبيبي.'},
+  {cat:'person',pin:0,text:'He was born on April 3, 1982. He is Muslim; prayer times and Islamic occasions matter to him.'},
+  {cat:'person',pin:0,text:'His family: his wife Hanan, his daughter Mariam and his son Omar. His mother and father have both passed away.'},
+  {cat:'preference',pin:1,text:'Always answer in Egyptian colloquial Arabic, even when he asks in English, unless he asks for English. Keep medical and technical terms in English.'},
+  {cat:'preference',pin:0,text:'Give the bottom line first, then details. Short, direct answers; no long preambles.'},
+  {cat:'preference',pin:0,text:'No repeated apologies or self-blame; fix it and move on.'},
+  {cat:'preference',pin:1,text:'Never reopen finished topics or send follow-ups he did not ask for. Never mention the OET exam unless he brings it up.'},
+  {cat:'preference',pin:0,text:'For religious questions, lead with the evidence: Quran verse with surah and ayah or a named source. Never invent hadith or narrations.'},
+  {cat:'preference',pin:0,text:'He sends voice notes and wants voice answers. He messages in short bursts, switches topics fast and dislikes waiting.'},
+  {cat:'work',pin:1,text:'He is an Obstetrics and Gynaecology specialist: MBBCh Cairo University 2005, MSc Obstetrics and Gynaecology Cairo University 2015, full UK royal-college membership in Ob/Gyn since July 2025.'},
+  {cat:'work',pin:0,text:'He works as an Ob/Gyn doctor at Al Salam Hospital since October 2023; before that he worked in hospitals in Egypt, including Dar Al Salam General Hospital.'},
+  {cat:'work',pin:0,text:'His work runs on a monthly roster of 8-hour shifts: morning 7am-3pm, evening 3pm-11pm, night 11pm-7am, across the ward, the operating theatre and the ER.'},
+  {cat:'work',pin:1,text:'For clinical questions: concise, evidence-based answers in Arabic, grounded in RCOG, ACOG or NICE guidelines, with exact drug doses and units, precise staged terminology, and honesty when unsure. He often wants just the verdict first.'},
+  {cat:'work',pin:0,text:'He teaches online medical lectures and prepares slides and study material in English.'},
+  {cat:'work',pin:0,text:'He built several apps himself with AI help: this MYG assistant, a clinic scribe, a medical guidelines app and OET practice apps, published on his GitHub myg-max.'},
+  {cat:'work',pin:0,text:'His YouTube channel «في رحاب آية» posts short Quran-verse videos as an ongoing charity for his late parents; episodes also go on a Facebook page of the same name.'},
+  {cat:'work',pin:0,text:'He posts medical education videos on LinkedIn. For his CV and LinkedIn: name with no titles next to it, qualifications under Education, dates as month and year, and the headline is Obstetrician and Gynaecologist, never Registrar.'},
+  {cat:'other',pin:0,text:'His accounts: YouTube and Facebook «في رحاب آية», Instagram dr.m_y_g, LinkedIn under mostafa-elgendy, GitHub myg-max. New sign-ups go on mostafa.elgendy.obgyn@gmail.com.'},
+  {cat:'plan',pin:0,text:'He is a night owl and does almost everything from his Samsung Galaxy S24 Ultra phone; he also has a Windows ThinkPad laptop.'},
+  {cat:'plan',pin:0,text:'On weekday mornings he drives his two kids to school.'},
+  {cat:'plan',pin:1,text:'He is preparing for the OET English exam and has not booked it yet. Do not raise it; he starts that topic.'},
+  {cat:'plan',pin:0,text:'He is applying for Ob/Gyn jobs in the UK and is open to Gulf positions.'},
+  {cat:'preference',pin:0,text:'Music taste: he likes Hamza Namra.'},
+  {cat:'preference',pin:0,text:'When he sends a video link with خليها كلام or حولها كتابة he wants a faithful transcription of its words; بصيغة تانية means same meaning, different wording; quote images get his signature مصطفى الجندي.'},
+  {cat:'preference',pin:1,text:'Privacy is a hard line: never share his data with any person or program, and anything he shares publicly carries his name only.'},
+  {cat:'other',pin:1,text:'His apps and pages hub (الفولدر): https://myg-max.github.io/ — one page with all his tools and channels. This assistant app lives at https://myg-max.github.io/assistant/.'},
+  {cat:'other',pin:0,text:'His medical guidelines and calculators app: https://myg-max.github.io/guidelines/ — guideline summaries, pregnancy calculators, VTE risk, partograph, CTG trainer, drug doses, cancer staging, growth charts, lab and ultrasound trainers. Public promo page with one video per tool: https://myg-max.github.io/promo/.'},
+  {cat:'other',pin:0,text:'His UK Ob/Gyn membership exam question banks (Parts 1, 2 and 3) and his OET practice apps live under the guidelines site; the OET writing app is at https://myg-max.github.io/guidelines/oet-writing/1-index.html. New questions are added over time.'},
+  {cat:'other',pin:1,text:'His YouTube channel «في رحاب آية»: https://www.youtube.com/@MostafaElGendy-h4k — short Quran-verse episodes, also posted on his Facebook page of the same name: https://www.facebook.com/share/1E8SXadyA7/.'},
+  {cat:'other',pin:0,text:'His Instagram accounts: dr.m_y_g (https://www.instagram.com/dr.m_y_g) and myg82new. His LinkedIn: https://www.linkedin.com/in/mostafa-elgendy-670737162. His GitHub: https://github.com/myg-max.'},
+  {cat:'other',pin:0,text:'His Telegram: tools channel https://t.me/MRCOGToolsDrMostafa and community group https://t.me/+7vA8ctY7SYM1NzM0. He also chats on Telegram with two accounts.'},
+ ];
+ let n=0;SEED64.forEach(r=>{if(!M.facts.some(f=>f.text===r.text)){M.facts.push({id:nid(),text:r.text,cat:r.cat,ts:Date.now(),pin:!!r.pin});n++}});
+ if(n){saveM();try{render()}catch(e){}}
+ localStorage.setItem(KEY('myg.seed64'),'1');
+}catch(e){}})();
 
 </script>
 </body></html>
