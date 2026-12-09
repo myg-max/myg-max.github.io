@@ -206,7 +206,7 @@ var APPS=[
  {n:'UKMEC Condition Checker',h:'https://myg-max.github.io/guidelines/20-ukmec-condition-checker.html',k:'z'}
 ];
 function appCounts(k,c){return k==='mg'?{t:c.mg,f:c.mgPaid}:k==='qb'?{t:c.qb,f:c.qbPaid}:{t:0,f:0}}
-var PAY_MSG="الاشتراك السنوي / Annual subscription\n\nداخل مصر: 1,500 جنيه\nInstaPay: myg1982@instapay\nhttps://ipn.eg/S/myg1982/instapay/1fegKK\n\nOutside Egypt: $40\nBank transfer:\nName: Mostafa Yousry Mohamed Farid El Gendy\nBank: National Bank of Egypt\nIBAN: EG270003006850001486778010190\nSWIFT: NBEGEGCX068\n\nمن فضلك، بعد الدفع أرسل صورة التحويل وعنوان بريدك الإلكتروني.\nKindly, after paying, send the transfer receipt and your email address.";
+var PAY_MSG="";
 var PROMOS=[
  ['My Guidelines','The full O&G guideline library','my-guidelines','my-guidelines.jpg'],
  ['MRCOG Part 1 Question Bank','Question bank with study plan','part1-bank','part1-bank.jpg'],
@@ -334,7 +334,7 @@ function loadLive(){
 }
 function loadData(first){
   return api('a=dashget&tok='+encodeURIComponent(tok())).then(function(r){
-    if(r&&r.ok&&r.data){D=r.data;document.getElementById('gate').hidden=true;document.getElementById('panel').hidden=false;render();var lf=document.getElementById('lastFetch');if(lf)lf.textContent='· Refreshed '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});if(first)loadLive();return true}
+    if(r&&r.ok&&r.data){D=r.data;PAY_MSG=r.pay||'';document.getElementById('gate').hidden=true;document.getElementById('panel').hidden=false;render();var lf=document.getElementById('lastFetch');if(lf)lf.textContent='· Refreshed '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});if(first)loadLive();return true}
     if(r&&r.error==='denied'){showGate('denied');return false}
     return false;
   }).catch(function(){return false});
