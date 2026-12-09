@@ -2528,7 +2528,7 @@ VC.unshift(
 })();
 
 /* ===== build 52: no MRCOG text in the UI, stored-settings scrub, version self-heal ===== */
-const BUILD='61';
+const BUILD='62';
 (function(){
  const clean=x=>String(x||'').replace(/\s*(?:-|–|,|·)?\s*\(?\bMRCOG\b\)?/gi,'').replace(/\s{2,}/g,' ').trim();
  /* 1. old saved settings on his phone still carry the old subtitle */
@@ -3112,26 +3112,27 @@ async function readWebsite(a){
 (function(){
  try{
   var HER=AVATARS.her.svg;
-  function mk(badge,a,b,nm){return {n:nm,svg:HER.split('#e8a6b8').join(a).split('#d9779a').join(b)+'<circle cx="163" cy="163" r="24" fill="#ffffff" stroke="'+b+'" stroke-width="3"/><text x="163" y="173" font-size="26" text-anchor="middle">'+badge+'</text>'}}
-  AVATARS.av_quran=mk('📖','#6ee7b7','#059669','Quran · قران');
-  AVATARS.av_dream=mk('🌙','#c4b5fd','#7c3aed','Dreams · احلام');
-  AVATARS.av_talk=mk('🎤','#93c5fd','#2563eb','Interview · انترفيو');
-  AVATARS.av_abc=mk('Aa','#86efac','#16a34a','English · انجليزي');
-  AVATARS.av_lang=mk('🗣️','#5eead4','#0d9488','Translator · مترجم');
-  AVATARS.av_clin=mk('🩺','#7dd3fc','#0284c7','Medical · طبي');
-  AVATARS.av_drv=mk('🚗','#fdba74','#ea580c','Driving · قياده');
-  AVATARS.av_meet=mk('👥','#cbd5e1','#475569','Meeting · اجتماع');
-  AVATARS.av_deb=mk('💬','#fda4af','#e11d48','Debate · مناظره');
-  AVATARS.av_adhkar=mk('📿','#fcd34d','#b45309','Adhkar · اذكار');
-  AVATARS.av_memo=mk('📝','#a5b4fc','#4f46e5','Review · مراجعه');
-  AVATARS.av_goal=mk('🎯','#f9a8d4','#be185d','Goals · اهداف');
+    function mk(a,b,nm,ex){return {n:nm,svg:HER.split('#e8a6b8').join(a).split('#d9779a').join(b)+ex}}
+  AVATARS.av_quran=mk('#6ee7b7','#059669','Quran · قران','<path d="M42 92Q40 38 100 34Q160 38 158 92Q146 58 100 56Q54 58 42 92Z" fill="#059669"/><path d="M42 92Q38 136 54 168L66 162Q50 128 50 94Z" fill="#059669"/><path d="M158 92Q162 136 146 168L134 162Q150 128 150 94Z" fill="#059669"/><g><rect x="104" y="162" width="46" height="28" rx="4" fill="#fff" stroke="#059669" stroke-width="2.5"/><line x1="127" y1="162" x2="127" y2="190" stroke="#059669" stroke-width="2"/><path d="M111 170h10M111 178h10M133 170h10M133 178h10" stroke="#6ee7b7" stroke-width="2.5" stroke-linecap="round"/></g>');
+  AVATARS.av_dream=mk('#c4b5fd','#7c3aed','Dreams · احلام','<path d="M52 66Q58 28 104 26L150 46Q156 50 152 58L104 42Q68 46 52 66Z" fill="#7c3aed"/><circle cx="152" cy="54" r="9" fill="#c4b5fd"/><ellipse cx="82" cy="97" rx="10" ry="12" fill="#1b2340"/><path d="M74 99q8 7 16 0" stroke="#c4b5fd" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="118" cy="97" rx="10" ry="12" fill="#1b2340"/><path d="M110 99q8 7 16 0" stroke="#c4b5fd" stroke-width="3" fill="none" stroke-linecap="round"/><text x="152" y="88" font-size="15" fill="#c4b5fd" font-weight="700">z</text><text x="162" y="72" font-size="19" fill="#c4b5fd" font-weight="700">z</text><text x="174" y="52" font-size="24" fill="#c4b5fd" font-weight="700">z</text>');
+  AVATARS.av_talk=mk('#93c5fd','#2563eb','Interview · انترفيو','<path d="M50 200Q50 166 100 166Q150 166 150 200Z" fill="#1e293b"/><path d="M50 200Q50 166 100 166L84 168 70 200Z" fill="#334155"/><path d="M150 200Q150 166 100 166L116 168 130 200Z" fill="#334155"/><path d="M86 166l14 20 14-20Z" fill="#f8fafc"/><path d="M100 186l-5 6 5 12 5-12Z" fill="#2563eb"/><circle cx="146" cy="150" r="11" fill="#475569" stroke="#93c5fd" stroke-width="3"/><rect x="141" y="158" width="10" height="26" rx="5" fill="#334155"/>');
+  AVATARS.av_abc=mk('#86efac','#16a34a','English · انجليزي','<path d="M100 26L158 42 100 58 42 42Z" fill="#14532d"/><rect x="66" y="42" width="68" height="14" rx="6" fill="#16a34a"/><line x1="154" y1="44" x2="154" y2="66" stroke="#facc15" stroke-width="3"/><circle cx="154" cy="68" r="4.5" fill="#facc15"/><circle cx="82" cy="97" r="15" fill="none" stroke="#fff" stroke-width="3"/><circle cx="118" cy="97" r="15" fill="none" stroke="#fff" stroke-width="3"/><line x1="97" y1="97" x2="103" y2="97" stroke="#fff" stroke-width="3"/>');
+  AVATARS.av_lang=mk('#5eead4','#0d9488','Translator · مترجم','<path d="M54 92Q54 50 100 50Q146 50 146 92" fill="none" stroke="#0d9488" stroke-width="7"/><rect x="46" y="86" width="16" height="26" rx="7" fill="#0d9488"/><rect x="138" y="86" width="16" height="26" rx="7" fill="#0d9488"/><path d="M146 110Q144 130 120 134" fill="none" stroke="#0d9488" stroke-width="4"/><circle cx="118" cy="134" r="5.5" fill="#5eead4"/>');
+  AVATARS.av_clin=mk('#7dd3fc','#0284c7','Medical · طبي','<path d="M50 200Q50 166 100 166Q150 166 150 200Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/><path d="M86 166l14 18 14-18Z" fill="#0284c7"/><path d="M78 168Q74 186 88 194" fill="none" stroke="#475569" stroke-width="4"/><path d="M122 168Q126 186 112 194" fill="none" stroke="#475569" stroke-width="4"/><circle cx="100" cy="196" r="8" fill="#0284c7" stroke="#475569" stroke-width="2.5"/>');
+  AVATARS.av_drv=mk('#fdba74','#ea580c','Driving · قياده','<path d="M54 72Q54 42 100 42Q146 42 146 72Z" fill="#ea580c"/><rect x="42" y="66" width="116" height="11" rx="5.5" fill="#c2410c"/><circle cx="100" cy="46" r="4" fill="#c2410c"/><circle cx="100" cy="187" r="15" fill="none" stroke="#334155" stroke-width="6"/><path d="M100 172v30M87 180l26 14M113 180l-26 14" stroke="#334155" stroke-width="4" stroke-linecap="round"/>');
+  AVATARS.av_meet=mk('#cbd5e1','#475569','Meeting · اجتماع','<path d="M50 200Q50 166 100 166Q150 166 150 200Z" fill="#475569"/><path d="M86 166l14 16 14-16Z" fill="#f8fafc"/><rect x="110" y="182" width="20" height="15" rx="2.5" fill="#fff" stroke="#64748b" stroke-width="2"/><path d="M88 168L110 186M112 168L130 184" stroke="#94a3b8" stroke-width="2" fill="none"/><line x1="114" y1="188" x2="126" y2="188" stroke="#64748b" stroke-width="2"/><line x1="114" y1="192" x2="122" y2="192" stroke="#64748b" stroke-width="2"/>');
+  AVATARS.av_deb=mk('#fda4af','#e11d48','Debate · مناظره','<path d="M92 166h16l-4 8 4 22-8 8-8-8 4-22Z" fill="#e11d48"/><rect x="140" y="118" width="34" height="22" rx="9" fill="#fff" stroke="#e11d48" stroke-width="2.5"/><path d="M146 140l-5 10 13-8Z" fill="#fff" stroke="#e11d48" stroke-width="2.5"/><text x="157" y="135" font-size="15" font-weight="700" text-anchor="middle" fill="#e11d48">!</text>');
+  AVATARS.av_adhkar=mk('#fcd34d','#b45309','Adhkar · اذكار','<path d="M140 32a13 13 0 1 0 0 26 10 10 0 1 1 0-26Z" fill="#f59e0b"/><circle cx="137.9" cy="147.7" r="3.4" fill="#fcd34d" stroke="#b45309" stroke-width="1.2"/><circle cx="143.8" cy="150.3" r="3.4" fill="#fcd34d" stroke="#b45309" stroke-width="1.2"/><circle cx="148.8" cy="153.6" r="3.4" fill="#fcd34d" stroke="#b45309" stroke-width="1.2"/><circle cx="153.1" cy="157.6" r="3.4" fill="#fcd34d" stroke="#b45309" stroke-width="1.2"/><circle cx="156.6" cy="162.4" r="3.4" fill="#fcd34d" stroke="#b45309" stroke-width="1.2"/><circle cx="159.3" cy="167.8" r="3.4" fill="#fcd34d" stroke="#b45309" stroke-width="1.2"/><circle cx="161.2" cy="174.0" r="3.4" fill="#fcd34d" stroke="#b45309" stroke-width="1.2"/><path d="M162 178v12M157 190h10" stroke="#b45309" stroke-width="2.5" stroke-linecap="round"/>');
+  AVATARS.av_memo=mk('#a5b4fc','#4f46e5','Review · مراجعه','<g transform="rotate(35 160 88)"><rect x="156" y="64" width="8" height="34" rx="2" fill="#facc15"/><path d="M156 64l4-9 4 9Z" fill="#92400e"/><rect x="156" y="94" width="8" height="5" fill="#f9a8d4"/></g><rect x="102" y="162" width="42" height="30" rx="4" fill="#fff" stroke="#4f46e5" stroke-width="2.5"/><rect x="116" y="158" width="14" height="8" rx="3" fill="#4f46e5"/><path d="M109 173h28M109 181h28" stroke="#a5b4fc" stroke-width="2.5" stroke-linecap="round"/>');
+  AVATARS.av_goal=mk('#f9a8d4','#be185d','Goals · اهداف','<path d="M50 58h100v11H50Z" fill="#be185d"/><path d="M150 64l14 8M150 69l12 12" stroke="#be185d" stroke-width="4" stroke-linecap="round"/><path d="M92 176l-8-10M108 176l8-10" stroke="#f9a8d4" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="188" r="11" fill="#fff" stroke="#be185d" stroke-width="3"/><circle cx="100" cy="188" r="6.5" fill="none" stroke="#be185d" stroke-width="2"/><circle cx="100" cy="188" r="2.8" fill="#be185d"/>');
+  try{var st62=document.createElement('style');st62.textContent='@keyframes avsw62{0%{transform:scale(.9);filter:brightness(1.7) saturate(1.4)}100%{transform:scale(1);filter:none}}#avatar.avsw62{animation:avsw62 .6s ease}';document.head.appendChild(st62)}catch(e){}
  }catch(e){}
  var AV61MAP={m_quran:'av_quran',m_adhkar:'av_adhkar',m_report:'av_clin',m_interview:'av_talk',m_preshift:'av_memo',m_viva:'av_talk',m_memo:'av_memo',m_pray:'av_adhkar',m_paper:'av_memo',m_lnk:'av_goal',m_cnote:'av_clin',m_calc:'av_clin',clin:'av_clin',prac:'av_abc',interp:'av_lang',drive:'av_drv',meet:'av_meet',debate:'av_deb',g_lnk:'av_goal',g_rec:'av_goal',g_int:'av_goal',g_sh:'av_goal',g_app:'av_goal',g_eml:'av_goal'};
  window.__avOv=null;
  function syncAv61(){try{
    var want=null;for(var k in AV61MAP){if(S[k]){want=AV61MAP[k];break}}
    if(!want&&window.__topicAv)want=window.__topicAv;
-   if(want!==window.__avOv){window.__avOv=want;try{drawAvatar()}catch(e){}}
+   if(want!==window.__avOv){window.__avOv=want;try{drawAvatar()}catch(e){}try{var av62=document.getElementById('avatar');if(av62){av62.classList.remove('avsw62');void av62.offsetWidth;av62.classList.add('avsw62')}}catch(e){}try{chime()}catch(e){}}
   }catch(e){}}
  var _avCur61=avCur;
  avCur=function(){if(window.__avOv&&AVATARS[window.__avOv])return window.__avOv;return _avCur61()};
