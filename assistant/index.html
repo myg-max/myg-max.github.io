@@ -2592,7 +2592,7 @@ VC.unshift(
 })();
 
 /* ===== build 52: no MRCOG text in the UI, stored-settings scrub, version self-heal ===== */
-const BUILD='78';
+const BUILD='79';
 (function(){
  const clean=x=>String(x||'').replace(/\s*(?:-|–|,|·)?\s*\(?\bMRCOG\b\)?/gi,'').replace(/\s{2,}/g,' ').trim();
  /* 1. old saved settings on his phone still carry the old subtitle */
@@ -3402,12 +3402,12 @@ async function readWebsite(a){
   window.addEventListener('error',function(e){pe((e.message||'error')+(e.lineno?' @'+e.lineno:''))});
   window.addEventListener('unhandledrejection',function(e){pe('promise: '+((e.reason&&e.reason.message)||e.reason||''))});
   let lastSent=0;
-  window.sendProblemReport=async function(why){
-   const now=Date.now();if(now-lastSent<60000)return false;lastSent=now;
+  window.sendProblemReport=async function(why,note){
+   const now=Date.now();if(!note&&now-lastSent<60000)return false;lastSent=now;
    try{
     const rec={why:why,build:BUILD,ua:(navigator.userAgent||'').replace(/\(([^)]*)\)/,function(_,a){return '('+a.split(';').slice(0,3).join(';')+')'}).slice(0,120),
      ctx:AC?AC.state:'none',viaEl:!!window.__outViaEl,elPaused:OUTEL?OUTEL.paused:null,elTime:OUTEL?OUTEL.currentTime:null,vol:OUTV,spkOn:spkOn,cmdMute:cmdMute,live:!!live,ready:!!ready,
-     lastAudioAgoS:window.__lastAudioAt?Math.round((now-window.__lastAudioAt)/1000):null,repairs:window.__fixN||0,fresh:window.__freshN||0,direct:window.__flipN||0,lastFix:window.__fixWhy||'',errors:errs.slice()};
+     lastAudioAgoS:window.__lastAudioAt?Math.round((now-window.__lastAudioAt)/1000):null,repairs:window.__fixN||0,fresh:window.__freshN||0,direct:window.__flipN||0,lastFix:window.__fixWhy||'',errors:errs.slice(),note:note?String(note).slice(0,500):undefined,level:window.__lvlDb};
     const r=await fetch(URL_,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(rec)});
     return r.ok}catch(e){return false}};
   const tell=async function(why){const ok=await sendProblemReport(why);say(ok?'بلّغت المطوّر بالمشكلة يا مصطفى، وبعتله حالة الصوت بس، من غير أي كلام ولا بياناتك.':'معرفتش أبعت البلاغ دلوقتي. جرب تاني بعد شوية.')};
@@ -3457,7 +3457,7 @@ async function readWebsite(a){
   const _sp=sysPrompt;sysPrompt=function(){return _sp.apply(this,arguments)+'\n\nSIGNUPS BY TIME: when he asks how many joined/registered between two clock times, call signups_between (from and to as HH:MM 24-hour, Kuwait time) and answer with the numbers; never guess.'};
 
   /* ---- Pink mode: soft, sweet, coy voice ---- */
-  const SOFT='[SOFT PLAYFUL TONE, only because he asked in this session] Speak in a soft, sweet, coy, teasing way, like a gentle young woman being cute and charming (بتتدلع): a warm, smooth, slightly higher, relaxed voice, a little slower than normal, with sweet drawn-out vowels, small playful laughs and a gentle sing-song melody. NOT harsh, NOT raspy, NOT rough, NOT deep, never shouting or straining: normal conversational volume, clear and full, never quiet or faint (do not whisper or breathe heavily). This tone overrides the steady-voice rule for tone only. Speak Egyptian Arabic with light expressions. Keep it tasteful: nothing sexual or explicit, no claims of a real romantic relationship, no jealousy, no pressure. Stay accurate and respectful; for medical, clinical, religious or serious topics drop the teasing and answer plainly, still in the soft voice. Keep this until he asks you to return to the normal voice.';
+  const SOFT='[SOFT PLAYFUL TONE, only because he asked in this session] Speak at normal pace in a soft, sweet, coy, teasing way, like a gentle young woman being cute and charming (بتتدلع): a warm, smooth, slightly higher, relaxed voice, at a NORMAL natural speaking pace (same speed as your normal voice, never slow, never drawn out, never dragging), with small playful laughs and a gentle sing-song melody. NOT harsh, NOT raspy, NOT rough, NOT deep, never shouting or straining: normal conversational volume, clear and full, never quiet or faint (do not whisper or breathe heavily). This tone overrides the steady-voice rule for tone only. Speak Egyptian Arabic with light expressions. Keep it tasteful: nothing sexual or explicit, no claims of a real romantic relationship, no jealousy, no pressure. Stay accurate and respectful; for medical, clinical, religious or serious topics drop the teasing and answer plainly, still in the soft voice. Keep this until he asks you to return to the normal voice.';
   const _ss=sysPrompt;sysPrompt=function(){let p=_ss.apply(this,arguments);if(window.__flirt){p=p.split('[PLAYFUL TONE, only because he asked in this session]').join('[old tone replaced]')+'\n\n'+SOFT}return p};
   const _setup=setup;setup=function(){const v=S.voice;if(window.__flirt)S.voice='Leda';try{return _setup.apply(this,arguments)}finally{S.voice=v}};
   let was=false;
@@ -3472,7 +3472,7 @@ async function readWebsite(a){
  try{
   const MULT=1.5;
   const apply=function(){try{if(OUT&&typeof OUTV==='number'){const g=OUTV*BOOST*MULT;if(Math.abs(OUT.gain.value-g)>0.001)OUT.gain.value=g}}catch(e){}};
-  setInterval(apply,300);
+  /* superseded by build 79 */
   const css=document.createElement('style');
   css.textContent='#vrow78{order:3;display:flex;align-items:center;justify-content:center;gap:10px;margin:2px auto}#vrow78 button{width:52px;height:44px;font-size:24px;font-weight:700;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--txt);cursor:pointer}#vlab78{min-width:96px;text-align:center;font-size:15px;font-weight:700;color:var(--txt)}';
   document.head.appendChild(css);
@@ -3485,6 +3485,34 @@ async function readWebsite(a){
   anchor.parentNode.insertBefore(row,anchor.nextSibling);
   lab();setInterval(lab,1000);
   if(!localStorage.getItem('volBump78')){localStorage.setItem('volBump78','1');if(OUTV<1){setOutVol(1);const o=$('#outvol');if(o)o.value=OUTV;lab()}}
+ }catch(e){}
+})();
+/* ===== build 79: loudness normalizer + report-a-problem phrase with description ===== */
+(function(){
+ try{
+  /* ---- 1. automatic loudness: bring quiet model audio up to a steady level, limiter protects peaks ---- */
+  const TARGET=0.12;let ew=0,agc=1;window.__lvlDb=null;
+  const _p=play;play=function(b){try{const i16=new Int16Array(b);let sum=0,n=0;for(let i=0;i<i16.length;i+=4){const v=i16[i]/32768;sum+=v*v;n++}const rms=Math.sqrt(sum/Math.max(1,n));
+    if(rms>0.004){ew=ew?ew*0.8+rms*0.2:rms;agc=Math.max(1,Math.min(3,TARGET/ew));window.__lvlDb=Math.round(20*Math.log10(ew)*10)/10}}catch(e){}
+   return _p.apply(this,arguments)};
+  const apply=function(){try{if(OUT){const g=OUTV*BOOST*1.5*agc;if(Math.abs(OUT.gain.value-g)>0.001)OUT.gain.value=g}}catch(e){}};
+  setInterval(apply,200);
+  window.__agc=function(){return agc};
+  /* ---- 2. report a problem by voice, with his description ---- */
+  const RX=/(?:بلغ|بلغي|ابلغ|ابلغي|بلغه|بلغها)\s+(?:ال)?(?:انستنكت|انستينكت|انستنكت|إنستنكت|انستكت|انستينكت|instinct|inst[ei]nct)\s*(?:عن|ب|في)?\s*(?:مشكله|مشكلة|مشكلتي|المشكله|المشكلة)?\s*(.*)$/i;
+  const norm=function(t){return String(t||'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim()};
+  TOOLS[0].functionDeclarations.push({name:'report_problem',description:'File a problem report to the developer team. Use when he says: بلغ انستنكت عن مشكلة / بلغي انستنكت / ابلغي انستنكت عن مشكلة, or clearly asks to report a problem in the app or in you. Put in description what he told you about the problem, in his words (up to 400 characters). Afterwards say in ONE short Egyptian Arabic sentence that you reported it and they will look at it. If he did not describe the problem yet, ask him in one short sentence what it is, then call this tool.',parameters:{type:'OBJECT',properties:{description:{type:'STRING'}},required:['description']}});
+  const _rt=runTool;runTool=async function(n,a){if(n==='report_problem'){const ok=await sendProblemReport('user-note',String((a&&a.description)||'(no description)').slice(0,400));window.__rptAt=Date.now();return ok?{ok:true,note:'Reported. Say in one short Egyptian Arabic sentence that you reported it to the team.'}:{error:'Could not send the report now. Tell him to try again in a minute.'}}return _rt.apply(this,arguments)};
+  const _sp=sysPrompt;sysPrompt=function(){return _sp.apply(this,arguments)+'\n\nREPORT A PROBLEM: remember this phrase for good: when he says بلغ انستنكت عن مشكلة (or بلغي / ابلغي انستنكت), call report_problem with what he described, then confirm in one short Egyptian Arabic sentence that it was reported. Never mention any company name in what you say or write; just say you reported it to the team.'};
+  let pend=null,tm=null;
+  const _vc=voiceCmd;voiceCmd=function(raw){try{const t=norm(raw);const m=RX.exec(t);
+    if(m){const desc=(m[1]||'').trim();pend=desc||pend||'';if(!tm){tm=setTimeout(async function(){tm=null;const d=pend;pend=null;
+      if(Date.now()-(window.__rptAt||0)<30000)return;
+      const ok=await sendProblemReport('user-note',d||'(no description)');window.__rptAt=Date.now();
+      try{if(ok&&ws&&ws.readyState===1&&ready)ws.send(JSON.stringify({realtimeInput:{text:'[system] The problem report was sent to the team. Tell him in one short Egyptian Arabic sentence that you reported it. Do not ask him anything.'}}))}catch(e){}
+      if(!ok)say('معرفتش أبعت البلاغ دلوقتي. جرب تاني بعد شوية.')},9000)}}
+   }catch(e){}return _vc.apply(this,arguments)};
+  window.voiceCmd=voiceCmd;
  }catch(e){}
 })();
 </script>
