@@ -707,7 +707,7 @@ $('#moreb').onclick=()=>{const open=$('#more').hidden;$('#more').hidden=!open;if
 document.querySelectorAll('nav button[data-p],#more button').forEach(b=>b.onclick=()=>{$('#more').hidden=true;document.querySelectorAll('nav button[data-p],#more button').forEach(x=>x.classList.toggle('on',x===b));$('#moreb').classList.toggle('on',!['talk','tasks'].includes(b.dataset.p));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));const pid=b.dataset.p;$('#backbar').hidden=pid==='talk';$('#backt').textContent=pid==='talk'?'':b.textContent;const hs=history.state||{};if(pid!=='talk'&&!NAVBACK){if(hs.p||hs.more)history.replaceState({p:pid},'');else history.pushState({p:pid},'')}else if(pid==='talk'&&!NAVBACK&&hs.p)history.back();render()});
 
 /* ---------- log UI ---------- */
-let curU=null,curM=null;
+let curU=null,curM=null,lastU='';
 function bub(cls,txt){const d=document.createElement('div');d.className='b '+cls;d.textContent=txt;$('#log').appendChild(d);if(cls==='m'&&txt)decoM(d);$('#log').scrollTop=1e9;return d}
 function say(t){bub('s',t)}
 window.ERRS=[];window.addEventListener('error',e=>{ERRS.push((e.message||'error')+' @'+(e.lineno||'?'));ERRS=ERRS.slice(-8)});window.addEventListener('unhandledrejection',e=>{ERRS.push('promise: '+((e.reason&&e.reason.message)||e.reason));ERRS=ERRS.slice(-8)});
@@ -1007,12 +1007,14 @@ function play(b){
  setSt('Speaking…');$('#orb').className='live talk';
 }
 let AN=null,lvT=0;let OUT=null,OUTEL=null,OUTV=parseFloat(localStorage.getItem('outVol')||'1');if(!(OUTV>=0&&OUTV<=1))OUTV=1;
+const BOOST=2.2;let LIM=null;
+function limNode(){if(LIM&&LIM.context===AC)return LIM;LIM=AC.createDynamicsCompressor();LIM.threshold.value=-3;LIM.knee.value=0;LIM.ratio.value=20;LIM.attack.value=0.001;LIM.release.value=0.1;return LIM}
 /* Playback goes through a hidden <audio> element (media stream) instead of AC.destination, so on Android the phone's volume buttons control it while the mic is open. */
-function outNode(){if(OUT&&OUT.context===AC)return OUT;OUT=AC.createGain();OUT.gain.value=OUTV;let viaEl=false;
+function outNode(){if(OUT&&OUT.context===AC)return OUT;OUT=AC.createGain();OUT.gain.value=OUTV*BOOST;let viaEl=false;const LN=limNode();OUT.connect(LN);
  try{if(AC.createMediaStreamDestination){const md=AC.createMediaStreamDestination();OUTEL=document.createElement('audio');OUTEL.setAttribute('playsinline','');OUTEL.autoplay=true;OUTEL.volume=1;OUTEL.srcObject=md.stream;OUTEL.style.display='none';document.body.appendChild(OUTEL);
-  const pr=OUTEL.play();if(pr&&pr.catch)pr.catch(()=>{try{OUT.disconnect();OUT.connect(AC.destination)}catch(e){}});OUT.connect(md);viaEl=true}}catch(e){}
- if(!viaEl)OUT.connect(AC.destination);return OUT}
-function setOutVol(v){OUTV=Math.max(0,Math.min(1,v));localStorage.setItem('outVol',OUTV);if(OUT)OUT.gain.value=OUTV}
+  const pr=OUTEL.play();if(pr&&pr.catch)pr.catch(()=>{try{LN.disconnect();LN.connect(AC.destination)}catch(e){}});LN.connect(md);viaEl=true}}catch(e){}
+ if(!viaEl)LN.connect(AC.destination);return OUT}
+function setOutVol(v){OUTV=Math.max(0,Math.min(1,v));localStorage.setItem('outVol',OUTV);if(OUT)OUT.gain.value=OUTV*BOOST}
 function anNode(){if(!AN||AN.context!==AC){AN=AC.createAnalyser();AN.fftSize=512;AN.connect(outNode());}return AN}
 new MutationObserver(()=>{const c=$('#orb').className;document.body.classList.toggle('live',/live/.test(c));{const dm=document.querySelector('details.modes');if(dm){if(/live/.test(c)){if(!dm.open){dm.dataset.was='0';dm.open=true}}else if(dm.dataset.was==='0'){dm.open=false;dm.dataset.was=''}}}document.body.classList.toggle('talking',/talk/.test(c))}).observe($('#orb'),{attributes:true,attributeFilter:['class']});
 $('#avatar').onclick=()=>$('#orb').click();
@@ -1063,11 +1065,11 @@ function handle_(m){
  const sc=m.serverContent;
  if(sc){
   if(sc.interrupted){stopPlay()}
-  if(!cmdDone&&curU&&(sc.outputTranscription||(sc.modelTurn&&sc.modelTurn.parts))){cmdDone=true;try{if(voiceCmd(curU.textContent)){cmdMute=true;stopPlay()}}catch(e){}}
+  if(!cmdDone&&curU&&(sc.outputTranscription||(sc.modelTurn&&sc.modelTurn.parts))){try{if(voiceCmd(curU.textContent)){cmdDone=true;cmdMute=true;stopPlay()}}catch(e){}}
   if(sc.inputTranscription&&sc.inputTranscription.text){if(curM){commit('assistant',curM.textContent);curM=null}lastAct=Date.now();if(!curU)curU=bub('u','');curU.textContent+=sc.inputTranscription.text;uAct=Date.now();$('#log').scrollTop=1e9}
-  if(sc.outputTranscription&&sc.outputTranscription.text){uAct=0;if(curU){commit('user',curU.textContent);curU=null}lastAct=Date.now();if(!curM)curM=bub('m','');curM.textContent+=sc.outputTranscription.text;$('#log').scrollTop=1e9}
+  if(sc.outputTranscription&&sc.outputTranscription.text){uAct=0;if(curU){lastU=curU.textContent;commit('user',curU.textContent);curU=null}lastAct=Date.now();if(!curM)curM=bub('m','');curM.textContent+=sc.outputTranscription.text;$('#log').scrollTop=1e9}
   if(sc.modelTurn&&sc.modelTurn.parts)for(const p of sc.modelTurn.parts){if(p.inlineData&&p.inlineData.data&&/audio/.test(p.inlineData.mimeType||'audio')){play(unb64(p.inlineData.data))}}
-  if(sc.turnComplete){if(!cmdDone&&curU){try{voiceCmd(curU.textContent)}catch(e){}}cmdDone=false;cmdMute=false;uAct=0;flushTurn();if(window.__pendSay&&ws&&ws.readyState===1&&ready){const q=window.__pendSay;window.__pendSay=null;ws.send(JSON.stringify({realtimeInput:{text:'[system] '+q}}))}maybeSummarize()}
+  if(sc.turnComplete){if(!cmdDone){try{const tx=curU?curU.textContent:lastU;if(tx&&voiceCmd(tx)){cmdMute=true;stopPlay()}}catch(e){}}cmdDone=false;cmdMute=false;uAct=0;flushTurn();if(window.__pendSay&&ws&&ws.readyState===1&&ready){const q=window.__pendSay;window.__pendSay=null;ws.send(JSON.stringify({realtimeInput:{text:'[system] '+q}}))}maybeSummarize()}
  }
  if(m.toolCall&&m.toolCall.functionCalls){
   Promise.all(m.toolCall.functionCalls.map(async fc=>{let r;try{r=await runTool(fc.name,fc.args)}catch(e){r={error:String(e.message||e)}}return{id:fc.id,name:fc.name,response:{result:r}}})).then(rs=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({toolResponse:{functionResponses:rs}}))});
@@ -1090,6 +1092,7 @@ pb.addEventListener('pointerdown',e=>{e.preventDefault();pttId=e.pointerId;try{p
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>pb.addEventListener(t,e=>{if(pttId===null||(e.pointerId!==undefined&&e.pointerId!==pttId&&t!=='lostpointercapture'))return;pttId=null;pttOff()}));
 let lastAct=Date.now(),liveSince=0,warned=false;
 async function sendText(){lastAct=Date.now();const t=$('#txt').value.trim();if(!t)return;$('#txt').value='';
+ try{if(voiceCmd(t)){commit('user',t);return}}catch(e){}
  const b=bub('u',t);commit('user',t);
  if(ws&&ready){ws.send(JSON.stringify({realtimeInput:{text:t}}))}else{pendingText=t;if(!ws)start()}}
 $('#send').onclick=sendText;$('#txt').onkeydown=e=>{if(e.key==='Enter')sendText()};
@@ -2511,24 +2514,34 @@ VC.unshift(
  Object.defineProperty(AVATARS,'flirtgirl',{enumerable:false,value:{n:'',svg:'<path d="M46 112Q36 30 100 26Q164 30 154 112Q160 164 142 190L58 190Q40 164 46 112Z" fill="#2b1620"/><rect x="88" y="140" width="24" height="30" rx="10" fill="#e8b896"/><path d="M28 200Q30 166 78 160L100 178L122 160Q170 166 172 200Z" fill="#7c1d4a"/><path d="M80 160L100 188L120 160L100 172Z" fill="#fdf2f8"/><ellipse cx="100" cy="98" rx="40" ry="48" fill="#f3c9a8"/><path d="M58 100Q52 42 104 40Q152 42 142 100Q136 68 112 62Q82 72 58 100Z" fill="#2b1620"/><path d="M68 80q12-7 24-1M108 79q12-6 24 1" stroke="#2b1620" stroke-width="3.5" fill="none" stroke-linecap="round"/><g class="eye"><ellipse cx="82" cy="99" rx="6" ry="7" fill="#3a1f14"/><circle cx="84" cy="96" r="2" fill="#fff"/><path d="M72 94q10-8 20 0" stroke="#1d0d12" stroke-width="3" fill="none" stroke-linecap="round"/></g><g class="eye"><ellipse cx="118" cy="99" rx="6" ry="7" fill="#3a1f14"/><circle cx="120" cy="96" r="2" fill="#fff"/><path d="M108 94q10-8 20 0" stroke="#1d0d12" stroke-width="3" fill="none" stroke-linecap="round"/></g><circle cx="70" cy="117" r="7" fill="#f08a9b" opacity=".4"/><circle cx="130" cy="117" r="7" fill="#f08a9b" opacity=".4"/><circle cx="58" cy="114" r="4" fill="#f5c542" class="ear"/><circle cx="142" cy="114" r="4" fill="#f5c542" class="ear"/><ellipse class="mouth" cx="100" cy="123" rx="11" ry="4.5" fill="#c2185b"/>'}});
  const _ac=avCur;avCur=function(){return window.__flirt?'flirtgirl':_ac.apply(this,arguments)};
  const redraw=()=>{try{drawAvatar()}catch(e){}};
- const ON=/بنت\s*(ال)?شمال|(هاي|هاى|هي)\s*بينكي?|بينكي?\s*(ميج|ميغ|ميك|ميچ|ميجي|مايجي)|^بينكي?$|(hi|hey|hay)\s+pinky?|pinkie|pinky?\s*(myg|meg|mig|migi|miggy|migy|mygi)|^pinky?$/i,OFFR=/(رجعي|رجع|ارجعي|رجعيني|ارجع)[^0-9]{0,14}(ل?ل?صوت(ك)? (ال)?(عادي|طبيعي)|للوضع (ال)?عادي|^عادي$|^طبيعي$)|^((back to )?(normal|regular) voice|normal)$/;
+ const OFFR=/(رجعي|رجع|ارجعي|رجعيني|ارجع)[^0-9]{0,14}(ل?ل?صوت(ك)? (ال)?(عادي|طبيعي)|للوضع (ال)?عادي|^عادي$|^طبيعي$)|^((back to )?(normal|regular) voice|normal)$/;
+ const PKW=/(^| )(بي?نكي?|p[iy]nk(i|y|ie|ey|ee)?)( |$)/;
+ const MGX=/(^| )(ماي جي|مايجي|ميغي|ميجيه|ميكي|ميجي|ميج|ميغ|ميك|ميچ|ماج|ام واي جي|myg|meg|meig|mig|mij|mygi|migi|miggy|my g|m y g|em (jee|ji|gy)|em why (jee|gee|ji))( |$)/;
+ const pinkyOn=(t0,t)=>{
+  if(/بنت (ال)?شمال/.test(t0))return true;
+  if(t0.split(' ').length>5)return false;
+  if(!PKW.test(t0))return false;
+  if(t!==t0)return true;
+  if(MGX.test(t0))return true;
+  return /^(هاي |هي |hi |hey |hay )?(بي?نكي?|p[iy]nk(i|y|ie|ey|ee)?)$/.test(t);
+ };
  const TXT='[PLAYFUL TONE, only because he asked in this session] Speak in a light, playful, coquettish, charming Egyptian "بنت شمال" way: teasing, warm, cheeky, with a smile in your tone and a few lively Egyptian expressions. Keep it light and tasteful only: nothing sexual or explicit, no claims of a real romantic relationship, no jealousy, no pressure. Stay accurate and respectful; for medical, clinical, religious or serious topics drop the teasing and answer plainly. Do not whisper. Keep this until he asks you to return to the normal voice.';
  const _sp=sysPrompt;sysPrompt=function(){return _sp.apply(this,arguments)+(window.__flirt?'\n\n'+TXT:'')};
  const _vc=voiceCmd;voiceCmd=function(raw){
-  try{const t=stripName(nrm(raw));if(t&&t.split(' ').length<8){
+  try{const t0=nrm(raw),t=stripName(t0);if(t&&t.split(' ').length<8){
    if(OFFR.test(t)){if(window.__flirt){window.__flirt=false;redraw();window.__pendSay='Return to your normal, steady, natural voice and tone now. Say one very short Egyptian Arabic sentence in the normal tone that you are back to normal. Do not ask him anything.';return true}return false}
-   if(ON.test(t)&&t.split(' ').length<5){window.__flirt=true;redraw();window.__pendSay=TXT+' Now say one short playful Egyptian Arabic sentence to greet him in that tone. Do not ask him anything.';return true}
+   if(pinkyOn(t0,t)){window.__flirt=true;redraw();window.__pendSay=TXT+' Now say one short playful Egyptian Arabic sentence to greet him in that tone. Do not ask him anything.';return true}
   }}catch(e){}
   return _vc.apply(this,arguments)};
  /* keep the two phrases out of the on-screen log and saved history */
- const hid=t=>{const x=stripName(nrm(t||''));return ON.test(x)&&x.split(' ').length<5||OFFR.test(x)};
+ const hid=t=>{const x0=nrm(t||''),x=stripName(x0);return pinkyOn(x0,x)||OFFR.test(x)};
  const _cm=commit;commit=function(role,text){if(role==='user'&&hid(text)){setTimeout(()=>{[...document.querySelectorAll('#log .b.u')].forEach(d=>{if(hid(d.textContent))d.remove()})},50);return}return _cm.apply(this,arguments)};
  /* off again whenever the session is ended by him */
  const _en=endLive;endLive=function(msg){if(!/^(Disconnected|Could not connect)/.test(msg||''))window.__flirt=false;redraw();return _en.apply(this,arguments)};
 })();
 
 /* ===== build 52: no MRCOG text in the UI, stored-settings scrub, version self-heal ===== */
-const BUILD='62';
+const BUILD='63';
 (function(){
  const clean=x=>String(x||'').replace(/\s*(?:-|–|,|·)?\s*\(?\bMRCOG\b\)?/gi,'').replace(/\s{2,}/g,' ').trim();
  /* 1. old saved settings on his phone still carry the old subtitle */
@@ -2569,7 +2582,7 @@ const BUILD='62';
    if(AC&&AC.state!=='running'&&AC.state!=='closed'){AC.resume().catch(()=>{});setTimeout(()=>{if(AC&&AC.state!=='running')showHint('ctx','🔇 Tap to enable sound')},700)}
   }catch(e){}
   try{_pl.apply(this,arguments)}catch(e){
-   try{const i16=new Int16Array(b),f=new Float32Array(i16.length);for(let i=0;i<f.length;i++)f[i]=i16[i]/32768;const buf=AC.createBuffer(1,f.length,24000);buf.copyToChannel(f,0);const s=AC.createBufferSource();s.buffer=buf;const g=AC.createGain();g.gain.value=OUTV||1;s.connect(g);g.connect(AC.destination);const t=Math.max(AC.currentTime+0.02,nextT);s.start(t);nextT=t+buf.duration}catch(x){showHint('err','🔇 Sound problem. Tap to retry')}}
+   try{const i16=new Int16Array(b),f=new Float32Array(i16.length);for(let i=0;i<f.length;i++)f[i]=i16[i]/32768;const buf=AC.createBuffer(1,f.length,24000);buf.copyToChannel(f,0);const s=AC.createBufferSource();s.buffer=buf;const g=AC.createGain();g.gain.value=1;s.connect(g);g.connect(anNode());const t=Math.max(AC.currentTime+0.02,nextT);s.start(t);nextT=t+buf.duration}catch(x){showHint('err','🔇 Sound problem. Tap to retry')}}
   if(!routeChecked&&spkOn&&!cmdMute){routeChecked=true;setTimeout(()=>{routeChecked=false;try{if(OUTEL&&(OUTEL.paused||OUTEL.error)){direct();OUTEL.play&&OUTEL.play().catch(()=>{})}if(AC&&AC.state==='running'&&hintWhy==='ctx')hb.hidden=true}catch(e){}},1200)}
  };
  /* the hint goes away once sound is flowing normally */
@@ -3140,6 +3153,10 @@ async function readWebsite(a){
  var _exit61=window.exitAll59;
  window.exitAll59=function(){window.__topicAv=null;return _exit61.apply(this,arguments)};
 })();
+
+
+/* ===== build 63: one-time volume floor (he asked for louder) ===== */
+(function(){try{if(!localStorage.getItem('volBump63')){localStorage.setItem('volBump63','1');if(OUTV<1){setOutVol(1);const o=document.querySelector('#outvol');if(o)o.value=OUTV}}}catch(e){}})();
 
 </script>
 </body></html>
