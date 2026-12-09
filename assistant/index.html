@@ -2592,7 +2592,7 @@ VC.unshift(
 })();
 
 /* ===== build 52: no MRCOG text in the UI, stored-settings scrub, version self-heal ===== */
-const BUILD='70';
+const BUILD='71';
 (function(){
  const clean=x=>String(x||'').replace(/\s*(?:-|–|,|·)?\s*\(?\bMRCOG\b\)?/gi,'').replace(/\s{2,}/g,' ').trim();
  /* 1. old saved settings on his phone still carry the old subtitle */
@@ -3335,6 +3335,23 @@ async function readWebsite(a){
   fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
    if(+j.build>+BUILD){const u=$('#updline');if(!u)return;u.hidden=false;u.textContent='فيه تحديث جديد ('+j.build+') · اضغط هنا للتحديث';u.onclick=function(){try{if('caches' in window)caches.keys().then(function(ks){ks.forEach(function(k){if(k.indexOf('myg-asst-')===0)caches.delete(k)})})}catch(e){}setTimeout(function(){location.reload()},300)}}
   }).catch(function(){});
+ }catch(e){}
+})();
+/* ===== build 71: text under the avatar only when he taps a button (default off) ===== */
+(function(){
+ try{
+  const css=document.createElement('style');
+  css.textContent='body:not(.txt71) #subs{display:none!important}#row71{order:3;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:2px auto}#md71{padding:5px 12px;font-size:12px;font-weight:700;border-radius:999px;background:rgba(37,99,235,.18);border:1px solid #2563eb;color:var(--txt)}#txt71b{padding:6px 16px;font-size:13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--txt);cursor:pointer}#txt71b.on{border-color:var(--acc);color:var(--acc)}';
+  document.head.appendChild(css);
+  const b=document.createElement('button');b.id='txt71b';b.type='button';
+  const row=document.createElement('div');row.id='row71';const md=document.createElement('span');md.id='md71';row.appendChild(md);row.appendChild(b);
+  const av=$('#avwrap')||$('#avatar');
+  av.parentNode.insertBefore(row,av.nextSibling);
+  const mm=function(){const m=$('#modename');const t=m&&m.className==='on'?m.textContent.trim():'';md.textContent='المود: '+(t||'عادي')};
+  setInterval(mm,500);mm();
+  const ap=function(){const on=!!S.txt71;document.body.classList.toggle('txt71',on);b.classList.toggle('on',on);b.textContent=on?'اخفي النص':'اظهر النص';b.setAttribute('aria-pressed',on)};
+  b.onclick=function(){S.txt71=!S.txt71;if(S.txt71)S.subsoff=false;LS.set('myg.set',S);ap()};
+  ap();
  }catch(e){}
 })();
 </script>
