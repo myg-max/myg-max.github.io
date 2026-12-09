@@ -2592,7 +2592,7 @@ VC.unshift(
 })();
 
 /* ===== build 52: no MRCOG text in the UI, stored-settings scrub, version self-heal ===== */
-const BUILD='79';
+const BUILD='80';
 (function(){
  const clean=x=>String(x||'').replace(/\s*(?:-|–|,|·)?\s*\(?\bMRCOG\b\)?/gi,'').replace(/\s{2,}/g,' ').trim();
  /* 1. old saved settings on his phone still carry the old subtitle */
@@ -3513,6 +3513,18 @@ async function readWebsite(a){
       if(!ok)say('معرفتش أبعت البلاغ دلوقتي. جرب تاني بعد شوية.')},9000)}}
    }catch(e){}return _vc.apply(this,arguments)};
   window.voiceCmd=voiceCmd;
+ }catch(e){}
+})();
+
+/* ===== build 80: no slider, speaker mute between - and +, gear for Settings top right ===== */
+(function(){
+ try{
+  const vr=document.getElementById('volrow');if(vr)vr.style.setProperty('display','none','important');
+  const row=document.getElementById('vrow78'),mute=document.getElementById('mute'),lab=document.getElementById('vlab78');
+  if(row&&mute){const plus=row.lastElementChild;if(lab)lab.style.display='none';mute.style.cssText='width:64px;height:44px;font-size:24px;padding:0;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--txt);cursor:pointer';mute.title='Mute / unmute';mute.setAttribute('aria-label','Mute or unmute the assistant voice');row.insertBefore(mute,plus)}
+  const set=document.querySelector('#more button[data-p=set]');if(set)set.style.display='none';const qb=document.getElementById('qb');if(qb)qb.textContent='🎛️';
+  const wrap=document.getElementById('thm')&&document.getElementById('thm').parentNode;
+  if(wrap){const g=document.createElement('button');g.type='button';g.className='btn';g.id='gear80';g.textContent='⚙️';g.title='Settings';g.setAttribute('aria-label','Settings');g.onclick=function(){const b=document.querySelector('#more button[data-p=set]');if(b)b.click()};wrap.appendChild(g)}
  }catch(e){}
 })();
 </script>
