@@ -335,7 +335,7 @@ body.showlog #log{display:flex!important;width:100%;max-height:44vh;min-height:1
 .cmdg b{display:block;color:var(--acc);font-size:12px;margin-bottom:2px}
 </style></head><body>
 <div id="lock" hidden style="position:fixed;inset:0;z-index:99;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px"><h1 style="margin:0">MYG AI</h1><div class="note">Enter PIN</div><input id="lpin" type="password" inputmode="numeric" style="max-width:220px;text-align:center;font-size:22px" autocomplete="off"><button class="btn p" id="lgo" style="width:220px">Unlock</button><button class="btn" id="lbio" style="width:220px" hidden>Use fingerprint</button><div id="lmsg" class="note"></div><button class="btn d" id="lwipe" style="width:220px;margin-top:20px">Wipe memory</button></div>
-<header><div><h1 id="nm">MYG AI</h1><small id="own">Dr. Mostafa ElGendy</small></div><button class="btn" id="mute" title="Speaker">🔊</button></header>
+<header><div><div style="display:flex;align-items:center;gap:6px"><h1 id="nm">MYG AI</h1><span id="bld" title="Build number" style="display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 4px;border-radius:999px;border:1.5px solid var(--acc);color:var(--acc);font-size:11px;font-weight:700;line-height:1;flex:none"></span></div><small id="own">Dr. Mostafa ElGendy</small></div><button class="btn" id="mute" title="Speaker">🔊</button></header>
 <div id="rsm" hidden style="position:fixed;inset:0;z-index:90;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px"><div class="bx" style="background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;width:100%;max-width:440px;max-height:90vh;overflow:auto"><b>Import my shift roster</b><div class="note">Choose a photo or PDF of the roster. It is read by Gemini; nothing is added until you confirm.</div><input type="file" id="rsf" accept="image/*,application/pdf" style="margin-top:8px"><div id="rss" class="note" style="margin-top:6px"></div><div id="rsl"></div><div class="row" style="margin-top:10px"><button class="btn" id="rsx" style="flex:1">Close</button><button class="btn p" id="rsa" style="flex:1" hidden>Add checked shifts</button></div></div></div>
 <div id="srm" hidden style="position:fixed;inset:0;z-index:90;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px"><div class="bx" style="background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;width:100%;max-width:440px;max-height:90vh;overflow:auto"><b>Draft an English reply from a screenshot</b><div class="note">Copy-ready draft only. The app never sends it.</div><input type="file" id="srf" accept="image/*" style="margin-top:8px"><input id="sri" placeholder="What you want to say (optional)" style="margin-top:6px"><div id="srs" class="note" style="margin-top:6px"></div><textarea id="sro" rows="6" style="margin-top:6px"></textarea><div class="row" style="margin-top:10px"><button class="btn" id="srx" style="flex:1">Close</button><button class="btn p" id="src" style="flex:1" hidden>Copy</button></div></div></div>
 <div id="emc" hidden><div class="bx"><b>Send email to myself</b><div class="note">To: <span id="emto"></span> (fixed)</div><label>Subject</label><input id="emsub"><label>Message</label><pre id="embody"></pre><div class="note" id="emst"></div><div class="row" style="margin-top:10px"><button class="btn" id="emno" style="flex:1">Cancel</button><button class="btn p" id="emyes" style="flex:1">Send now</button></div></div></div>
@@ -2592,7 +2592,7 @@ VC.unshift(
 })();
 
 /* ===== build 52: no MRCOG text in the UI, stored-settings scrub, version self-heal ===== */
-const BUILD='69';
+const BUILD='70';
 (function(){
  const clean=x=>String(x||'').replace(/\s*(?:-|–|,|·)?\s*\(?\bMRCOG\b\)?/gi,'').replace(/\s{2,}/g,' ').trim();
  /* 1. old saved settings on his phone still carry the old subtitle */
@@ -3325,6 +3325,7 @@ async function readWebsite(a){
    if(window.__lastTone)p.push('test tone sent '+new Date(window.__lastTone).toLocaleTimeString());
    el.textContent=p.join(' · ')};
   setInterval(st,2000);st();
+  try{const b=$('#bld');if(b)b.textContent=BUILD}catch(e){}
   $('#sndt').onclick=async function(){try{
    if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
    try{await AC.resume()}catch(e){}
