@@ -814,7 +814,8 @@ const TOOLS=[{functionDeclarations:[
  {name:'email_me',description:'Prepare an email to the user himself (his own saved address only) with text or a link he asked for. It only opens a confirmation screen; he must tap Send. Never use it for anyone else or without him asking.',parameters:{type:'OBJECT',properties:{subject:{type:'STRING'},body:{type:'STRING',description:'Plain text body'}},required:['subject','body']}},
  {name:'set_assistant_name',description:'Save the name the user chose for you (his call name for the assistant). Call only after he has said the name he wants and you repeated it back.',parameters:{type:'OBJECT',properties:{name:{type:'STRING',description:'The chosen name, one or two words'}},required:['name']}},
  {name:'prepare_publish',description:'Prepare a site edit or a Telegram post for Mostafa to review. This NEVER publishes by itself: it only shows him a preview card with Publish and Cancel buttons. Nothing goes live until he taps Publish himself. Use kind site with the COMPLETE new file content for a page on his sites, or kind telegram with the exact post text for his Telegram channel or group.',parameters:{type:'OBJECT',properties:{kind:{type:'STRING',description:'site or telegram'},repo:{type:'STRING',description:'for site: repo name, default myg-max.github.io'},path:{type:'STRING',description:'for site: file path in the repo, e.g. guidelines/index.html'},chat:{type:'STRING',description:'for telegram: channel or group, default channel'},title:{type:'STRING',description:'one-line summary of the change or post'},content:{type:'STRING',description:'for site: the COMPLETE new file content. for telegram: the exact post text'}},required:['kind','title','content']}},
- {name:'get_user_counts',description:'Read-only user-account counts for his public apps (My Guidelines, the question banks, Maternal Timing, Shock Index, OSCE, Case Log). No keys needed. Use when he asks how many users/accounts/subscribers there are, including phrasings like: كام مستخدم في البرامج او التطبيقات بتاعتي، كام مستخدم، عدد المستخدمين، كام حد داخل، المشتركين. Answers use CURRENT ACTIVE accounts only (expired excluded). Counts are ACCOUNTS, not unique people.',parameters:{type:'OBJECT',properties:{}}},
+ {name:'get_user_counts',description:'Read-only user-account counts for his public apps (My Guidelines, the question banks, Maternal Timing, Shock Index, OSCE, Case Log). No keys needed. Use when he asks how many users/accounts/subscribers there are, including phrasings like: كام مستخدم في البرامج او التطبيقات بتاعتي، كام مستخدم، عدد المستخدمين، كام حد داخل، المشتركين. Also for: new signups today or yesterday (كام واحد جديد النهارده / امبارح، تسجيلات جديدة), pending requests (فيه طلبات مستنية؟, الطلبات المعلقة), change vs yesterday (الأرقام زادت عن امبارح؟), and the busiest app (أنشط تطبيق، أكتر تطبيق عليه ناس). Answers use CURRENT ACTIVE accounts only (expired excluded). Counts are ACCOUNTS, not unique people.',parameters:{type:'OBJECT',properties:{}}},
+ {name:'set_count_alert',description:'Set or clear his alert for when the total active accounts across his apps reach a number he chooses, e.g. نبهني لما الحسابات توصل ٢٠٠٠ or شيل تنبيه الحسابات. Alerts about the first PAID accounts are automatic and need no setup.',parameters:{type:'OBJECT',properties:{threshold:{type:'NUMBER',description:'total active accounts that trigger the alert'},off:{type:'BOOLEAN',description:'true to clear the alert'}}}},
  {name:'remember',description:'Save a durable fact, preference or detail about Mostafa, his family, work, plans or anything he wants remembered long-term.',parameters:{type:'OBJECT',properties:{text:{type:'STRING',description:'The fact, written clearly in one or two sentences'},category:{type:'STRING',description:'person, work, health, preference, plan, other'},pinned:{type:'BOOLEAN',description:'true if Mostafa said to save it forever or it is critical'}},required:['text']}},
  {name:'forget',description:'Delete a saved fact by id.',parameters:{type:'OBJECT',properties:{id:{type:'INTEGER'}},required:['id']}},
  {name:'add_task',description:'Add a task or reminder to Mostafa\'s list.',parameters:{type:'OBJECT',properties:{title:{type:'STRING'},due:{type:'STRING',description:'Due date and time as ISO 8601 in Kuwait time (UTC+03:00), e.g. 2026-12-09T09:00:00+03:00. Omit if none.'},notes:{type:'STRING'}},required:['title']}},
@@ -839,12 +840,29 @@ async function getUserCounts66(){
     if(!r.ok)throw new Error('http '+r.status);
     const j=await r.json();if(!j.ok||!j.counts)throw new Error('bad reply');
     const t=+j.counts.total||0;const x=+j.counts.expired||0;const act=t-x;grand+=act;
-    per.push({app:en,ar:ar,active:act,total:t,expired:x,trial:+j.counts.trial||0,full:+j.counts.full||0,paid:+j.counts.paid||0,granted:+j.counts.granted||0,pending:+j.counts.pending||0});
+    per.push({app:en,ar:ar,active:act,total:t,expired:x,trial:+j.counts.trial||0,full:+j.counts.full||0,paid:+j.counts.paid||0,granted:+j.counts.granted||0,pending:+j.counts.pending||0,newToday:+j.counts.new_today||0,newYesterday:+j.counts.new_yesterday||0});
    }catch(e){per.push({app:en,ar:ar,error:true})}
    await new Promise(z=>setTimeout(z,700));
   }
   const failed=per.filter(x=>x.error).map(x=>x.app);
-  return{ok:failed.length===0,per:per,grandTotal:grand,failedApps:failed,note:'Answer him in Egyptian Arabic, one short line per app using the ar names and the ACTIVE number (active = total minus expired, i.e. current accounts only), then the grand total of active accounts. Do NOT mention expired accounts at all unless he asks about them. Say clearly these are ACCOUNTS (حسابات), not unique people. If an app failed, say its number is unavailable right now.'}}
+  const ok=per.filter(x=>!x.error);
+  const sum=f=>ok.reduce((t,x)=>t+(+x[f]||0),0);
+  const gNT=sum('newToday'),gNY=sum('newYesterday'),gPend=sum('pending'),gPaid=sum('paid');
+  const busy=ok.slice().sort((p,q)=>q.active-p.active)[0]||null;
+  const busyNew=ok.slice().sort((p,q)=>q.newToday-p.newToday)[0]||null;
+  const today=new Date().toLocaleDateString('en-CA',{timeZone:TZ});
+  M.csnap=M.csnap||{};M.calert=M.calert||{};
+  if(M.csnap.d&&M.csnap.d!==today){M.csnapY={d:M.csnap.d,per:M.csnap.per,grand:M.csnap.grand}}
+  if(M.csnap.d!==today)M.csnap={d:today,per:{},grand:0};
+  ok.forEach(x=>{M.csnap.per[x.app]={a:x.active,p:x.paid}});M.csnap.grand=grand;M.lastGrand=grand;
+  const y=M.csnapY;let delta=null,snapDate=null;
+  if(y&&y.per){snapDate=y.d;delta=grand-(+y.grand||0);ok.forEach(x=>{const yp=y.per[x.app];if(yp)x.delta=x.active-(+yp.a||0)})}
+  const alerts=[];
+  if(!M.calert.paidSet){M.calert.paidSet=true;M.calert.paidSeen=gPaid}
+  else if(gPaid>(+M.calert.paidSeen||0)){alerts.push({type:'paid',paid:gPaid});M.calert.paidSeen=gPaid}
+  if(M.calert.threshold&&grand>=M.calert.threshold&&M.calert.hitT!==M.calert.threshold){alerts.push({type:'threshold',threshold:M.calert.threshold,grand:grand});M.calert.hitT=M.calert.threshold}
+  saveM();
+  return{ok:failed.length===0,per:per,grandTotal:grand,grandNewToday:gNT,grandNewYesterday:gNY,grandPending:gPend,totalPaid:gPaid,busiestApp:busy?{app:busy.app,ar:busy.ar,active:busy.active}:null,busiestToday:busyNew?{app:busyNew.app,ar:busyNew.ar,newToday:busyNew.newToday}:null,changeVsSnapshot:delta,snapshotDate:snapDate,newAlerts:alerts,failedApps:failed,note:'Answer in Egyptian Arabic with the ACTIVE numbers only (active = total minus expired). Use the ar app names. Match his question: total users -> per-app active + grandTotal. New signups -> newToday/newYesterday per app and grandNewToday/grandNewYesterday, say today and yesterday. Pending requests -> pending per app and grandPending. Change -> changeVsSnapshot against snapshotDate; if snapshotDate is null say the comparison starts from tomorrow. Busiest app -> busiestApp, or busiestToday for today only. Say clearly these are ACCOUNTS (حسابات), not unique people. Do NOT mention expired unless he asks. If newAlerts has paid -> open with one short warm congratulation that the first paid accounts appeared. If newAlerts has threshold -> congratulate that the total passed his threshold. If an app failed, say its number is unavailable right now.'}}
 function runTool(n,a){a=a||{};if(TOOLAB[n])setAbil(TOOLAB[n]);
  switch(n){
  case 'read_website':return readWebsite(a)
@@ -943,6 +961,7 @@ function runTool(n,a){a=a||{};if(TOOLAB[n])setAbil(TOOLAB[n]);
  case 'set_assistant_name':{const n=String(a.name||'').trim().slice(0,30);if(!n)return{error:'empty'};setAName(n);return{ok:true,name:n}}
  case 'prepare_publish':{const kind=(a.kind||'').toLowerCase();const txt=String(a.content||'');if(!txt)return{error:'empty content'};if(txt.length>200000)return{error:'content too long'};if(kind!=='site'&&kind!=='telegram')return{error:'kind must be site or telegram'};if(kind==='site'&&!a.path)return{error:'need a file path'};M.pubq=M.pubq||[];const it={id:nid(),kind:kind,repo:a.repo||'myg-max.github.io',path:a.path||'',chat:a.chat||'channel',title:String(a.title||'').slice(0,140),content:txt,ts:Date.now(),status:'pending'};M.pubq.push(it);saveM();renderPub();return{ok:true,id:it.id,note:'The preview card is on his screen now. Tell him in one short sentence to review it and tap Publish himself; nothing was published yet.'}}
   case 'get_user_counts':return getUserCounts66()
+ case 'set_count_alert':{M.calert=M.calert||{};if(a.off){M.calert.threshold=0;M.calert.hitT=0;saveM();return{ok:true,note:'The count alert is off. Tell him in one short Egyptian Arabic sentence.'}}const t=+a.threshold||0;if(!t||t<1)return{error:'need a positive number'};M.calert.threshold=t;if((M.lastGrand||0)>=t)M.calert.hitT=t;saveM();return{ok:true,threshold:t,note:'Confirm in one short Egyptian Arabic sentence that you will alert him when active accounts reach '+t+'.'}}
 
  case 'remember':{const t=(a.text||'').trim();if(!t)return{error:'empty'};const dup=M.facts.find(f=>f.text===t);if(dup)return{ok:true,id:dup.id,note:'already saved'};const f={id:nid(),text:t,cat:a.category||'other',ts:Date.now(),pin:!!a.pinned};M.facts.push(f);saveM();render();return{ok:true,id:f.id}}
  case 'forget':{const i=M.facts.findIndex(f=>f.id==a.id);if(i<0)return{error:'not found'};if(M.facts[i].pin)return{error:'pinned fact, only Mostafa can delete it in the app'};M.facts.splice(i,1);saveM();render();return{ok:true}}
@@ -1024,7 +1043,10 @@ function onMic(f32){
   ws.send(JSON.stringify({realtimeInput:{audio:{data:b64(down(all,AC.sampleRate)),mimeType:'audio/pcm;rate=16000'}}}))}
 }
 function play(b){
- if(!spkOn||cmdMute)return;const i16=new Int16Array(b);const f=new Float32Array(i16.length);for(let i=0;i<f.length;i++)f[i]=i16[i]/32768;
+ if(!spkOn||cmdMute)return;
+ if(AC&&AC.state==='suspended'){try{AC.resume()}catch(e){}}
+ if(window.__outViaEl&&OUTEL&&OUTEL.paused){try{const p2=OUTEL.play();if(p2&&p2.catch)p2.catch(()=>{})}catch(e){}}
+ const i16=new Int16Array(b);const f=new Float32Array(i16.length);for(let i=0;i<f.length;i++)f[i]=i16[i]/32768;
  const buf=AC.createBuffer(1,f.length,24000);buf.copyToChannel(f,0);const s=AC.createBufferSource();s.buffer=buf;s.connect(anNode());
  const t=Math.max(AC.currentTime+0.02,nextT);s.start(t);nextT=t+buf.duration;srcs.push(s);s.onended=()=>{srcs=srcs.filter(x=>x!==s);if(!srcs.length&&live)setSt(micOn?'Listening…':'Mic is off')};
  setSt('Speaking…');$('#orb').className='live talk';
@@ -1035,7 +1057,11 @@ function limNode(){if(LIM&&LIM.context===AC)return LIM;LIM=AC.createDynamicsComp
 /* Playback goes through a hidden <audio> element (media stream) instead of AC.destination, so on Android the phone's volume buttons control it while the mic is open. */
 function outNode(){if(OUT&&OUT.context===AC)return OUT;OUT=AC.createGain();OUT.gain.value=OUTV*BOOST;let viaEl=false;const LN=limNode();OUT.connect(LN);
  try{if(AC.createMediaStreamDestination){const md=AC.createMediaStreamDestination();OUTEL=document.createElement('audio');OUTEL.setAttribute('playsinline','');OUTEL.autoplay=true;OUTEL.volume=1;OUTEL.srcObject=md.stream;OUTEL.style.display='none';document.body.appendChild(OUTEL);
-  const pr=OUTEL.play();if(pr&&pr.catch)pr.catch(()=>{try{LN.disconnect();LN.connect(AC.destination)}catch(e){}});LN.connect(md);viaEl=true}}catch(e){}
+  LN.connect(md);viaEl=true;window.__outViaEl=true;
+  const toDirect=()=>{if(!window.__outViaEl)return;window.__outViaEl=false;try{LN.disconnect()}catch(e){}try{LN.connect(AC.destination)}catch(e){}try{OUTEL.pause()}catch(e){}try{OUTEL.remove()}catch(e){}};
+  let settled=false;const pr=OUTEL.play();
+  if(pr&&pr.then)pr.then(()=>{settled=true},()=>{settled=true;toDirect()});else settled=true;
+  setTimeout(()=>{if(!settled)toDirect()},1200)}}catch(e){}
  if(!viaEl)LN.connect(AC.destination);return OUT}
 function setOutVol(v){OUTV=Math.max(0,Math.min(1,v));localStorage.setItem('outVol',OUTV);if(OUT)OUT.gain.value=OUTV*BOOST}
 function anNode(){if(!AN||AN.context!==AC){AN=AC.createAnalyser();AN.fftSize=512;AN.connect(outNode());}return AN}
@@ -2564,7 +2590,7 @@ VC.unshift(
 })();
 
 /* ===== build 52: no MRCOG text in the UI, stored-settings scrub, version self-heal ===== */
-const BUILD='66';
+const BUILD='67';
 (function(){
  const clean=x=>String(x||'').replace(/\s*(?:-|–|,|·)?\s*\(?\bMRCOG\b\)?/gi,'').replace(/\s{2,}/g,' ').trim();
  /* 1. old saved settings on his phone still carry the old subtitle */
@@ -3264,5 +3290,25 @@ async function readWebsite(a){
  const _r65=render;render=function(){try{_r65.apply(this,arguments)}catch(e){};try{renderPub()}catch(e){}};
 })();
 
+
+/* ===== build 67: morning counts summary on open (he chose this) ===== */
+(function(){
+ try{
+  const TZD='en-CA';const today=new Date().toLocaleDateString(TZD,{timeZone:TZ});
+  const h=+new Date().toLocaleString('en-US',{timeZone:TZ,hour:'numeric',hour12:false});
+  if(h<5)return;if(M.lastMSum===today)return;M.lastMSum=today;saveM();
+  setTimeout(async function(){try{
+   const r=await getUserCounts66();if(!r||!r.per)return;
+   let txt='صباح الخير يا مصطفى 🌅 عندك دلوقتي '+r.grandTotal+' حساب نشط على تطبيقاتك.';
+   if(r.grandNewYesterday)txt+=' '+r.grandNewYesterday+' حساب جديد اتسجل امبارح.';
+   if(r.grandNewToday)txt+=' '+r.grandNewToday+' جديد النهارده.';
+   if(r.grandPending)txt+=' وفيه '+r.grandPending+' طلب مستني.';
+   if(r.changeVsSnapshot!==null&&r.changeVsSnapshot!==undefined){const d=r.changeVsSnapshot;txt+=' الأرقام '+(d>0?('زادت '+d+' عن امبارح.'):(d<0?('قلت '+Math.abs(d)+' عن امبارح.'):'زي امبارح بالظبط.'))}
+   (r.newAlerts||[]).forEach(function(al){if(al.type==='paid')txt+=' 🎉 مبروك يا مصطفى، أول حسابات مدفوعة ظهرت!';if(al.type==='threshold')txt+=' 🎉 مبروك! الحسابات النشطة عدّت '+al.threshold+'.'});
+   say(txt);document.body.classList.add('showlog');const fx=document.querySelector('#fxt');if(fx)fx.textContent='Hide text';
+   window.__pendSay='Greet Mostafa good morning in one or two short Egyptian Arabic sentences and weave in these numbers: '+r.grandTotal+' active accounts across his apps'+(r.grandNewYesterday?', '+r.grandNewYesterday+' new yesterday':'')+(r.grandPending?', '+r.grandPending+' pending requests':'')+'. Congratulate him briefly if there is a paid or threshold alert. Do not ask him anything.';
+  }catch(e){}},8000);
+ }catch(e){}
+})();
 </script>
 </body></html>
