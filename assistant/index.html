@@ -345,7 +345,7 @@ body.showlog #log{display:flex!important;width:100%;max-height:44vh;min-height:1
 <div id="backbar" hidden><button class="btn" id="backb">← Back</button><span id="backt"></span></div>
 <div id="abil"></div>
 <nav><button data-p="talk" class="on">Talk</button><button data-p="tasks">Board</button><button id="moreb">☰ More</button></nav>
-<div id="more" hidden><button data-p="shifts">Shifts</button><button data-p="mem">Memory</button><button data-p="studio">Studio</button><button data-p="clinic">Clinic</button><button data-p="life">Life</button><button data-p="create">Create</button><button data-p="conn">Connections</button><button data-p="skills">Skills</button><button data-p="study">Study</button><button data-p="write">Write</button><button data-p="family">Family</button><button data-p="docs">Docs</button><button data-p="notes">Notes</button><button data-p="video">Video</button><button data-p="mail">Mail</button><button data-p="social">Social</button><button data-p="vault">Vault</button><button data-p="set">Settings</button></div>
+<div id="more" hidden><button id="ucountb" type="button">كام مستخدم؟</button><button data-p="shifts">Shifts</button><button data-p="mem">Memory</button><button data-p="studio">Studio</button><button data-p="clinic">Clinic</button><button data-p="life">Life</button><button data-p="create">Create</button><button data-p="conn">Connections</button><button data-p="skills">Skills</button><button data-p="study">Study</button><button data-p="write">Write</button><button data-p="family">Family</button><button data-p="docs">Docs</button><button data-p="notes">Notes</button><button data-p="video">Video</button><button data-p="mail">Mail</button><button data-p="social">Social</button><button data-p="vault">Vault</button><button data-p="set">Settings</button></div>
 <main>
 <section id="talk" class="pane on">
   <div id="namecard" class="note" style="background:var(--card);border:1px solid var(--acc);border-radius:12px;padding:10px;margin-bottom:6px" hidden>I have no name yet. What would you like to call me? Say it to me after tapping the mic, or type it here.<div class="row" style="margin-top:6px"><input id="nmin" placeholder="Assistant name"><button class="btn p" id="nmsv">Save</button></div></div>
@@ -705,7 +705,8 @@ function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','
 let NAVBACK=false;
 function curPane(){const p=document.querySelector('.pane.on');return p?p.id:'talk'}
 $('#moreb').onclick=()=>{const open=$('#more').hidden;$('#more').hidden=!open;if(open)history.pushState({more:1},'')};
-document.querySelectorAll('nav button[data-p],#more button').forEach(b=>b.onclick=()=>{$('#more').hidden=true;document.querySelectorAll('nav button[data-p],#more button').forEach(x=>x.classList.toggle('on',x===b));$('#moreb').classList.toggle('on',!['talk','tasks'].includes(b.dataset.p));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));const pid=b.dataset.p;$('#backbar').hidden=pid==='talk';$('#backt').textContent=pid==='talk'?'':b.textContent;const hs=history.state||{};if(pid!=='talk'&&!NAVBACK){if(hs.p||hs.more)history.replaceState({p:pid},'');else history.pushState({p:pid},'')}else if(pid==='talk'&&!NAVBACK&&hs.p)history.back();render()});
+document.querySelectorAll('nav button[data-p],#more button[data-p]').forEach(b=>b.onclick=()=>{$('#more').hidden=true;document.querySelectorAll('nav button[data-p],#more button[data-p]').forEach(x=>x.classList.toggle('on',x===b));$('#moreb').classList.toggle('on',!['talk','tasks'].includes(b.dataset.p));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));const pid=b.dataset.p;$('#backbar').hidden=pid==='talk';$('#backt').textContent=pid==='talk'?'':b.textContent;const hs=history.state||{};if(pid!=='talk'&&!NAVBACK){if(hs.p||hs.more)history.replaceState({p:pid},'');else history.pushState({p:pid},'')}else if(pid==='talk'&&!NAVBACK&&hs.p)history.back();render()});
+$('#ucountb').onclick=async()=>{$('#more').hidden=true;document.body.classList.add('showlog');$('#fxt').textContent='Hide text';say('لحظة يا مصطفى، بجيب الأرقام…');try{const r=await getUserCounts66();const ok=r.per.filter(x=>!x.error);let txt='دي الحسابات النشطة على تطبيقاتك دلوقتي:\n'+ok.map(x=>x.ar+': '+x.active+' حساب').join('\n')+'\nالمجموع الكلي: '+r.grandTotal+' حساب نشط.\nخد بالك: دي حسابات مش ناس، ممكن نفس الشخص يكون عامل حساب في أكتر من تطبيق.';if(r.failedApps.length)txt+='\n(رقم '+r.failedApps.join('، ')+' مش متاح دلوقتي)';say(txt)}catch(e){say('معرفتش أجيب الأرقام دلوقتي، جرب تاني.')}};
 
 /* ---------- log UI ---------- */
 let curU=null,curM=null,lastU='';
@@ -813,6 +814,7 @@ const TOOLS=[{functionDeclarations:[
  {name:'email_me',description:'Prepare an email to the user himself (his own saved address only) with text or a link he asked for. It only opens a confirmation screen; he must tap Send. Never use it for anyone else or without him asking.',parameters:{type:'OBJECT',properties:{subject:{type:'STRING'},body:{type:'STRING',description:'Plain text body'}},required:['subject','body']}},
  {name:'set_assistant_name',description:'Save the name the user chose for you (his call name for the assistant). Call only after he has said the name he wants and you repeated it back.',parameters:{type:'OBJECT',properties:{name:{type:'STRING',description:'The chosen name, one or two words'}},required:['name']}},
  {name:'prepare_publish',description:'Prepare a site edit or a Telegram post for Mostafa to review. This NEVER publishes by itself: it only shows him a preview card with Publish and Cancel buttons. Nothing goes live until he taps Publish himself. Use kind site with the COMPLETE new file content for a page on his sites, or kind telegram with the exact post text for his Telegram channel or group.',parameters:{type:'OBJECT',properties:{kind:{type:'STRING',description:'site or telegram'},repo:{type:'STRING',description:'for site: repo name, default myg-max.github.io'},path:{type:'STRING',description:'for site: file path in the repo, e.g. guidelines/index.html'},chat:{type:'STRING',description:'for telegram: channel or group, default channel'},title:{type:'STRING',description:'one-line summary of the change or post'},content:{type:'STRING',description:'for site: the COMPLETE new file content. for telegram: the exact post text'}},required:['kind','title','content']}},
+ {name:'get_user_counts',description:'Read-only user-account counts for his public apps (My Guidelines, the question banks, Maternal Timing, Shock Index, OSCE, Case Log). No keys needed. Use when he asks how many users/accounts/subscribers there are, including phrasings like: كام مستخدم في البرامج او التطبيقات بتاعتي، كام مستخدم، عدد المستخدمين، كام حد داخل، المشتركين. Answers use CURRENT ACTIVE accounts only (expired excluded). Counts are ACCOUNTS, not unique people.',parameters:{type:'OBJECT',properties:{}}},
  {name:'remember',description:'Save a durable fact, preference or detail about Mostafa, his family, work, plans or anything he wants remembered long-term.',parameters:{type:'OBJECT',properties:{text:{type:'STRING',description:'The fact, written clearly in one or two sentences'},category:{type:'STRING',description:'person, work, health, preference, plan, other'},pinned:{type:'BOOLEAN',description:'true if Mostafa said to save it forever or it is critical'}},required:['text']}},
  {name:'forget',description:'Delete a saved fact by id.',parameters:{type:'OBJECT',properties:{id:{type:'INTEGER'}},required:['id']}},
  {name:'add_task',description:'Add a task or reminder to Mostafa\'s list.',parameters:{type:'OBJECT',properties:{title:{type:'STRING'},due:{type:'STRING',description:'Due date and time as ISO 8601 in Kuwait time (UTC+03:00), e.g. 2026-12-09T09:00:00+03:00. Omit if none.'},notes:{type:'STRING'}},required:['title']}},
@@ -827,6 +829,22 @@ const TOOLS=[{functionDeclarations:[
  {name:'get_time',description:'Get the current date and time in Kuwait.',parameters:{type:'OBJECT',properties:{}}},
  {name:'read_website',description:'Open and read a public web page he asks for: when he says open, read, browse or check a website, or sends a link or just names a site. Pass whatever he said - a full link or a bare name like bbc.com - the address is fixed automatically. Returns the page text (about the first 6000 characters) so you can read it aloud, summarise it, or answer from it. Call it again with another address to follow a link deeper into the site. YOU HAVE FULL PERMISSION to open public websites; never refuse and never say you lack permission. Public pages only, no logins; if a page fails or needs a login, say so plainly. Never put patient names or identifiers in an address or search.',parameters:{type:'OBJECT',properties:{url:{type:'STRING',description:'Full web address starting with https://'}},required:['url']}}
 ]}];
+async function getUserCounts66(){
+  const U='https://script.google.com/macros/s/AKfycbxaKSJAF0WZFVxUiuavQEh4w2z0sk0lrcqqThx88uQjosZr246Ew0fvU_yDyJN9BTmcNw/exec?a=count';
+  const APPS=[['','My Guidelines','ماي جايدلاينز'],['qb','Part 2 QB','بنك أسئلة الجزء التاني'],['p1','Part 1 QB','بنك أسئلة الجزء الأول'],['mt','Maternal Timing','ميترنال تايمينج'],['shock','Shock Index','شوك إندكس'],['osce','Part 3 OSCE','أسئلة أوسكي الجزء التالت'],['caselog','Case Log','كيس لوج']];
+  const per=[];let grand=0;
+  for(const [ns,en,ar] of APPS){
+   try{const c=new AbortController();const to=setTimeout(()=>c.abort(),20000);
+    const r=await fetch(ns?(U+'&ns='+ns):U,{signal:c.signal});clearTimeout(to);
+    if(!r.ok)throw new Error('http '+r.status);
+    const j=await r.json();if(!j.ok||!j.counts)throw new Error('bad reply');
+    const t=+j.counts.total||0;const x=+j.counts.expired||0;const act=t-x;grand+=act;
+    per.push({app:en,ar:ar,active:act,total:t,expired:x,trial:+j.counts.trial||0,full:+j.counts.full||0,paid:+j.counts.paid||0,granted:+j.counts.granted||0,pending:+j.counts.pending||0});
+   }catch(e){per.push({app:en,ar:ar,error:true})}
+   await new Promise(z=>setTimeout(z,700));
+  }
+  const failed=per.filter(x=>x.error).map(x=>x.app);
+  return{ok:failed.length===0,per:per,grandTotal:grand,failedApps:failed,note:'Answer him in Egyptian Arabic, one short line per app using the ar names and the ACTIVE number (active = total minus expired, i.e. current accounts only), then the grand total of active accounts. Do NOT mention expired accounts at all unless he asks about them. Say clearly these are ACCOUNTS (حسابات), not unique people. If an app failed, say its number is unavailable right now.'}}
 function runTool(n,a){a=a||{};if(TOOLAB[n])setAbil(TOOLAB[n]);
  switch(n){
  case 'read_website':return readWebsite(a)
@@ -924,6 +942,8 @@ function runTool(n,a){a=a||{};if(TOOLAB[n])setAbil(TOOLAB[n]);
  case 'email_me':{if(!S.myemail)return{error:'No own email saved in Settings. Tell him to add it.'};emailMe(String(a.subject||'').slice(0,200),String(a.body||'').slice(0,20000));return{ok:true,note:'A confirmation screen is open. Tell him to check it and tap Send now; nothing is sent until he does.'}}
  case 'set_assistant_name':{const n=String(a.name||'').trim().slice(0,30);if(!n)return{error:'empty'};setAName(n);return{ok:true,name:n}}
  case 'prepare_publish':{const kind=(a.kind||'').toLowerCase();const txt=String(a.content||'');if(!txt)return{error:'empty content'};if(txt.length>200000)return{error:'content too long'};if(kind!=='site'&&kind!=='telegram')return{error:'kind must be site or telegram'};if(kind==='site'&&!a.path)return{error:'need a file path'};M.pubq=M.pubq||[];const it={id:nid(),kind:kind,repo:a.repo||'myg-max.github.io',path:a.path||'',chat:a.chat||'channel',title:String(a.title||'').slice(0,140),content:txt,ts:Date.now(),status:'pending'};M.pubq.push(it);saveM();renderPub();return{ok:true,id:it.id,note:'The preview card is on his screen now. Tell him in one short sentence to review it and tap Publish himself; nothing was published yet.'}}
+  case 'get_user_counts':return getUserCounts66()
+
  case 'remember':{const t=(a.text||'').trim();if(!t)return{error:'empty'};const dup=M.facts.find(f=>f.text===t);if(dup)return{ok:true,id:dup.id,note:'already saved'};const f={id:nid(),text:t,cat:a.category||'other',ts:Date.now(),pin:!!a.pinned};M.facts.push(f);saveM();render();return{ok:true,id:f.id}}
  case 'forget':{const i=M.facts.findIndex(f=>f.id==a.id);if(i<0)return{error:'not found'};if(M.facts[i].pin)return{error:'pinned fact, only Mostafa can delete it in the app'};M.facts.splice(i,1);saveM();render();return{ok:true}}
  case 'add_task':{const t={id:nid(),title:a.title,due:a.due||'',notes:a.notes||'',status:'open',created:Date.now()};M.tasks.push(t);saveM();render();return{ok:true,id:t.id,due_local:fmt(t.due)}}
@@ -2544,7 +2564,7 @@ VC.unshift(
 })();
 
 /* ===== build 52: no MRCOG text in the UI, stored-settings scrub, version self-heal ===== */
-const BUILD='65';
+const BUILD='66';
 (function(){
  const clean=x=>String(x||'').replace(/\s*(?:-|–|,|·)?\s*\(?\bMRCOG\b\)?/gi,'').replace(/\s{2,}/g,' ').trim();
  /* 1. old saved settings on his phone still carry the old subtitle */
