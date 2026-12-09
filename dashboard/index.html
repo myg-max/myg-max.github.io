@@ -121,6 +121,80 @@ body{background:#05070d;font:15px/1.5 -apple-system,'Segoe UI',system-ui,sans-se
 .nd-six .nd-tile b{font-size:24px;line-height:28px}
 .nd-six .nd-tile span{margin-top:4px;font-size:11px;line-height:15px}
 .nd-six .nd-total-note{display:block;margin-top:2px;font-size:9px;line-height:12px;color:#66738c}
+.nd-total-note { display: block; margin-top: 3px; font-size: 10px; line-height: 14px; color: #8d99b1; }
+.nd-total-note { display: block; margin-top: 3px; font-size: 10px; line-height: 14px; color: #8d99b1; }
+.nd-signups-btn { margin-top: 4px; min-height: 50px; background: rgba(62, 207, 142, .12); border-color: rgba(62, 207, 142, .36); color: #b3f5d8; }
+.nd-signups { margin-top: 8px; padding: 14px 12px 8px; border: 1px solid rgba(255, 255, 255, .1); border-radius: 20px; background: rgba(255, 255, 255, .045); }
+.nd-signups-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; color: #e8ecf5; }
+.nd-signups-head span { font-size: 11px; color: #f2cf76; }
+.nd-signups-svg { display: block; width: 100%; height: auto; margin-top: 6px; overflow: visible; }
+.nd-signups-grid { stroke: rgba(255, 255, 255, .09); stroke-width: 1; }
+.nd-signups-y { fill: #8d99b1; font: 11px sans-serif; text-anchor: end; }
+.nd-signups-line { fill: none; stroke: #3ecfbe; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.nd-signups-dot { fill: #49e1c4; stroke: #07111f; stroke-width: 2; }
+.nd-signups-dot.is-partial { fill: #07111f; stroke: #ffd36b; stroke-width: 3; }
+.nd-signups-value { fill: #fff; font: 600 12px sans-serif; }
+.nd-signups-date { fill: #bac4d8; font: 11px sans-serif; }
+.nd-signups-note { margin: 0 2px 4px; font-size: 11px; line-height: 17px; color: #99a6bd; }
+.nd-signups-table { display: grid; gap: 8px; margin-top: 12px; }
+.nd-signups-row { display: grid; grid-template-columns: minmax(75px, 1fr) auto auto; gap: 8px; align-items: center; padding: 11px 12px; border-radius: 14px; background: rgba(255, 255, 255, .05); font-size: 12px; color: #c3cbdd; }
+.nd-signups-row b { color: #fff; font-size: 13px; }
+.nd-signups-row { grid-template-columns: 1fr auto; }
+.nd-signups-row span:last-child { grid-column: 1/-1; text-align: start; }
+.nd-signups-toggle { display: flex; gap: 6px; margin: 12px 0 8px; padding: 5px; border: 1px solid rgba(255, 255, 255, .1); border-radius: 15px; background: rgba(255, 255, 255, .04); }
+.nd-signups-toggle button { flex: 1; min-height: 40px; border: 1px solid transparent; border-radius: 11px; background: transparent; color: #bac4d8; font: inherit; font-size: 13px; cursor: pointer; }
+.nd-signups-toggle button.is-on { background: rgba(62, 207, 190, .16); border-color: rgba(62, 207, 190, .3); color: #b6f5e9; }
+.nd-signups-row small { grid-column: 1/-1; text-align: start; color: #f2cf76; font-size: 11px; }
+.nd-signups-top { margin: 10px 0 0; min-height: 46px; font-weight: 700; background: linear-gradient( 135deg, rgba(62, 207, 142, .24), rgba(79, 140, 255, .25)); border-color: rgba(62, 207, 142, .55); color: #e6fff4; }
+.nd-signups-top span { display: inline; margin: 0 0 0 8px; font-size: 17px; color: #71e6b1; }
+.nd-stat-note { max-width: 240px; color: #a3aec4 !important; font-size: 10px !important; line-height: 15px !important; }
+.nd-stat-groups { display: grid; gap: 10px; margin-top: 22px; }
+.nd-stat-groups h3 { margin: 0; color: #fff; font-size: 18px; }
+.nd-stat-groups a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 50px; padding: 8px 12px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .05); color: #fff; text-decoration: none; }
+.nd-stat-groups a span { color: #a3aec4; font-size: 12px; white-space: nowrap; }
+.nd-stat-note { max-width: none; }
+.nd-stat-note { max-width: none; }
+.nd-stat-groups a { box-sizing: border-box; width: 100%; flex-direction: column; align-items: stretch; justify-content: center; gap: 4px; }
+.nd-stat-groups a b { text-align: start; }
+.nd-stat-groups a span { white-space: normal; overflow-wrap: anywhere; text-align: start; }
+.nd-dashboard-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.nd-dashboard-links .nd-signups-top { box-sizing: border-box; width: 100%; margin: 10px 0 0; }
+.nd-overview-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.nd-overview-tiles .nd-tile { box-sizing: border-box; min-width: 0; min-height: 104px; padding: 14px 12px; border-radius: 22px; }
+.nd-overview-tiles .nd-tile b { font-size: 32px; line-height: 36px; }
+.nd-overview-tiles .nd-tile span { margin-top: 6px; font-size: 12px; line-height: 17px; overflow-wrap: anywhere; }
+.nd-overview-tiles .nd-tile.is-action { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; }
+.nd-overview-tiles .nd-tile.is-action b { color: #c78bff; background: none; font-size: 32px; line-height: 32px; }
+.nd-overview-tiles .nd-tile.is-action span { font-size: 12px; }
+.nd-overview-tiles .nd-total-note { font-size: 9px; line-height: 12px; overflow-wrap: anywhere; }
+.nd-overview-tiles { gap: 6px; }
+.nd-overview-tiles .nd-tile { min-height: 94px; padding: 8px 6px; }
+.nd-overview-tiles .nd-tile b { font-size: 24px; line-height: 28px; white-space: nowrap; letter-spacing: -1px; }
+.nd-overview-tiles .nd-tile span { font-size: 10px; line-height: 13px; overflow-wrap: anywhere; }
+.nd-overview-tiles .nd-tile.is-action b { font-size: 25px; line-height: 25px; }
+.nd-overview-tiles .nd-tile.is-action span { font-size: 10px; }
+.nd-overview-tiles .nd-total-note { font-size: 8px; line-height: 10px; }
+.nd-overview-tiles .nd-tile.is-plum b { background: linear-gradient( 135deg, #c78bff, #a987ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.nd-overview-tiles .nd-tile.is-running b { background: linear-gradient( 135deg, #73d9ad, #52c991); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.nd-overview-tiles .nd-tile.is-waiting b { background: linear-gradient( 135deg, #f5cf69, #f2bd42); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.nd-overview-tiles .nd-tile.is-done b { background: linear-gradient( 135deg, #86bdf7, #68a7ed); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.nd-overview-tiles { gap: 9px; }
+.nd-overview-tiles .nd-tile { min-height: 84px; padding: 10px 10px; border-radius: 16px; }
+.nd-overview-tiles .nd-tile b { font-size: 25px; line-height: 29px; letter-spacing: -.25px; }
+.nd-overview-tiles .nd-tile span { margin-top: 5px; font-size: 11px; line-height: 15px; }
+.nd-overview-tiles .nd-tile.is-action { gap: 4px; }
+.nd-overview-tiles .nd-tile.is-action b { font-size: 25px; line-height: 26px; }
+.nd-overview-tiles .nd-tile.is-action span { font-size: 11px; line-height: 14px; }
+.nd-overview-tiles .nd-total-note { margin-top: 2px; font-size: 8.5px; line-height: 11px; }
+.nd-overview-tiles { gap: 6px; }
+.nd-overview-tiles .nd-tile { min-height: 84px; padding: 8px 6px; border-radius: 15px; }
+.nd-overview-tiles .nd-tile b { font-size: 22px; line-height: 26px; }
+.nd-overview-tiles .nd-tile span { font-size: 10px; line-height: 13px; }
+.nd-overview-tiles .nd-tile.is-action b { font-size: 23px; line-height: 24px; }
+.nd-overview-tiles .nd-tile.is-action span { font-size: 10px; line-height: 13px; }
+.nd-overview-tiles .nd-total-note { font-size: 7.5px; line-height: 9px; }
+.nd-overview-tiles .nd-tile.is-action{border:1px solid rgba(255,255,255,.1)}
+@media (max-width:360px){.nd-signups-row{grid-template-columns:1fr auto}.nd-signups-row span:last-child{grid-column:1/-1;text-align:start}}
 </style>
 </head>
 <body>
@@ -163,14 +237,13 @@ function api(qs){return fetch(API+'?'+qs+'&_='+Date.now(),{redirect:'follow',cac
 
 /* ---------- data ---------- */
 var D=null, MG_LIVE=null;
+var NSC={};
 function counts(){
-  var a=(D&&D.apps)||{};
-  var mg=MG_LIVE!=null?MG_LIVE:(a.my_guidelines_trial||0)+(a.my_guidelines_paid||0);
-  var mgPaid=a.my_guidelines_paid||0;
-  var qb=a.qb_part2_trial||0,qbPaid=a.qb_part2_paid||0;
-  var ot=a.other_apps_trial||0,otPaid=a.other_apps_paid||0;
-  return {mg:mg,mgPaid:mgPaid,qb:qb,qbPaid:qbPaid,totT:mg+qb+ot,totF:mgPaid+qbPaid+otPaid};
+  var t=0,f=0;
+  Object.keys(NSC).forEach(function(k){t+=NSC[k].t;f+=NSC[k].f});
+  return {totT:t,totF:f};
 }
+function appCounts(ns){var x=NSC[ns];return x?x:{t:0,f:0}}
 function item(t,kind,chip,cancel){
   var c=cancel&&kind!=='done'?'<a class="nd-cancel" href="'+esc(cancel)+'" target="_blank" rel="noopener noreferrer">Cancel</a>':'';
   return '<div class="nd-item is-'+kind+'"><div class="nd-item-top"><span class="nd-chip is-'+kind+'">'+chip+'</span>'+c+'</div><div class="nd-name">'+esc(t.name)+'</div>'+(t.detail?'<div class="nd-detail">'+esc(t.detail)+'</div>':'')+'</div>';
@@ -180,41 +253,40 @@ function group(title,list,kind,chip){
   return '<section class="nd-group is-'+kind+'"><h3 class="nd-group-h">'+title+' <small>('+list.length+')</small></h3><div class="nd-list">'+list.map(function(t){return item(t,kind,chip,(D.cancel_links||{})[t.name])}).join('')+'</div></section>';
 }
 var APPS=[
- {n:'My Guidelines',h:'https://myg-max.github.io/guidelines/',k:'mg'},
- {n:'MRCOG Part 1 Question Bank',h:'https://myg-max.github.io/guidelines/15-mrcog-part1-question-bank.html',k:'z'},
- {n:'MRCOG Part 2 Question Bank',h:'https://myg-max.github.io/guidelines/9-mrcog-question-bank.html',k:'qb'},
- {n:'MRCOG Part 3 OSCE Preparation',h:'https://myg-max.github.io/guidelines/10-mrcog-part3-osce.html',k:'z'},
- {n:'Viva Practice',h:'https://myg-max.github.io/guidelines/18-viva-practice.html',d:'Practice app'},
- {n:'Saudi Board O&G Question Bank',h:'https://myg-max.github.io/guidelines/17-saudi-board-question-bank.html',d:'Question bank'},
+ {n:'My Guidelines',h:'https://myg-max.github.io/guidelines/',ns:''},
+ {n:'MRCOG Part 1 Question Bank',h:'https://myg-max.github.io/guidelines/15-mrcog-part1-question-bank.html',ns:'p1'},
+ {n:'MRCOG Part 2 Question Bank',h:'https://myg-max.github.io/guidelines/9-mrcog-question-bank.html',ns:'qb'},
+ {n:'MRCOG Part 3 OSCE Preparation',h:'https://myg-max.github.io/guidelines/10-mrcog-part3-osce.html',ns:'osce'},
+ {n:'Viva Practice',h:'https://myg-max.github.io/guidelines/18-viva-practice.html',ns:'viva'},
+ {n:'Saudi Board Obstetrics and Gynaecology Question Bank',h:'https://myg-max.github.io/guidelines/17-saudi-board-question-bank.html',ns:'saudi'},
  {n:'OET Study Hub',h:'https://files.instinct.com/jhplpoo8tsnq-mostafas-oet-study-hub',d:'Study hub'},
- {n:'Timing of Birth',h:'https://myg-max.github.io/guidelines/maternal-timing/1-index.html',k:'z'},
- {n:'Obstetrics Calculators',h:'https://myg-max.github.io/guidelines/14-og-calculators.html',k:'z'},
- {n:'Fetal Growth Chart & EDD Calculator',h:'https://myg-max.github.io/guidelines/12-fetal-growth-edd-calculator.html',k:'z'},
- {n:'VTE Risk Calculator',h:'https://myg-max.github.io/guidelines/2-vte-risk-calculator-pregnancy.html',k:'z'},
- {n:'Shock Index & Blood Loss Calculator',h:'https://myg-max.github.io/guidelines/5-shock-index-blood-loss-calculator.html',k:'z'},
- {n:'Obstetric Drug Dose Calculator',h:'https://myg-max.github.io/guidelines/6-obstetric-drug-dose-calculator.html',k:'z'},
- {n:'Digital Partograph',h:'https://myg-max.github.io/guidelines/3-digital-partograph.html',k:'z'},
- {n:'CTG Interpretation Trainer',h:'https://myg-max.github.io/guidelines/4-ctg-interpretation-trainer.html',k:'z'},
- {n:'Ultrasound Interpretation Trainer',h:'https://myg-max.github.io/guidelines/13-ultrasound-interpretation-trainer.html',k:'z'},
- {n:'Antenatal Lab Interpretation Trainer',h:'https://myg-max.github.io/guidelines/11-antenatal-lab-trainer.html',k:'z'},
- {n:'Differential Diagnosis Trainer',h:'https://myg-max.github.io/guidelines/16-differential-diagnosis-trainer.html',d:'Practice app'},
- {n:'Pregnancy Tests by Week',h:'https://myg-max.github.io/guidelines/7-pregnancy-tests-by-week.html',k:'z'},
- {n:'Drugs in Pregnancy & Breastfeeding',h:'https://myg-max.github.io/guidelines/1-pregnancy-breastfeeding-drug-reference.html',k:'z'},
- {n:'Obstetric & Gynaecological Emergencies',h:'https://myg-max.github.io/guidelines/14-obstetric-emergency-algorithms.html',k:'z'},
- {n:'Gynaecological Cancer Staging',h:'https://myg-max.github.io/guidelines/8-gynaecological-cancer-staging.html',k:'z'},
- {n:'Case Log',h:'https://myg-max.github.io/guidelines/19-case-log.html',d:'Procedure logbook'},
- {n:'UKMEC Condition Checker',h:'https://myg-max.github.io/guidelines/20-ukmec-condition-checker.html',k:'z'}
+ {n:'Timing of Birth',h:'https://myg-max.github.io/guidelines/maternal-timing/1-index.html',ns:'mt'},
+ {n:'Obstetrics Calculators',h:'https://myg-max.github.io/guidelines/14-og-calculators.html',ns:'calc'},
+ {n:'Fetal Growth Chart & EDD Calculator',h:'https://myg-max.github.io/guidelines/12-fetal-growth-edd-calculator.html',ns:'growth'},
+ {n:'VTE Risk Calculator',h:'https://myg-max.github.io/guidelines/2-vte-risk-calculator-pregnancy.html',ns:'vte'},
+ {n:'Shock Index & Blood Loss Calculator',h:'https://myg-max.github.io/guidelines/5-shock-index-blood-loss-calculator.html',ns:'shock'},
+ {n:'Obstetric Drug Dose Calculator',h:'https://myg-max.github.io/guidelines/6-obstetric-drug-dose-calculator.html',ns:'dose'},
+ {n:'Digital Partograph',h:'https://myg-max.github.io/guidelines/3-digital-partograph.html',ns:'parto'},
+ {n:'CTG Interpretation Trainer',h:'https://myg-max.github.io/guidelines/4-ctg-interpretation-trainer.html',ns:'ctg'},
+ {n:'Ultrasound Interpretation Trainer',h:'https://myg-max.github.io/guidelines/13-ultrasound-interpretation-trainer.html',ns:'us'},
+ {n:'Antenatal Lab Interpretation Trainer',h:'https://myg-max.github.io/guidelines/11-antenatal-lab-trainer.html',ns:'lab'},
+ {n:'Differential Diagnosis Trainer',h:'https://myg-max.github.io/guidelines/16-differential-diagnosis-trainer.html',ns:'ddx'},
+ {n:'Pregnancy Tests by Week',h:'https://myg-max.github.io/guidelines/7-pregnancy-tests-by-week.html',ns:'tests'},
+ {n:'Drugs in Pregnancy & Breastfeeding',h:'https://myg-max.github.io/guidelines/1-pregnancy-breastfeeding-drug-reference.html',ns:'drugs'},
+ {n:'Obstetric & Gynaecological Emergencies',h:'https://myg-max.github.io/guidelines/14-obstetric-emergency-algorithms.html',ns:'obem'},
+ {n:'Gynaecological Cancer Staging',h:'https://myg-max.github.io/guidelines/8-gynaecological-cancer-staging.html',ns:'stage'},
+ {n:'Case Log',h:'https://myg-max.github.io/guidelines/19-case-log.html',ns:'caselog'},
+ {n:'UKMEC Condition Checker',h:'https://myg-max.github.io/guidelines/20-ukmec-condition-checker.html',ns:'ukmec'}
 ];
-function appCounts(k,c){return k==='mg'?{t:c.mg,f:c.mgPaid}:k==='qb'?{t:c.qb,f:c.qbPaid}:{t:0,f:0}}
 var PAY_MSG="";
-(function(){var B='d2';fetch('/dashboard/build.txt?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){t=(t||'').trim();if(t&&t!==B&&location.search.indexOf('r='+t)<0)location.replace(location.pathname+'?r='+encodeURIComponent(t))}).catch(function(){})})();
+(function(){var B='d3';fetch('/dashboard/build.txt?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){t=(t||'').trim();if(t&&t!==B&&location.search.indexOf('r='+t)<0)location.replace(location.pathname+'?r='+encodeURIComponent(t))}).catch(function(){})})();
 var PROMOS=[
- ['My Guidelines','The full O&G guideline library','my-guidelines','my-guidelines.jpg'],
+ ['My Guidelines','The full Obstetrics and Gynaecology guideline library','my-guidelines','my-guidelines.jpg'],
  ['MRCOG Part 1 Question Bank','Question bank with study plan','part1-bank','part1-bank.jpg'],
  ['MRCOG Part 2 Question Bank','Question bank with study plan','part2-bank','part2-bank.jpg'],
  ['Saudi Board Question Bank','Question bank with study plan','saudi-board','saudi-board.jpg'],
- ['Viva Practice','O&G oral exam practice','viva-practice','viva-practice.jpg'],
- ['Case Log','The quick O&G procedure logbook','case-log','case-log.jpg'],
+ ['Viva Practice','Obstetrics and Gynaecology oral exam practice','viva-practice','viva-practice.jpg'],
+ ['Case Log','The quick Obstetrics and Gynaecology procedure logbook','case-log','case-log.jpg'],
  ['UKMEC Condition Checker','Contraceptive eligibility by medical condition','ukmec-condition-checker','ukmec-condition-checker.jpg'],
  ['Differential Diagnosis Trainer','Case-based diagnosis practice','ddx-trainer','ddx-trainer.jpg'],
  ['Drugs in Pregnancy & Breastfeeding','Medicines reference','drugs-pbf','drugs-pbf.jpg'],
@@ -233,29 +305,37 @@ var PROMOS=[
  ['Timing of Birth','High-risk pregnancy timing','timing-of-birth','']
 ];
 var PLATFORMS=[
- {name:'YouTube',tone:'yt',asOf:'Dec 3',tiles:[['subs','12'],['views +6','293'],['videos +2','14']]},
- {name:'Facebook',tone:'fb',asOf:'Dec 5',tiles:[['followers +5','43']]},
- {name:'LinkedIn',tone:'li',asOf:'Dec 5',tiles:[['followers','426']]}
+ {name:'YouTube',tone:'yt',asOf:'Dec 10, 12:40 AM Kuwait',tiles:[['subscribers','12'],['videos','23'],['total views','325'],['likes','39']],note:'Views summed from visible per-video counts (+8 vs Dec 9 total of 317).'},
+ {name:'Facebook Page',tone:'fb',asOf:'Last known Dec 3, 9:10 PM Kuwait',tiles:[['followers','43']],note:'Current Page stats unavailable since Dec 4.'},
+ {name:'LinkedIn',tone:'li',asOf:'Last known Dec 5',tiles:[['followers','426']],note:'Current figure unavailable.'}
 ];
-
+var GROUPS=[
+ {name:'Telegram group',href:'https://t.me/+7vA8ctY7SYM1NzM0',text:'5 members \u00b7 Dec 9'},
+ {name:'Telegram channel',href:'https://t.me/MRCOGToolsDrMostafa',text:'44 subscribers \u00b7 Dec 9, 19:18 UTC'},
+ {name:'Facebook Page (tools)',href:'https://www.facebook.com/share/1JYbTHpSzF/',text:'Page statistics unavailable'}
+];
+function tile(cls,n,label,go){return '<button type="button" class="nd-tile is-'+cls+' is-action" data-go="'+go+'"><b>'+n+'</b><span>'+label+'</span></button>'}
 function overviewMain(){
-  var c=counts(),runN=(D.running||[]).length+(D.watching||[]).length;
-  var h='<h2 class="nd-h2">Overview</h2>'
-   +'<div class="nd-tiles nd-six">'
-   +'<div class="nd-tile"><b>'+c.totT+'</b><span>جرّبوا</span><small class="nd-total-note">مجموع حسابات التطبيقات</small></div>'
-   +'<div class="nd-tile"><b>'+c.totF+'</b><span>دفعوا</span><small class="nd-total-note">مجموع حسابات التطبيقات</small></div>'
-   +'<button type="button" class="nd-tile is-action" data-go="paid"><b>↗</b><span>Paid applications</span></button>'
-   +'<button type="button" class="nd-tile is-waiting is-action" data-go="waiting"><b>'+(D.waiting||[]).length+'</b><span>Waiting on you</span></button>'
-   +'<button type="button" class="nd-tile is-running is-action" data-go="running"><b>'+runN+'</b><span>Running &amp; watching</span></button>'
-   +'<button type="button" class="nd-tile is-done is-action" data-go="done"><b>'+(D.done||[]).length+'</b><span>Done</span></button></div>'
+  var c=counts(),runN=(D.running||[]).length+(D.watching||[]).length,doneN=D.done_total||(D.done||[]).length;
+  var NOTE='<small class="nd-total-note">مجموع حسابات التطبيقات</small>';
+  var h='<div class="nd-dashboard-links"><button type="button" class="nd-btn nd-signups-top" data-go="signups">Signup chart <span aria-hidden="true">\u2197</span></button>'
+   +'<a class="nd-btn nd-signups-top" href="https://myg-max.github.io/guidelines/all-admin.html" target="_blank" rel="noopener noreferrer">Admin</a></div>'
+   +'<h2 class="nd-h2">Overview</h2>'
+   +'<div class="nd-overview-tiles">'
+   +'<div class="nd-tile is-plum"><b>'+c.totT+'</b><span>جرّبوا</span>'+NOTE+'</div>'
+   +'<div class="nd-tile is-plum"><b>'+c.totF+'</b><span>دفعوا</span>'+NOTE+'</div>'
+   +'<button type="button" class="nd-tile is-action" data-go="paid"><b aria-hidden="true">\u2197</b><span>Paid applications</span></button>'
+   +tile('waiting',(D.waiting||[]).length,'Waiting on you','waiting')
+   +tile('running',runN,'Running &amp; watching','running')
+   +tile('done',doneN,'Done','done')+'</div>'
    +'<p class="nd-total-caption">الإجمالي مجموع حسابات التطبيقات، وليس أشخاصًا فريدين.</p>'
    +'<section><h3 class="nd-plat-h">My applications</h3><div class="nd-applist">'
-   +APPS.map(function(a){var det=a.d; if(!det){var ac=appCounts(a.k,c);det='جرّبوا '+ac.t+' · دفعوا '+ac.f}
+   +APPS.map(function(a){var det=a.d; if(!det){var ac=appCounts(a.ns);det='جرّبوا '+ac.t+' · دفعوا '+ac.f}
      return '<div class="nd-approw"><div class="nd-name"><a class="nd-app-link" href="'+a.h+'" target="_blank" rel="noopener noreferrer">'+esc(a.n)+'</a></div><div class="nd-detail">'+esc(det)+'</div></div>'}).join('')
    +'</div></section>'
    +'<div class="nd-btns"><a class="nd-btn" href="https://myg-max.github.io/guidelines/all-admin.html" target="_blank" rel="noopener noreferrer">Settings</a>'
    +'<button type="button" class="nd-btn nd-promo" data-go="promo">Promo videos</button></div>'
-   +'<section><h3 class="nd-plat-h">Subscription message</h3><div class="nd-item is-running nd-paybox"><pre class="nd-paymsg" dir="auto">'+esc(PAY_MSG)+'</pre><button type="button" class="nd-btn nd-copy" id="copyPay">Copy message</button></div></section>'
+   +'<section><h3 class="nd-plat-h">Payment message</h3><div class="nd-item is-running nd-paybox"><pre class="nd-paymsg" dir="auto">'+esc(PAY_MSG)+'</pre><button type="button" class="nd-btn nd-copy" id="copyPay">Copy message</button></div></section>'
    +'<h3 class="nd-plat-h">Quick links</h3><div class="nd-btns">'
    +'<a class="nd-btn" href="https://www.youtube.com/@MostafaElGendy-h4k" target="_blank" rel="noopener noreferrer">YouTube</a>'
    +'<a class="nd-btn" href="https://www.linkedin.com/in/mostafa-elgendy-670737162" target="_blank" rel="noopener noreferrer">LinkedIn</a>'
@@ -263,6 +343,27 @@ function overviewMain(){
    +'<a class="nd-btn" href="https://t.me/MRCOGToolsDrMostafa" target="_blank" rel="noopener noreferrer">Telegram</a>'
    +'</div>';
   return h;
+}
+var SIGN=[{d:'Dec 4',n:900,t:900,note:'first day of the access system'},{d:'Dec 5',n:339,t:1239},{d:'Dec 6',n:55,t:1294},{d:'Dec 7',n:25,t:1319},{d:'Dec 8',n:24,t:1343},{d:'Dec 9',n:20,t:1363}];
+var SIGN_MODE='cumulative';
+function signupPanel(){
+  var pts=SIGN.map(function(r){return{d:r.d,n:r.n,t:r.t,note:r.note,full:1}});
+  var g=NSC[''];
+  if(g){var tot=Math.max(1363,g.t-5);var now=new Date(Date.now()+3*3600000);pts.push({d:'Dec 10',n:tot-1363,t:tot,full:0})}
+  var daily=SIGN_MODE==='daily',max=daily?1200:1500,N=pts.length,i,ticks=daily?[0,300,600,900,1200]:[0,375,750,1125,1500];
+  var co=pts.map(function(r,i){var v=daily?r.n:r.t;return{v:v,x:N<2?172:58+i*(260/(N-1)),y:144-v/max*118,d:r.d,full:r.full}});
+  var path=co.map(function(q,i){return(i?'L':'M')+' '+q.x+' '+q.y}).join(' ');
+  var svg='<svg class="nd-signups-svg" viewBox="0 0 360 204" role="img" aria-label="Signups">'
+   +ticks.map(function(v){var y=144-v/max*118;return '<g><line x1="42" x2="327" y1="'+y+'" y2="'+y+'" class="nd-signups-grid"></line><text x="34" y="'+(y+4)+'" class="nd-signups-y">'+v+'</text></g>'}).join('')
+   +'<path d="'+path+'" class="nd-signups-line"></path>'
+   +co.map(function(q){var l=q.x<85;return '<g><circle cx="'+q.x+'" cy="'+q.y+'" r="5.5" class="nd-signups-dot'+(q.full?'':' is-partial')+'"></circle><text x="'+(q.x+(l?18:0))+'" y="'+(l?q.y+19:q.y-11)+'" text-anchor="'+(l?'start':'middle')+'" class="nd-signups-value">'+q.v+'</text><text x="'+q.x+'" y="177" text-anchor="middle" class="nd-signups-date">'+q.d+'</text></g>'}).join('')+'</svg>';
+  var last=pts[N-1];
+  return '<h2 class="nd-h2">My Guidelines signups</h2><p class="nd-sub">Access-system signups by Kuwait date</p>'
+   +'<div class="nd-signups-toggle" role="group" aria-label="Chart measure"><button type="button" data-sm="daily" class="'+(daily?'is-on':'')+'">Daily</button><button type="button" data-sm="cumulative" class="'+(daily?'':'is-on')+'">Cumulative</button></div>'
+   +'<section class="nd-signups"><div class="nd-signups-head"><b>'+(daily?'New signups / day':'Cumulative signups')+'</b><span>Dec 10 partial, live count</span></div>'+svg
+   +'<p class="nd-signups-note">Dec 4 was the first day of the access system. Dec 10 is a partial day.</p></section>'
+   +'<div class="nd-signups-table">'+pts.map(function(r){return '<div class="nd-signups-row"><b>'+r.d+(r.full?'':' \u00b7 partial')+'</b><span>'+r.n+' new</span><span>'+r.t.toLocaleString()+' total</span>'+(r.note?'<small>'+r.note+'</small>':'')+'</div>'}).join('')+'</div>'
+   +'<p class="nd-signups-note">Historical counts are from the access-system signup backend. Five accounts without signup dates are not shown.</p>';
 }
 function subPanel(p){
   var c=counts(),h='';
@@ -276,12 +377,13 @@ function subPanel(p){
   }else if(p==='done'){
     h='<h2 class="nd-h2">المنجز</h2><p class="nd-sub">اللي خلص مؤخرا.</p>'
      +group('Done',D.done,'done','Done');
+  }else if(p==='signups'){
+    h='<div dir="ltr">'+signupPanel()+'</div>';
   }else if(p==='paid'){
     h='<h2 class="nd-h2">Paid applications</h2><p class="nd-sub">آخر تحديث: '+esc(D.updated_text||'')+'</p>'
      +'<div class="nd-admin-squares"><div class="nd-admin-total-box"><div class="nd-cnt"><b>'+c.totT+'</b><span>جرّبوا</span></div><div class="nd-cnt"><b>'+c.totF+'</b><span>دفعوا</span></div><small>مجموع حسابات التطبيقات</small></div></div>'
-     +'<div class="nd-btns"><a class="nd-btn" href="https://myg-max.github.io/guidelines/all-admin.html" target="_blank" rel="noopener noreferrer">Admin</a><a class="nd-btn" href="https://myg-max.github.io/promo/" target="_blank" rel="noopener noreferrer">Promo videos</a></div>'
      +'<div class="nd-btns">'
-     +APPS.filter(function(a){return a.k}).map(function(a){var ac=appCounts(a.k,c);
+     +APPS.filter(function(a){return a.ns!==undefined}).map(function(a){var ac=appCounts(a.ns);
        return '<div class="nd-pair"><a class="nd-btn" href="'+a.h+'" target="_blank" rel="noopener noreferrer">'+esc(a.n)+'</a><div class="nd-app-counts"><div class="nd-cnt"><b>'+ac.t+'</b><span>جرّبوا</span></div><div class="nd-cnt"><b>'+ac.f+'</b><span>دفعوا</span></div></div></div>'}).join('')
      +'</div>'
      +'<div class="nd-oet-links"><div class="nd-pair"><a class="nd-btn" href="https://files.instinct.com/jhplpoo8tsnq-mostafas-oet-study-hub" target="_blank" rel="noopener noreferrer">OET Study Hub</a><div class="nd-cnt"><b>4</b><span>skills</span></div></div></div>'
@@ -297,9 +399,11 @@ function subPanel(p){
 }
 function statsView(){
   var plats=(D&&D.platforms&&D.platforms.length)?D.platforms:PLATFORMS;
+  var grp=(D&&D.groups&&D.groups.length)?D.groups:GROUPS;
   return '<h2 class="nd-h2">Statistics</h2>'+plats.map(function(p){
-    return '<section class="nd-line is-'+p.tone+'"><div class="nd-line-h"><b>'+p.name+'</b><small>'+p.asOf+'</small></div><div class="nd-line-v" dir="ltr">'
-     +p.tiles.map(function(t){var lb=Array.isArray(t)?t[0]:t.label,v=Array.isArray(t)?t[1]:t.value;return '<div class="nd-line-i"><b>'+esc(v)+'</b><span>'+esc(lb)+'</span></div>'}).join('')+'</div></section>'}).join('');
+    return '<section class="nd-line is-'+p.tone+'"><div class="nd-line-h"><b>'+esc(p.name)+'</b><small>'+esc(p.asOf)+'</small>'+(p.note?'<small class="nd-stat-note">'+esc(p.note)+'</small>':'')+'</div><div class="nd-line-v" dir="ltr">'
+     +p.tiles.map(function(t){var lb=Array.isArray(t)?t[0]:t.label,v=Array.isArray(t)?t[1]:t.value;return '<div class="nd-line-i"><b>'+esc(v)+'</b><span>'+esc(lb)+'</span></div>'}).join('')+'</div></section>'}).join('')
+   +'<section class="nd-stat-groups"><h3>Groups</h3>'+grp.map(function(g){return '<a href="'+esc(g.href)+'" target="_blank" rel="noopener noreferrer"><b>'+esc(g.name)+'</b><span dir="ltr">'+esc(g.text)+'</span></a>'}).join('')+'</section>';
 }
 function wireCopy(){
   var b=document.getElementById('copyPay');if(!b)return;
@@ -309,13 +413,16 @@ function wireCopy(){
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(PAY_MSG).then(done,fb);else fb();
   };
 }
+function wireSub(s){
+  document.getElementById('backBtn').onclick=function(){s.hidden=true;document.getElementById('panelMain').hidden=false;window.scrollTo(0,0)};
+  s.querySelectorAll('[data-sm]').forEach(function(b){b.onclick=function(){SIGN_MODE=b.getAttribute('data-sm');s.innerHTML=subPanel('signups');wireSub(s)}});
+}
 function wire(){
   document.querySelectorAll('[data-go]').forEach(function(el){
     el.onclick=function(){
       document.getElementById('panelMain').hidden=true;
       var s=document.getElementById('panelSub');s.hidden=false;s.innerHTML=subPanel(el.getAttribute('data-go'));
-      document.getElementById('backBtn').onclick=function(){s.hidden=true;document.getElementById('panelMain').hidden=false};
-      window.scrollTo(0,0);
+      wireSub(s);window.scrollTo(0,0);
     };
   });
   wireCopy();
@@ -329,9 +436,14 @@ function render(){
   wire();
 }
 function loadLive(){
-  fetch(API+'?a=count&_='+Date.now(),{redirect:'follow',cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
-    if(j&&j.ok&&j.counts){MG_LIVE=(j.counts.trial||0)+(j.counts.full||0);if(D)render()}
-  }).catch(function(){});
+  var list=APPS.filter(function(a){return a.ns!==undefined}).map(function(a){return a.ns}),i=0;
+  function one(){
+    if(i>=list.length)return;var ns=list[i++];
+    fetch(API+'?a=count'+(ns?'&ns='+ns:'')+'&_='+Date.now(),{redirect:'follow',cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+      if(j&&j.ok&&j.counts){NSC[ns]={t:j.counts.total||0,f:j.counts.paid||0};if(D)render()}
+    }).catch(function(){}).then(function(){setTimeout(one,300)});
+  }
+  one();one();one();
 }
 function loadData(first){
   return api('a=dashget&tok='+encodeURIComponent(tok())).then(function(r){
