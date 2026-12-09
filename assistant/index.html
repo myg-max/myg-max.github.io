@@ -2592,7 +2592,7 @@ VC.unshift(
 })();
 
 /* ===== build 52: no MRCOG text in the UI, stored-settings scrub, version self-heal ===== */
-const BUILD='72';
+const BUILD='74';
 (function(){
  const clean=x=>String(x||'').replace(/\s*(?:-|–|,|·)?\s*\(?\bMRCOG\b\)?/gi,'').replace(/\s{2,}/g,' ').trim();
  /* 1. old saved settings on his phone still carry the old subtitle */
@@ -3362,6 +3362,61 @@ async function readWebsite(a){
   document.head.appendChild(css);
   const r=$('#resume54');if(!r)return;
   r.onclick=function(){r.classList.toggle('open')};
+ }catch(e){}
+})();
+/* ===== build 73: output route watchdog (repairs or flips to direct output when sound stalls) ===== */
+(function(){
+ try{
+  window.__fixN=0;window.__fixWhy='none';window.__flipN=0;
+  let lastCT=-1,stuck=0;
+  const flip=function(why){try{if(!window.__outViaEl)return;window.__outViaEl=false;window.__flipN++;window.__fixWhy='direct: '+why+' '+new Date().toLocaleTimeString();const L=limNode();try{L.disconnect()}catch(e){}L.connect(AC.destination);try{OUTEL.pause()}catch(e){}}catch(e){}};
+  const repair=function(why){try{window.__fixN++;window.__fixWhy=why+' '+new Date().toLocaleTimeString();if(AC&&AC.state!=='running'&&AC.state!=='closed')AC.resume().catch(function(){});if(OUTEL&&window.__outViaEl){const p=OUTEL.play();if(p&&p.catch)p.catch(function(){flip('play rejected')})}}catch(e){}};
+  const kick=function(){try{if(AC&&AC.state!=='running'&&AC.state!=='closed')AC.resume().catch(function(){});if(OUTEL&&window.__outViaEl&&OUTEL.paused){const p=OUTEL.play();if(p&&p.catch)p.catch(function(){})}}catch(e){}};
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(kick,200)});
+  try{navigator.mediaDevices.addEventListener('devicechange',function(){setTimeout(function(){repair('device change')},400)})}catch(e){}
+  setInterval(function(){try{
+   if(!AC||!spkOn||cmdMute||!srcs||!srcs.length){stuck=0;lastCT=-1;return}
+   if(AC.state!=='running'){repair('ctx '+AC.state);return}
+   if(!window.__outViaEl||!OUTEL){return}
+   const tr=OUTEL.srcObject&&OUTEL.srcObject.getAudioTracks?OUTEL.srcObject.getAudioTracks():[];
+   if(OUTEL.paused||OUTEL.ended||OUTEL.error||(tr.length&&tr[0].readyState==='ended')){repair('element '+(OUTEL.paused?'paused':'bad'));return}
+   const ct=OUTEL.currentTime;
+   if(ct===lastCT){stuck++;if(stuck===2)repair('stalled');else if(stuck>=4)flip('stalled')}else{stuck=0}
+   lastCT=ct;
+  }catch(e){}},700);
+  /* fresh output chain after a session ends, and after the app was in the background a while (stale stream element) */
+  const fresh=function(why){try{if(!AC||(srcs&&srcs.length))return;try{if(LIM)LIM.disconnect()}catch(e){}try{if(OUTEL){OUTEL.pause();OUTEL.srcObject=null;OUTEL.remove()}}catch(e){}OUTEL=null;OUT=null;AN=null;window.__outViaEl=false;window.__freshN=(window.__freshN||0)+1;window.__fixWhy='fresh route: '+why+' '+new Date().toLocaleTimeString()}catch(e){}};
+  let wasLive=false,hiddenAt=0;
+  let pend='';setInterval(function(){try{if(wasLive&&!live)pend='session ended';wasLive=!!live;if(pend&&!(srcs&&srcs.length)){const w=pend;pend='';fresh(w)}}catch(e){}},500);
+  document.addEventListener('visibilitychange',function(){if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>30000){hiddenAt=0;setTimeout(function(){pend='back from background'},300)}});
+  /* show it on the sound check card */
+  const card=$('#sndst');if(card){const x=document.createElement('div');x.id='sndfix';x.style.cssText='font-size:12px;opacity:.8;margin-top:4px';card.parentNode.insertBefore(x,card.nextSibling);
+   setInterval(function(){x.textContent='route repairs: '+window.__fixN+' · fresh routes: '+(window.__freshN||0)+' · direct switches: '+window.__flipN+' · last: '+window.__fixWhy},2000)}
+ }catch(e){}
+})();
+/* ===== build 74: problem report to the developer (diagnostics only) ===== */
+(function(){
+ try{
+  const URL_='https://myg-report.mostafa-elgendy-obgyn.workers.dev/report';
+  const errs=[];const pe=function(m){try{errs.push(String(m).replace(/\s+/g,' ').slice(0,120));if(errs.length>5)errs.shift()}catch(e){}};
+  window.addEventListener('error',function(e){pe((e.message||'error')+(e.lineno?' @'+e.lineno:''))});
+  window.addEventListener('unhandledrejection',function(e){pe('promise: '+((e.reason&&e.reason.message)||e.reason||''))});
+  let lastSent=0;
+  window.sendProblemReport=async function(why){
+   const now=Date.now();if(now-lastSent<60000)return false;lastSent=now;
+   try{
+    const rec={why:why,build:BUILD,ua:(navigator.userAgent||'').replace(/\(([^)]*)\)/,function(_,a){return '('+a.split(';').slice(0,3).join(';')+')'}).slice(0,120),
+     ctx:AC?AC.state:'none',viaEl:!!window.__outViaEl,elPaused:OUTEL?OUTEL.paused:null,elTime:OUTEL?OUTEL.currentTime:null,vol:OUTV,spkOn:spkOn,cmdMute:cmdMute,live:!!live,ready:!!ready,
+     lastAudioAgoS:window.__lastAudioAt?Math.round((now-window.__lastAudioAt)/1000):null,repairs:window.__fixN||0,fresh:window.__freshN||0,direct:window.__flipN||0,lastFix:window.__fixWhy||'',errors:errs.slice()};
+    const r=await fetch(URL_,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(rec)});
+    return r.ok}catch(e){return false}};
+  const tell=async function(why){const ok=await sendProblemReport(why);say(ok?'بلّغت المطوّر بالمشكلة يا مصطفى، وبعتله حالة الصوت بس، من غير أي كلام ولا بياناتك.':'معرفتش أبعت البلاغ دلوقتي. جرب تاني بعد شوية.')};
+  /* button on the sound check card */
+  const card=$('#sndchk');if(card){const b=document.createElement('button');b.className='btn';b.type='button';b.id='rptb';b.textContent='بلغ عن مشكلة';b.style.cssText='width:100%;margin-top:6px';b.onclick=function(){tell('button')};card.appendChild(b)}
+  /* voice: "مش سامعك", "الصوت واقف" ... (does not block the normal reply) */
+  const HEARD=/(مش|مبسمع|ما بسمع|مبقتش|مبقاش)\s*(سامع|بسمع)(ك|كي|ها|ش)?|الصوت\s*(واقف|وقف|مقطوع|راح)|مفيش\s*صوت|مسمعش\s*صوتك|can'?t hear you|no sound/i;
+  const _vc=voiceCmd;voiceCmd=function(raw){try{if(HEARD.test(String(raw||''))&&Date.now()-lastSent>60000){tell('voice')}}catch(e){}return _vc.apply(this,arguments)};
+  window.voiceCmd=voiceCmd;
  }catch(e){}
 })();
 </script>
