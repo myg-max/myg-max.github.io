@@ -1074,13 +1074,13 @@ requestAnimationFrame(lvLoop);
 function stopPlay(){srcs.forEach(s=>{try{s.stop()}catch(e){}});srcs=[];nextT=0;$('#orb').className=live?'live':''}
 
 /* ---------- live session ---------- */
-let ws=null,ready=false,live=false,handle=null,tries=0,stopping=false,fallback=0,greeted=false,pendingText=null;
+let ws=null,ready=false,live=false,handle=null,tries=0,stopping=false,fallback=0,greeted=false,pendingText=null,MQ83=null;
 function wsUrl(){return 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key='+encodeURIComponent(S.key)}
 function setup(){
  const gc={responseModalities:['AUDIO']};
  if(fallback<2){gc.speechConfig={voiceConfig:{prebuiltVoiceConfig:{voiceName:S.voice}}};if(fallback<1){const L=(S.lang&&S.lang!=='auto'?S.lang:'');if(L)gc.speechConfig.languageCode=L}}
- const THINK83=S.think&&S.model==='gemini-4-live'&&fallback<1;if(THINK83){try{TOOLS.forEach(t=>(t.functionDeclarations||[]).forEach(f=>{if(!f.behavior)f.behavior='NON_BLOCKING'}))}catch(e){}}
- const st={model:'models/'+S.model,generationConfig:gc,...(THINK83?{thinkingConfig:{thinkingLevel:'LOW'}}:{}),...(S.patient&&fallback<1?{realtimeInputConfig:{automaticActivityDetection:{startOfSpeechSensitivity:'START_SENSITIVITY_LOW',endOfSpeechSensitivity:'END_SENSITIVITY_LOW',silenceDurationMs:1600}}}:{}),systemInstruction:{parts:[{text:sysPrompt()}]},tools:S.interp?[]:(fallback<1?[...TOOLS,{googleSearch:{}}]:TOOLS),inputAudioTranscription:{},outputAudioTranscription:{},contextWindowCompression:{slidingWindow:{}},sessionResumption:handle?{handle}:{}};
+ const THINK83=S.think&&(MQ83||S.model)==='gemini-4-live'&&fallback<1;if(THINK83){try{TOOLS.forEach(t=>(t.functionDeclarations||[]).forEach(f=>{if(!f.behavior)f.behavior='NON_BLOCKING'}))}catch(e){}}
+ const st={model:'models/'+(MQ83||S.model),generationConfig:gc,...(THINK83?{thinkingConfig:{thinkingLevel:'LOW'}}:{}),...(S.patient&&fallback<1?{realtimeInputConfig:{automaticActivityDetection:{startOfSpeechSensitivity:'START_SENSITIVITY_LOW',endOfSpeechSensitivity:'END_SENSITIVITY_LOW',silenceDurationMs:1600}}}:{}),systemInstruction:{parts:[{text:sysPrompt()}]},tools:S.interp?[]:(fallback<1?[...TOOLS,{googleSearch:{}}]:TOOLS),inputAudioTranscription:{},outputAudioTranscription:{},contextWindowCompression:{slidingWindow:{}},sessionResumption:handle?{handle}:{}};
  ws.send(JSON.stringify({setup:st}));
 }
 async function start(){
@@ -1101,13 +1101,18 @@ function connect(){
  ws.onerror=()=>{};
  ws.onclose=ev=>{if(mine!==ws)return;const was=ready;ready=false;
   if(stopping){return}
+  if(/quota|resource.?exhausted|exceeded your current/i.test(String(ev.reason||''))){
+   const CH84={'gemini-4-live':'gemini-3.8-live','gemini-3.8-live':'gemini-3.1-flash-live-preview'};const eff84=MQ83||S.model;
+   if(!was&&CH84[eff84]&&opened){MQ83=CH84[eff84];say('Voice is resting on the main model - trying a backup voice…');setTimeout(connect,700);return}
+   MQ83=null;endLive('الصوت بياخد راحة صغيرة 😴 وصلنا للحد المجاني دلوقتي. اكتبلي هنا وأنا معاكي بالكتابة عادي، وهحاول أرجع الصوت لوحدي بعد شوية.');
+   clearTimeout(window.__qrt);window.__qrt=setTimeout(function(){if(!live){stopping=false;tries=0;fallback=0;connect()}},10*60*1000);return}
   if(!was&&fallback<1&&(ev.code===1007||ev.code===1008||ev.code===1011||ev.code===1002)&&opened){fallback++;say('Retrying with simpler voice settings…');setTimeout(connect,400);return}
   if(was||tries<3){tries++;if(tries>5){endLive('Disconnected: '+(ev.reason||ev.code));return}setSt('Reconnecting…');setTimeout(()=>{if(!stopping)connect()},Math.min(4000,600*tries));return}
   endLive('Could not connect ('+ev.code+') '+(ev.reason||'Check the key and your internet.'))};
 }
 function flushTurn(){if(curU){commit('user',curU.textContent);curU=null}if(curM){commit('assistant',curM.textContent);curM=null}}
 function handle_(m){
- if(m.setupComplete!==undefined){ready=true;live=true;tries=0;$('#orb').className='live';setSt(micOn?'Listening…':'Mic is off');
+ if(m.setupComplete!==undefined){ready=true;live=true;tries=0;MQ83=null;$('#orb').className='live';setSt(micOn?'Listening…':'Mic is off');
   if(!greeted){greeted=true;const od=M.tasks.filter(isOver).length;
    ws.send(JSON.stringify({realtimeInput:{text:`[system] Session started. ${greetTail(od)}`}}))}
   if(pendingText){ws.send(JSON.stringify({realtimeInput:{text:pendingText}}));pendingText=null}
@@ -2594,7 +2599,7 @@ VC.unshift(
 })();
 
 /* ===== build 52: no MRCOG text in the UI, stored-settings scrub, version self-heal ===== */
-const BUILD='83';
+const BUILD='84';
 (function(){
  const clean=x=>String(x||'').replace(/\s*(?:-|–|,|·)?\s*\(?\bMRCOG\b\)?/gi,'').replace(/\s{2,}/g,' ').trim();
  /* 1. old saved settings on his phone still carry the old subtitle */
