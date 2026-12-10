@@ -1104,7 +1104,7 @@ function connect(){
   if(/quota|resource.?exhausted|exceeded your current/i.test(String(ev.reason||''))){
    const CH84={'gemini-4-live':'gemini-3.8-live','gemini-3.8-live':'gemini-3.1-flash-live-preview'};const eff84=MQ83||S.model;
    if(!was&&CH84[eff84]&&opened){MQ83=CH84[eff84];say('Voice is resting on the main model - trying a backup voice…');setTimeout(connect,700);return}
-   MQ83=null;endLive('الصوت بياخد راحة صغيرة 😴 وصلنا للحد المجاني دلوقتي. اكتبلي هنا وأنا معاكي بالكتابة عادي، وهحاول أرجع الصوت لوحدي بعد شوية.');
+   MQ83=null;window.__restUntil=Date.now()+10*60*1000;endLive('الصوت بياخد راحة صغيرة 😴 وصلنا للحد المجاني دلوقتي. اكتبلي هنا وأنا معاكي بالكتابة عادي، وهحاول أرجع الصوت لوحدي بعد شوية.');const pt85=pendingText;pendingText=null;if(pt85)textFallback85(pt85);
    clearTimeout(window.__qrt);window.__qrt=setTimeout(function(){if(!live){stopping=false;tries=0;fallback=0;connect()}},10*60*1000);return}
   if(!was&&fallback<1&&(ev.code===1007||ev.code===1008||ev.code===1011||ev.code===1002)&&opened){fallback++;say('Retrying with simpler voice settings…');setTimeout(connect,400);return}
   if(was||tries<3){tries++;if(tries>5){endLive('Disconnected: '+(ev.reason||ev.code));return}setSt('Reconnecting…');setTimeout(()=>{if(!stopping)connect()},Math.min(4000,600*tries));return}
@@ -1112,7 +1112,7 @@ function connect(){
 }
 function flushTurn(){if(curU){commit('user',curU.textContent);curU=null}if(curM){commit('assistant',curM.textContent);curM=null}}
 function handle_(m){
- if(m.setupComplete!==undefined){ready=true;live=true;tries=0;MQ83=null;$('#orb').className='live';setSt(micOn?'Listening…':'Mic is off');
+ if(m.setupComplete!==undefined){ready=true;live=true;tries=0;MQ83=null;window.__restUntil=0;$('#orb').className='live';setSt(micOn?'Listening…':'Mic is off');
   if(!greeted){greeted=true;const od=M.tasks.filter(isOver).length;
    ws.send(JSON.stringify({realtimeInput:{text:`[system] Session started. ${greetTail(od)}`}}))}
   if(pendingText){ws.send(JSON.stringify({realtimeInput:{text:pendingText}}));pendingText=null}
@@ -1151,7 +1151,7 @@ let lastAct=Date.now(),liveSince=0,warned=false;
 async function sendText(){lastAct=Date.now();const t=$('#txt').value.trim();if(!t)return;$('#txt').value='';
  try{if(voiceCmd(t)){commit('user',t);return}}catch(e){}
  const b=bub('u',t);commit('user',t);
- if(ws&&ready){ws.send(JSON.stringify({realtimeInput:{text:t}}))}else{pendingText=t;if(!ws)start()}}
+ if(ws&&ready){ws.send(JSON.stringify({realtimeInput:{text:t}}))}else if(window.__restUntil&&Date.now()<window.__restUntil){textFallback85(t)}else{pendingText=t;if(!ws)start()}}
 $('#send').onclick=sendText;$('#txt').onkeydown=e=>{if(e.key==='Enter')sendText()};
 
 /* ---------- summarize old log ---------- */
@@ -2599,7 +2599,7 @@ VC.unshift(
 })();
 
 /* ===== build 52: no MRCOG text in the UI, stored-settings scrub, version self-heal ===== */
-const BUILD='84';
+const BUILD='85';
 (function(){
  const clean=x=>String(x||'').replace(/\s*(?:-|–|,|·)?\s*\(?\bMRCOG\b\)?/gi,'').replace(/\s{2,}/g,' ').trim();
  /* 1. old saved settings on his phone still carry the old subtitle */
@@ -3763,5 +3763,13 @@ async function readWebsite(a){
    return _rt83.apply(this,arguments)};
  }catch(e){}
 })();
+/* ===== build 85: typed chat keeps working while the voice quota rests ===== */
+async function textFallback85(t){
+ try{const sys=sysPrompt()+'\n\nTEXT-ONLY MODE: the voice session is resting (free quota reached). Answer in writing only, in Egyptian Arabic unless he writes English. Keep it short and warm. You cannot hear him, speak, or use live tools right now - answer from his memory and what you know.';
+  const r=await gen(t,{system:sys,maxTokens:1500,fallbackModel:'gemini-3.5-flash-lite'});
+  bub('m',r);commit('assistant',r)}
+ catch(e){const m=String((e&&e.message)||e);
+  if(/DAILY_QUOTA|429|quota|RESOURCE_EXHAUSTED/i.test(m))say('الكتابة كمان وصلت للحد المجاني النهارده 😅 الصوت والكتابة هيرجعوا لوحدهم أول ما الحصة تتجدد (عادة بكرة حوالي ١٠ الصبح).');
+  else say('مش قادرة أرد بالكتابة دلوقتي: '+m.slice(0,120))}}
 </script>
 </body></html>
