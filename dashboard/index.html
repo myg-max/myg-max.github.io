@@ -265,21 +265,20 @@ var APPS=[
  {n:'Fetal Growth Chart & EDD Calculator',h:'https://myg-max.github.io/guidelines/12-fetal-growth-edd-calculator.html',ns:'growth'},
  {n:'VTE Risk Calculator',h:'https://myg-max.github.io/guidelines/2-vte-risk-calculator-pregnancy.html',ns:'vte'},
  {n:'Shock Index & Blood Loss Calculator',h:'https://myg-max.github.io/guidelines/5-shock-index-blood-loss-calculator.html',ns:'shock'},
- {n:'Obstetric Drug Dose Calculator',h:'https://myg-max.github.io/guidelines/6-obstetric-drug-dose-calculator.html',ns:'dose'},
  {n:'Digital Partograph',h:'https://myg-max.github.io/guidelines/3-digital-partograph.html',ns:'parto'},
  {n:'CTG Interpretation Trainer',h:'https://myg-max.github.io/guidelines/4-ctg-interpretation-trainer.html',ns:'ctg'},
  {n:'Ultrasound Interpretation Trainer',h:'https://myg-max.github.io/guidelines/13-ultrasound-interpretation-trainer.html',ns:'us'},
  {n:'Antenatal Lab Interpretation Trainer',h:'https://myg-max.github.io/guidelines/11-antenatal-lab-trainer.html',ns:'lab'},
  {n:'Differential Diagnosis Trainer',h:'https://myg-max.github.io/guidelines/16-differential-diagnosis-trainer.html',ns:'ddx'},
  {n:'Pregnancy Tests by Week',h:'https://myg-max.github.io/guidelines/7-pregnancy-tests-by-week.html',ns:'tests'},
- {n:'Drugs in Pregnancy & Breastfeeding',h:'https://myg-max.github.io/guidelines/1-pregnancy-breastfeeding-drug-reference.html',ns:'drugs'},
+ {n:'My O&G Drugs',h:'https://myg-max.github.io/guidelines/1-pregnancy-breastfeeding-drug-reference.html',ns:'drugs'},
  {n:'Obstetric & Gynaecological Emergencies',h:'https://myg-max.github.io/guidelines/14-obstetric-emergency-algorithms.html',ns:'obem'},
  {n:'Gynaecological Cancer Staging',h:'https://myg-max.github.io/guidelines/8-gynaecological-cancer-staging.html',ns:'stage'},
  {n:'Case Log',h:'https://myg-max.github.io/guidelines/19-case-log.html',ns:'caselog'},
  {n:'UKMEC Condition Checker',h:'https://myg-max.github.io/guidelines/20-ukmec-condition-checker.html',ns:'ukmec'}
 ];
 var PAY_MSG="";
-(function(){var B='d3';fetch('/dashboard/build.txt?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){t=(t||'').trim();if(t&&t!==B&&location.search.indexOf('r='+t)<0)location.replace(location.pathname+'?r='+encodeURIComponent(t))}).catch(function(){})})();
+(function(){var B='d4';fetch('/dashboard/build.txt?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){t=(t||'').trim();if(t&&t!==B&&location.search.indexOf('r='+t)<0)location.replace(location.pathname+'?r='+encodeURIComponent(t))}).catch(function(){})})();
 var PROMOS=[
  ['My Guidelines','The full Obstetrics and Gynaecology guideline library','my-guidelines','my-guidelines.jpg'],
  ['MRCOG Part 1 Question Bank','Question bank with study plan','part1-bank','part1-bank.jpg'],
@@ -289,12 +288,11 @@ var PROMOS=[
  ['Case Log','The quick Obstetrics and Gynaecology procedure logbook','case-log','case-log.jpg'],
  ['UKMEC Condition Checker','Contraceptive eligibility by medical condition','ukmec-condition-checker','ukmec-condition-checker.jpg'],
  ['Differential Diagnosis Trainer','Case-based diagnosis practice','ddx-trainer','ddx-trainer.jpg'],
- ['Drugs in Pregnancy & Breastfeeding','Medicines reference','drugs-pbf','drugs-pbf.jpg'],
+ ['My O&G Drugs','Medicines reference','drugs-pbf','drugs-pbf.jpg'],
  ['VTE Risk Calculator','Risk assessment in pregnancy','vte-calculator','vte-calculator.jpg'],
  ['Digital Partograph','Labour monitoring','digital-partograph','digital-partograph.jpg'],
  ['CTG Interpretation Trainer','CTG practice','ctg-trainer','ctg-trainer.jpg'],
  ['Shock Index & Blood Loss Calculator','Obstetric haemorrhage','shock-index','shock-index.jpg'],
- ['Obstetric Drug Dose Calculator','Doses, dilutions and infusion rates','drug-dose','drug-dose.jpg'],
  ['Obstetrics Calculators','The everyday bedside tools','obstetrics-calculators','obstetrics-calculators.jpg'],
  ['Pregnancy Tests by Week','The antenatal schedule at a glance','pregnancy-tests','pregnancy-tests.jpg'],
  ['Gynaecological Cancer Staging','Every FIGO stage','cancer-staging','cancer-staging.jpg'],
