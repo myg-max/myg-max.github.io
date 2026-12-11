@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0e1420">
+<title>MYG - فحص الاتصال</title>
+<style>
+body{background:#0e1420;color:#e8ecf3;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;margin:0;padding:18px 16px 40px;max-width:520px;margin:0 auto}
+h1{font-size:19px;margin:6px 0 2px;color:#f2c86b}
+.sub{color:#93a0b4;font-size:12.5px;margin-bottom:18px}
+.card{background:#161f2e;border:1px solid #243247;border-radius:14px;padding:14px 14px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:10px}
+.dot{width:12px;height:12px;border-radius:50%;background:#3a4a61;flex:none}
+.dot.run{background:#f2c86b;animation:p 1s infinite alternate}
+.dot.ok{background:#3ecf8e}
+.dot.bad{background:#f26d6d}
+@keyframes p{to{opacity:.35}}
+.t{font-size:15px;font-weight:600}
+.d{font-size:13px;color:#aeb9c9;margin-top:6px;line-height:1.55;word-break:break-word}
+.d b{color:#e8ecf3}
+button{width:100%;background:#f2c86b;color:#181205;border:0;border-radius:12px;padding:13px;font-size:15px;font-weight:700;margin-top:6px}
+button.ghost{background:#1d2939;color:#dfe6f2;border:1px solid #2c3c54}
+input{width:100%;box-sizing:border-box;background:#0d1420;border:1px solid #2c3c54;color:#e8ecf3;border-radius:10px;padding:11px;font-size:13px;margin-top:8px;direction:ltr;text-align:left}
+.sum{font-size:14.5px;line-height:1.7}
+.foot{color:#5c6b80;font-size:11px;text-align:center;margin-top:22px}
+</style>
+</head>
+<body>
+<h1>MYG - فحص الاتصال</h1>
+<div class="sub">لما تضغط ابدأ، الصفحة تستخدم المفتاح المحفوظ لاختبار اتصال الكتابة والصوت مع Google مباشرة. مش هتعرض المفتاح أو تبعته في النتيجة.</div>
+
+<div class="card">
+  <div class="row"><div class="dot" id="d0"></div><div class="t">المفتاح المحفوظ في التطبيق</div></div>
+  <div class="d" id="k0">لم يبدأ</div>
+</div>
+
+<div class="card">
+  <div class="row"><div class="dot" id="d1"></div><div class="t">١. اختبار الكتابة (Gemini text)</div></div>
+  <div class="d" id="k1">لم يبدأ</div>
+</div>
+
+<div class="card">
+  <div class="row"><div class="dot" id="d2"></div><div class="t">٢. اختبار الصوت (Live API)</div></div>
+  <div class="d" id="k2">لم يبدأ</div>
+</div>
+
+<div class="card">
+  <div class="sum" id="sum">النتيجة هتظهر هنا.</div>
+  <button id="run">ابدأ الفحص</button>
+  <button id="copy" class="ghost">انسخ أكواد النتيجة فقط</button>
+</div>
+
+<div class="foot">© 2026 Dr Mostafa ElGendy, MRCOG. All rights reserved.</div>
+
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const result=['NOT_RUN','NOT_RUN','NOT_RUN'];
+const messages={NOT_RUN:'لم يبدأ',RUNNING:'جاري الفحص…',SAVED:'فيه مفتاح محفوظ للبروفايل الحالي.',MISSING:'مفيش مفتاح محفوظ هنا. راجع الإعدادات في التطبيق نفسه.',READ_ERROR:'مش قادر أقرأ الإعدادات المحفوظة في المتصفح ده.',OK:'نجح الاختبار.',TIMEOUT:'الاختبار انتهى من غير رد.',NETWORK:'المتصفح ما قدرش يكمل الاتصال بـ Google.',SETUP_FAILED:'جلسة الصوت ما بدأتش.'};
+function set(i,code){result[i]=code; $('d'+i).className='dot '+(['SAVED','OK'].includes(code)?'ok':code==='RUNNING'?'run':code==='NOT_RUN'?'':'bad'); $('k'+i).textContent=messages[code]||('الاختبار ما نجحش. الكود: '+code);}
+function settings(){const profiles=JSON.parse(localStorage.getItem('myg.profiles')||'null'); const list=profiles?.list; const id=Array.isArray(list)&&list.length?(list.find(p=>p.id===profiles.cur)||list[0]).id:'default';return JSON.parse(localStorage.getItem((id==='default'?'':'p_'+id+'.')+'myg.set')||'null');}
+async function text(key){const ac=new AbortController();const timer=setTimeout(()=>ac.abort(),12000);try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:'Say OK'}]}]}),signal:ac.signal,credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'});if(!r.ok)return 'HTTP_'+r.status;const data=await r.json();return Array.isArray(data.candidates)&&data.candidates.some(c=>c.content?.parts?.some(p=>typeof p.text==='string'&&p.text.trim()))?'OK':'NO_TEXT';}catch(e){return ac.signal.aborted?'TIMEOUT':'NETWORK';}finally{clearTimeout(timer);}}
+function live(key){return new Promise(resolve=>{let ws,done=false,timer;function finish(code){if(done)return;done=true;clearTimeout(timer);try{ws?.close()}catch{}resolve(code);}try{ws=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key='+encodeURIComponent(key));}catch{finish('NETWORK');return;}timer=setTimeout(()=>finish('TIMEOUT'),12000);ws.onopen=()=>{try{ws.send(JSON.stringify({setup:{model:'models/gemini-4-live',generationConfig:{responseModalities:['AUDIO']}}}));}catch{finish('NETWORK');}};ws.onmessage=async ev=>{try{const msg=JSON.parse(typeof ev.data==='string'?ev.data:await ev.data.text());if(Object.hasOwn(msg,'setupComplete'))finish('OK');else if(msg.error)finish('SETUP_FAILED');}catch{finish('SETUP_FAILED');}};ws.onclose=ev=>finish('WS_'+ev.code);});}
+$('copy').disabled=true;
+$('run').onclick=async()=>{if($('run').disabled)return;$('run').disabled=true;$('copy').disabled=true;set(0,'RUNNING');set(1,'NOT_RUN');set(2,'NOT_RUN');$('sum').textContent='جاري الفحص…';let key;try{const saved=settings();key=typeof saved?.key==='string'?saved.key.trim():'';set(0,key?'SAVED':'MISSING');if(!key){$('sum').textContent='افتح التطبيق نفسه وراجع الإعدادات. ما تبعتش المفتاح لأي حد.';return;}set(1,'RUNNING');set(2,'RUNNING');const [t,l]=await Promise.all([text(key),live(key)]);set(1,t);set(2,l);$('sum').textContent=(t==='OK'&&l==='OK')?'اختبار الكتابة وفتح جلسة الصوت نجح. الفحص ما اختبرش الميكروفون أو تشغيل الصوت.':'الفحص خلص. لو هتبعت النتيجة، ابعت الأكواد بس.';}catch{set(0,'READ_ERROR');$('sum').textContent='الفحص ما كملش.';}finally{key='';$('run').disabled=false;$('copy').disabled=false;}};
+$('copy').onclick=async()=>{const codes='MYG check | saved: '+result[0]+' | text: '+result[1]+' | live: '+result[2];try{await navigator.clipboard.writeText(codes);$('copy').textContent='اتنسخت الأكواد';}catch{$('sum').textContent=codes;}};
+
+</script>
+</body>
+</html>
