@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dr. Mostafa ElGendy — Clinical Tools & Resources</title>
+<meta name="description" content="Clinical tools and resources for obstetrics and gynaecology by Dr. Mostafa ElGendy, MRCOG: question banks, guideline checkers, calculators, CTG and OSCE trainers, and decision aids.">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAuUlEQVR4nGNkQAMiGt7/0cWoCd7c2MqIzGeip+XY7GDCJUEvRzDR23J0RzAOhOXIgImwklEHjDpg1AG0BSyUaP6Vbg1ns808SpYZZBVEyBajA1IdQlEIfCyohLP5J7STZQbJaQDme2TLkfn4QocqDqA2GHoOgCUy9DiH8emaCMlNeMiAovbAgJUD1ARDLxGOOmDUAVR3AHpfjZ7gzY2tjEwwxkBYzsCAFAX0dASyXUy4JOhhOQMDAwMAeQ1AdEEWGFsAAAAASUVORK5CYII=">
 <style>
   :root{
     --bg:#f4f6f9; --surface:#ffffff; --ink:#16202e; --muted:#5c6a7c; --line:#dde3ec;
@@ -87,13 +89,19 @@
   .cr i{ width:9px; height:9px; border-radius:50%; background:var(--teal); display:inline-block; }
   .tg{ margin:2px 0; }
   .tg a{ color:var(--teal); text-decoration:none; font-weight:600; }
+  .tg a{ color:#0a5f59; } /* contrast fix: 6.9:1 on light bg */
+  div.wt-s{ color:var(--muted); } /* contrast fix for injected promo caption */
+  @media (prefers-color-scheme: dark){ .tg a{ color:#3ec9bd; } }
 </style>
 </head>
 <body>
 <div class="wrap">
+<main>
   <h1>Clinical Tools &amp; Resources</h1>
   <p class="byline">Made by <strong>Dr. Mostafa ElGendy</strong> - MRCOG</p>
   <p class="intro">Very useful clinical tools for obstetrics and gynaecology. Every tool states its sources and its limits — they support, never replace, clinical judgement and local protocols.</p>
+
+  <div id="wt-hero" style="min-height:92px"><span id="wt-hero-anchor"></span></div>
 
   <h2 id="tools">Web tools</h2>
   <div class="grid">
@@ -222,6 +230,7 @@
       <div class="act"><span id="wt-ukmec"></span><a class="open" href="https://myg-max.github.io/guidelines/20-ukmec-condition-checker.html">Open</a><a class="req" href="mailto:mostafa.elgendy.obgyn@gmail.com?subject=Access%20request%3A%20My%20UKMEC%20Condition%20Checker&body=I%20would%20like%20access%20to%20My%20UKMEC%20Condition%20Checker.%0A%0AThe%20Gmail%20address%20I%20want%20to%20use%20is%3A%20">Request access</a></div>
     </div>      </div>
 
+</main>
   <footer>
     <p class="cr"><i></i><span>Made by <strong>Dr. Mostafa ElGendy</strong> - MRCOG</span></p>
     <p class="tg"><a href="https://t.me/MRCOGToolsDrMostafa" target="_blank" rel="noopener">Telegram channel: t.me/MRCOGToolsDrMostafa</a> &middot; <a href="https://www.facebook.com/share/1JYbTHpSzF/" target="_blank" rel="noopener">Follow us on Facebook</a></p>
@@ -230,7 +239,7 @@
 </div>
 <script src="/watch-this.js"></script>
 <script>
-WT.mount({after:'.intro', src:'/promo/link-vs-app-ar.mp4', poster:'/promo/thumb-link-vs-app-ar.jpg', size:'big', sub:'Video'});
+WT.mount({after:'#wt-hero-anchor', src:'/promo/link-vs-app-ar.mp4', poster:'/promo/thumb-link-vs-app-ar.jpg', size:'big', sub:'Video'});
 WT.mount({after:'#wt-my-guidelines', src:'/promo/my-guidelines.mp4', poster:'/promo/my-guidelines.jpg', size:'small'});
 WT.mount({after:'#wt-drugs-pbf', src:'/promo/drugs-pbf.mp4', poster:'/promo/drugs-pbf.jpg', size:'small'});
 WT.mount({after:'#wt-digital-partograph', src:'/promo/digital-partograph.mp4', poster:'/promo/digital-partograph.jpg', size:'small'});
@@ -251,6 +260,6 @@ WT.mount({after:'#wt-timing-of-birth', src:'/promo/timing-of-birth.mp4', poster:
 WT.mount({after:'#wt-ukmec', src:'/promo/ukmec-condition-checker.mp4', poster:'/promo/ukmec-condition-checker.jpg', size:'small'});
 WT.mount({after:'#wt-algorithms-flowcharts', src:'/promo/algorithms-flowcharts.mp4', poster:'/promo/algorithms-flowcharts.jpg', size:'small'});
 </script>
-<div style="text-align:center;font-size:11px;line-height:1.4;color:inherit;opacity:.55;padding:14px 10px 18px;margin:0;font-family:inherit">© 2026 Dr Mostafa ElGendy, MRCOG. All rights reserved. &middot; <a href="mailto:mostafa.elgendy.obgyn@gmail.com?subject=Question%20from%20app%20user" style="color:inherit;text-decoration:underline">Contact us</a></div>
+<div style="text-align:center;font-size:11px;line-height:1.4;color:var(--muted);padding:14px 10px 18px;margin:0;font-family:inherit">© 2026 Dr Mostafa ElGendy, MRCOG. All rights reserved. &middot; <a href="mailto:mostafa.elgendy.obgyn@gmail.com?subject=Question%20from%20app%20user" style="color:inherit;text-decoration:underline">Contact us</a></div>
 </body>
 </html>
