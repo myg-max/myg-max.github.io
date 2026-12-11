@@ -9,13 +9,13 @@
     --bg:#f4f6f9; --surface:#ffffff; --ink:#16202e; --muted:#5c6a7c; --line:#dde3ec;
     --navy:#14284b; --teal:#0e8f86;
     --c1:#1a7f4b; --c2:#0e8f86; --c3:#14284b; --c4:#5b2a86; --c5:#8f1d3a; --c6:#1e40af; --c7:#a21c5b; --c8:#c2410c; --c9:#92580a; --c10:#8a5a2b; --c11:#3b3a8f; --c12:#566b0e; --c13:#3f4a5a; --c16:#164e63;--c17:#0e7490;--c18:#7c3aed;--c19:#b91c1c;--c21:#4338ca
---c22:#0f766e;
+--c22:#0f766e;--c23:#9d174d;
     --radius:14px; --shadow:0 1px 3px rgba(16,28,46,.08),0 10px 28px rgba(16,28,46,.06);
   }
   @media (prefers-color-scheme: dark){
     :root{ --bg:#0e141c; --surface:#16202e; --ink:#e7edf5; --muted:#9dabb9; --line:#2a3648;
       --c1:#4cc983; --c2:#3ec9bd; --c3:#7ea2f5; --c4:#c9a2ef; --c5:#f08aa4; --c6:#7ea2f5; --c7:#f06ba8; --c8:#fb923c; --c9:#d29a3f; --c10:#d8a366; --c11:#a9a7ff; --c12:#b7d15a; --c13:#9fb0c8; --c16:#67e8f9; --c19:#f87171; --c21:#a5b4fc
---c22:#2dd4bf; --navy:#e7edf5; }
+--c22:#2dd4bf;--c23:#f472b6; --navy:#e7edf5; }
   }
   *{ box-sizing:border-box; }
   body{ margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
@@ -80,6 +80,8 @@
   a.card.k15 p{ color:#9fb0c9; }
   a.card.k15 .tag{ color:#ffd23f; }
   a.card.k14{ font-family:'Segoe UI',system-ui,sans-serif; background:rgba(14,143,134,.07); border:1px solid rgba(14,143,134,.35); border-left:5px solid var(--c2); border-radius:12px; }
+  a.card.k23{ font-family:'Segoe UI',system-ui,sans-serif; background:rgba(157,23,77,.07); border:1px solid rgba(157,23,77,.35); border-left:5px solid var(--c23); border-radius:12px; }
+  a.card.k23 h3{ color:var(--c23); }
   footer{ margin-top:40px; border-top:1px solid var(--line); padding-top:16px; text-align:center; color:var(--muted); font-size:.9rem; }
   .cr{ display:flex; align-items:center; justify-content:center; gap:8px; font-weight:700; margin:6px 0; }
   .cr i{ width:9px; height:9px; border-radius:50%; background:var(--teal); display:inline-block; }
@@ -137,13 +139,6 @@
     
       <div class="act"><span id="wt-saudi-board"></span><a class="open" href="https://myg-max.github.io/guidelines/17-saudi-board-question-bank.html">Open</a><a class="req" href="mailto:mostafa.elgendy.obgyn@gmail.com?subject=Access%20request%3A%20Saudi%20Board%20Obstetrics%20and%20Gynaecology%20Question%20Bank&body=I%20would%20like%20access%20to%20Saudi%20Board%20Obstetrics%20and%20Gynaecology%20Question%20Bank.%0A%0AThe%20Gmail%20address%20I%20want%20to%20use%20is%3A%20">Request access</a></div>
     </div>
-    <div class="card k14">
-      <span class="chip" style="background:var(--c2)"></span><span class="tag" style="color:var(--c2)">Reference</span>
-      <h3>Timing of Birth: Maternal Illness</h3>
-      <p>Tap a maternal condition to see timing-of-birth guidance and its source. A clinician reference aid: timings must be individualised, following local protocol and senior judgement.</p>
-    
-      <div class="act"><span id="wt-timing-of-birth"></span><a class="open" href="https://myg-max.github.io/guidelines/maternal-timing/1-index.html">Open</a><a class="req" href="mailto:mostafa.elgendy.obgyn@gmail.com?subject=Access%20request%3A%20Timing%20of%20Birth%3A%20Maternal%20Illness&body=I%20would%20like%20access%20to%20Timing%20of%20Birth%3A%20Maternal%20Illness.%0A%0AThe%20Gmail%20address%20I%20want%20to%20use%20is%3A%20">Request access</a></div>
-    </div>
     <div class="card k15">
       <span class="chip" style="background:#ffd23f"></span><span class="tag">Calculator</span>
       <h3>My O&amp;G Calculators</h3>
@@ -161,6 +156,13 @@
     </div>
 
 
+    <div class="card k23">
+      <span class="chip" style="background:var(--c23)"></span><span class="tag" style="color:var(--c23)">Decisions</span>
+      <h3>My O&amp;G Decisions</h3>
+      <p>When to deliver, what to test, and what it could be, in one place: timing of birth by condition, the pregnancy test schedule week by week, a 192-case differential diagnosis trainer, a full case pathway from week plus condition, and a step-by-step workup for your real patient. Every point cites its guideline.</p>
+    
+      <div class="act"><a class="open" href="https://myg-max.github.io/guidelines/23-og-decisions.html">Open</a><a class="req" href="mailto:mostafa.elgendy.obgyn@gmail.com?subject=Access%20request%3A%20My%20O%26G%20Decisions&body=I%20would%20like%20access%20to%20My%20O%26G%20Decisions.%0A%0AThe%20Gmail%20address%20I%20want%20to%20use%20is%3A%20">Request access</a></div>
+    </div>
     <div class="card k1">
       <span class="chip" style="background:var(--c1)"></span><span class="tag" style="color:var(--c1)">Reference</span>
       <h3>My O&amp;G Drugs</h3>
@@ -186,25 +188,12 @@
     </div>
         
     </div>
-    <div class="card k16">
-      <span class="chip" style="background:var(--c16)"></span><span class="tag" style="color:var(--c16)">Case trainer</span>
-      <h3>Differential Diagnosis Trainer</h3>
-      <p>192 obstetric and gynaecology cases in three difficulty tiers, plus a zebras section. Dual diagnosis: pick the most likely cause and the one you must not miss, commit early with confidence points, and spend a test budget. New modes: triage sets, unifying-diagnosis puzzles, hallway consults and serial visits. Every case checks against its NICE / RCOG source.</p>
-    
-      <div class="act"><span id="wt-ddx-trainer"></span><a class="open" href="https://myg-max.github.io/guidelines/16-differential-diagnosis-trainer.html">Open</a><a class="req" href="mailto:mostafa.elgendy.obgyn@gmail.com?subject=Access%20request%3A%20Differential%20Diagnosis%20Trainer&body=I%20would%20like%20access%20to%20Differential%20Diagnosis%20Trainer.%0A%0AThe%20Gmail%20address%20I%20want%20to%20use%20is%3A%20">Request access</a></div>
-    </div>
     <div class="card k21">
       <span class="chip" style="background:var(--c21)"></span><span class="tag" style="color:var(--c21)">Reference</span>
       <h3>Algorithms &amp; Flowcharts</h3>
       <p>80 obstetrics and gynaecology algorithms built from NICE and RCOG guidelines. Algorithm and flowchart views for every topic, revision mode and quiz, with the source on every card.</p>
     
       <div class="act"><span id="wt-algorithms-flowcharts"></span><a class="open" href="https://myg-max.github.io/guidelines/21-algorithms-flowcharts.html">Open</a><a class="req" href="mailto:mostafa.elgendy.obgyn@gmail.com?subject=Access%20request%3A%20Algorithms%20%26%20Flowcharts&body=I%20would%20like%20access%20to%20Algorithms%20%26%20Flowcharts.%0A%0AThe%20Gmail%20address%20I%20want%20to%20use%20is%3A%20">Request access</a></div>
-    </div>
-    <div class="card k7">
-      <span class="chip" style="background:var(--c7)"></span><span class="tag" style="color:var(--c7)">Timeline</span>
-      <h3>Pregnancy Tests by Week</h3>
-      <p>Which screening tests, bloods, scans, vaccines and reviews fall due at each week of pregnancy, per NICE and the UK screening programme. Risk factors add the extra surveillance each one triggers, with the guideline reason.</p>
-      <div class="act"><span id="wt-pregnancy-tests"></span><a class="open" href="https://myg-max.github.io/guidelines/7-pregnancy-tests-by-week.html">Open</a><a class="req" href="mailto:mostafa.elgendy.obgyn@gmail.com?subject=Access%20request%3A%20Pregnancy%20Tests%20by%20Week&body=I%20would%20like%20access%20to%20Pregnancy%20Tests%20by%20Week.%0A%0AThe%20Gmail%20address%20I%20want%20to%20use%20is%3A%20">Request access</a></div>
     </div>
     <div class="card k8">
       <span class="chip" style="background:var(--c8)"></span><span class="tag" style="color:var(--c8)">Reference</span>
