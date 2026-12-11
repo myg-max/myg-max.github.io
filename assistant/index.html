@@ -1104,7 +1104,7 @@ function connect(){
   if(/quota|resource.?exhausted|exceeded your current/i.test(String(ev.reason||''))){
    const CH84={'gemini-4-live':'gemini-3.8-live','gemini-3.8-live':'gemini-3.1-flash-live-preview'};const eff84=MQ83||S.model;
    if(!was&&CH84[eff84]&&opened){MQ83=CH84[eff84];say('Voice is resting on the main model - trying a backup voice…');setTimeout(connect,700);return}
-   MQ83=null;window.__restUntil=Date.now()+10*60*1000;endLive('الصوت بياخد راحة صغيرة 😴 وصلنا للحد المجاني دلوقتي. اكتبلي هنا وأنا معاكي بالكتابة عادي، وهحاول أرجع الصوت لوحدي بعد شوية.');const pt85=pendingText;pendingText=null;if(pt85)textFallback85(pt85);
+   MQ83=null;window.__restUntil=Date.now()+10*60*1000;endLive('الصوت بياخد راحة صغيرة 😴 وصلنا للحد المجاني دلوقتي. اكتبلي هنا وأنا معاكي بالكتابة عادي، وهحاول أرجع الصوت لوحدي بعد شوية.');const pt86=pendingText;pendingText=null;if(pt86)textReply86(pt86);
    clearTimeout(window.__qrt);window.__qrt=setTimeout(function(){if(!live){stopping=false;tries=0;fallback=0;connect()}},10*60*1000);return}
   if(!was&&fallback<1&&(ev.code===1007||ev.code===1008||ev.code===1011||ev.code===1002)&&opened){fallback++;say('Retrying with simpler voice settings…');setTimeout(connect,400);return}
   if(was||tries<3){tries++;if(tries>5){endLive('Disconnected: '+(ev.reason||ev.code));return}setSt('Reconnecting…');setTimeout(()=>{if(!stopping)connect()},Math.min(4000,600*tries));return}
@@ -1151,7 +1151,8 @@ let lastAct=Date.now(),liveSince=0,warned=false;
 async function sendText(){lastAct=Date.now();const t=$('#txt').value.trim();if(!t)return;$('#txt').value='';
  try{if(voiceCmd(t)){commit('user',t);return}}catch(e){}
  const b=bub('u',t);commit('user',t);
- if(ws&&ready){ws.send(JSON.stringify({realtimeInput:{text:t}}))}else if(window.__restUntil&&Date.now()<window.__restUntil){textFallback85(t)}else{pendingText=t;if(!ws)start()}}
+ if(ws&&ready&&ws.readyState===1){try{ws.send(JSON.stringify({realtimeInput:{text:t}}));return}catch(_){}}
+ textReply86(t)}
 $('#send').onclick=sendText;$('#txt').onkeydown=e=>{if(e.key==='Enter')sendText()};
 
 /* ---------- summarize old log ---------- */
@@ -2599,7 +2600,7 @@ VC.unshift(
 })();
 
 /* ===== build 52: no MRCOG text in the UI, stored-settings scrub, version self-heal ===== */
-const BUILD='85';
+const BUILD='86';
 (function(){
  const clean=x=>String(x||'').replace(/\s*(?:-|–|,|·)?\s*\(?\bMRCOG\b\)?/gi,'').replace(/\s{2,}/g,' ').trim();
  /* 1. old saved settings on his phone still carry the old subtitle */
@@ -3763,13 +3764,44 @@ async function readWebsite(a){
    return _rt83.apply(this,arguments)};
  }catch(e){}
 })();
-/* ===== build 85: typed chat keeps working while the voice quota rests ===== */
-async function textFallback85(t){
- try{const sys=sysPrompt()+'\n\nTEXT-ONLY MODE: the voice session is resting (free quota reached). Answer in writing only, in Egyptian Arabic unless he writes English. Keep it short and warm. You cannot hear him, speak, or use live tools right now - answer from his memory and what you know.';
-  const r=await gen(t,{system:sys,maxTokens:1500,fallbackModel:'gemini-3.5-flash-lite'});
-  bub('m',r);commit('assistant',r)}
- catch(e){const m=String((e&&e.message)||e);
-  if(/DAILY_QUOTA|429|quota|RESOURCE_EXHAUSTED/i.test(m))say('الكتابة كمان وصلت للحد المجاني النهارده 😅 الصوت والكتابة هيرجعوا لوحدهم أول ما الحصة تتجدد (عادة بكرة حوالي ١٠ الصبح).');
-  else say('مش قادرة أرد بالكتابة دلوقتي: '+m.slice(0,120))}}
+/* Build 86: disconnected voice never blocks direct, bounded text requests. */
+const textQueue86=[];let textActive86=false;
+function textReply86(t){textQueue86.push(t);if(!textActive86)void drainText86()}
+function textStatus86(){const n=document.createElement('div');n.className='b s';n.textContent='بجهّز الرد الكتابي…';n.setAttribute('role','status');const log=$('#log');log.append(n);log.scrollTop=log.scrollHeight;return n;}
+async function drainText86(){
+ textActive86=true;
+ try{while(textQueue86.length){const t=textQueue86.shift();if(!S.key){say('عشان الكتابة تشتغل، ضيف مفتاح Gemini في الإعدادات. ما تبعتوش في الشات.');continue;}
+  const ui=textStatus86();let reply;
+  try{reply=await requestText86(t,S.key,ui)}catch(_){reply={error:'network'}}
+  ui.remove();
+  if(reply.text){bub('m',reply.text);commit('assistant',reply.text);}
+  else{const msgs={quota:'جوجل رجّع حدّ الاستخدام للكتابة على الموديلات المتاحة. جرّب تاني بعد شوية أو راجع الحصة في Google AI Studio.',busy:'خدمة الكتابة عند جوجل مشغولة مؤقتًا. جرّب الرسالة تاني بعد شوية.',auth:'جوجل رفض مفتاح Gemini للكتابة. راجع المفتاح وصلاحياته في الإعدادات من غير ما تبعته في الشات.',model:'موديلات الكتابة المتاحة مش شغالة مع المفتاح ده دلوقتي. راجع إعدادات Gemini أو جرّب بعد شوية.',network:'مفيش رد من خدمة الكتابة. اتأكد من النت وجرب تاني.',empty:'جوجل رجّع رد فاضي. جرّب تعيد صياغة الرسالة.',other:'جوجل رفض طلب الكتابة. جرّب رسالة أقصر أو راجع إعدادات Gemini.'};say(msgs[reply.error]||msgs.other)}
+ }}finally{textActive86=false;}
+}
+async function requestText86(t,key,ui){
+ const models=[...new Set([S.tmodel||'gemini-3.8-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite'])];
+ const start=Date.now(), budget=21000;let last='network';
+ const system=sysPrompt()+'\n\nTEXT-ONLY MODE: Answer in writing only, in Egyptian Arabic unless he writes English. Keep it short and warm. Do not imply you can hear him, speak, or use live tools.';
+ const body=JSON.stringify({contents:[{role:'user',parts:[{text:t}]}],systemInstruction:{parts:[{text:system}]},generationConfig:{maxOutputTokens:1500,temperature:0.8}});
+ for(let i=0;i<models.length;i++){
+  const remaining=budget-(Date.now()-start);if(remaining<350)break;
+  if(i)ui.textContent='بجرّب موديل كتابة بديل…';
+  const slow=setTimeout(()=>{ui.textContent='الرد الكتابي بيتأخر، لسه بحاول…';},3800);
+  const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),Math.min(7000,remaining));
+  try{
+   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(models[i])+':generateContent',{method:'POST',cache:'no-store',credentials:'omit',signal:ctl.signal,headers:{'Content-Type':'application/json','x-goog-api-key':key},body});
+   const j=await r.json().catch(()=>({}));
+   if(r.ok){const text=j.candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||'').join('').trim();return text?{text}:{error:'empty'};}
+   const msg=String(j.error?.message||'');
+   if(r.status===401||r.status===403||(r.status===400&&/API.key|API_KEY_INVALID/i.test(msg)))return {error:'auth'};
+   if(r.status===429){last='quota';continue}
+   if(r.status===503||r.status===502||r.status===504||r.status===500){if(last!=='quota')last='busy';continue}
+   if(r.status===404||(r.status===400&&/model.+(?:not found|unsupported|not supported|not available)|not supported.+model/i.test(msg))){if(last!=='quota'&&last!=='busy')last='model';continue}
+   return {error:'other'};
+  }catch(_){if(!['quota','busy','model'].includes(last))last='network';}
+  finally{clearTimeout(timer);clearTimeout(slow);}
+ }
+ return {error:last};
+}
 </script>
 </body></html>
