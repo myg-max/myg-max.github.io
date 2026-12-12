@@ -1156,18 +1156,9 @@ async function sendText(){lastAct=Date.now();const t=$('#txt').value.trim();if(!
  textReply86(t)}
 $('#send').onclick=sendText;$('#txt').onkeydown=e=>{if(e.key==='Enter')sendText()};
 
-/* ---------- summarize old log ---------- */
-let summing=false;
-async function maybeSummarize(){
- if(summing||M.log.length<90||!S.key)return;summing=true;
- const old=M.log.slice(0,M.log.length-30);
- const txt=old.map(l=>`${l.role==='user'?'Mostafa':'Assistant'} (${fmt(l.ts)}): ${l.text}`).join('\n').slice(0,24000);
- try{
-  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(S.tmodel)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':S.key},body:JSON.stringify({contents:[{role:'user',parts:[{text:'Update the running memory summary of conversations between Mostafa and his assistant. Keep every lasting fact, decision, promise, name, date and open question. Drop small talk. Write concise English bullet points, at most 400 words.\n\nCURRENT SUMMARY:\n'+(M.summary||'(none)')+'\n\nNEW CONVERSATION:\n'+txt}]}]})});
-  const j=await r.json();const t=j.candidates&&j.candidates[0]&&j.candidates[0].content.parts.map(p=>p.text||'').join('').trim();
-  if(t){M.summary=t;M.log=M.log.slice(-30);saveM();render()}
- }catch(e){}
- summing=false}
+/* Background transcript summarization is disabled on the Gemini free path.
+   Existing local history and summaries are retained. */
+function maybeSummarize(){}
 
 /* ---------- panes ---------- */
 function taskCard(t){const c=t.status;return `<div class="card item ${c==='done'?'done':''}"><div class="t ${isOver(t)?'over':''}"><span data-ed="${t.id}">${esc(t.title)}</span><div class="meta">${t.due?esc(fmt(t.due)):'No time'}${isOver(t)?' · overdue':''}${t.notes?' · '+esc(t.notes):''}</div></div><div style="display:flex;flex-direction:column;gap:4px">${c!=='open'?`<button class="btn" data-mv="${t.id}|open">⏮ Upcoming</button>`:''}${c!=='doing'?`<button class="btn" data-mv="${t.id}|doing">▶ Doing</button>`:''}${c!=='done'?`<button class="btn" data-mv="${t.id}|done">✓ Done</button>`:''}<button class="btn" data-dt="${t.id}">Time</button><button class="btn d" data-x="${t.id}">✕</button></div></div>`}
@@ -2634,7 +2625,7 @@ VC.unshift(
 })();
 
 /* ===== build 52: no MRCOG text in the UI, stored-settings scrub, version self-heal ===== */
-const BUILD='88';
+const BUILD='89';
 (function(){
  const clean=x=>String(x||'').replace(/\s*(?:-|–|,|·)?\s*\(?\bMRCOG\b\)?/gi,'').replace(/\s{2,}/g,' ').trim();
  /* 1. old saved settings on his phone still carry the old subtitle */
