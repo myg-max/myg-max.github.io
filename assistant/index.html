@@ -621,8 +621,8 @@ body.showlog #log{display:flex!important;width:100%;max-height:44vh;min-height:1
  <div class="card" id="sndchk"><b>Sound check · تجربة الصوت</b><div class="note" id="sndst">…</div><div class="row" style="margin-top:6px"><button class="btn" id="sndt" type="button" style="flex:1">اسمع صوت تجريبي · Play test tone</button></div><div class="note" id="updline" hidden style="cursor:pointer;font-weight:600"></div></div>
  <label>Gemini API key (saved on this phone only)</label>
  <input id="key" type="password" placeholder="Paste key from Google AI Studio" autocomplete="off">
- <button class="btn p" id="keysv" style="width:100%;margin-top:6px">Save key</button><div id="keym" class="note"></div>
- <p class="note">Free key: aistudio.google.com/apikey. It never leaves this phone except to talk to Google.</p>
+ <button class="btn p" id="keysv" style="width:100%;margin-top:6px">Save key</button><div id="keym" class="note"></div><p class="note">Text goes directly to Google first. If that fails and your Cloudflare relay works, this session uses it first for text. Your key and text pass through the relay to Google.</p>
+ <p class="note">Free key: aistudio.google.com/apikey. It is not stored by the relay.</p>
  <h2>Profiles</h2>
  <p class="note">Each profile has its own memory, key, vault and settings on this phone.</p>
  <select id="pcur"></select><div class="row" style="margin-top:6px"><button class="btn p" id="psw" style="flex:1">Switch</button><button class="btn d" id="pdel" style="flex:1">Delete profile</button></div>
@@ -662,7 +662,7 @@ body.showlog #log{display:flex!important;width:100%;max-height:44vh;min-height:1
  <select id="voice"><option>Kore</option><option>Aoede</option><option>Zephyr</option><option>Leda</option><option>Puck</option><option>Charon</option><option>Fenrir</option><option>Orus</option></select>
  <label>Live model</label>
  <select id="model"><option value="gemini-4-live">gemini-4-live</option><option value="gemini-3.8-live">gemini-3.8-live</option><option value="gemini-3.1-flash-live-preview">gemini-3.1-flash-live-preview</option></select>
- <label>Text model (for memory summaries)</label><input id="tmodel">
+ <label>Text model</label><input id="tmodel">
  <label>Extra instructions for the assistant</label><textarea id="extra" rows="4" placeholder="Anything you want it to always follow"></textarea>
  <button class="btn p" id="save" style="margin-top:12px;width:100%">Save settings</button>
  <div id="saved" class="note" style="margin-top:6px"></div>
@@ -1225,37 +1225,59 @@ async function needVault(name){if(!VK){document.querySelector('[data-p=vault]').
 vrender();
 
 /* ---------- Gemini text helper with retry ---------- */
-/* Talk transport: simple CORS request directly to Google, with one bounded fallback. */
+/* Direct Google text first. One relay attempt only on network failure or timeout. */
+const GEMINI_RELAY_90="https://myg-relay.mostafa-elgendy-obgyn.workers.dev/gemini/";
+const RELAY_MODELS_90=new Set(["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]);
+let relayWorked90=false, relayKey90;
 async function geminiText88(model,key,body,opts={}){
- const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(key);
- const outer=opts.signal, cap=Math.max(1,Math.min(20000,opts.timeout||20000)), began=Date.now();
+ const direct='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(key);
+ const relay=GEMINI_RELAY_90+encodeURIComponent(model);
+ if(relayKey90!==key){relayKey90=key;relayWorked90=false;}
+ const outer=opts.signal, started=Date.now(), budget=Math.min(30000,Math.max(1,opts.timeout||30000));
  const cancelled=()=>new DOMException('Aborted','AbortError');
  const stalled=()=>Object.assign(new Error('Text request timed out'),{textTimeout:true});
- if(outer?.aborted)throw cancelled();
- const ctl=new AbortController();let timer, expired=false;
- const abort=()=>ctl.abort();outer?.addEventListener('abort',abort,{once:true});
- let result;
- try{
-  result=await Promise.race([(async()=>{
-   const r=await fetch(url,{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:ctl.signal,headers:{'Content-Type':'text/plain;charset=UTF-8'},body});
-   const j=await r.json();return new Response(JSON.stringify(j),{status:r.status,headers:{'Content-Type':'application/json'}});
-  })(),new Promise((_,reject)=>{timer=setTimeout(()=>{expired=true;reject(stalled());ctl.abort()},Math.ceil(cap/2))})]);
- }catch(e){if(outer?.aborted)throw cancelled();if(!expired)throw new Error('Text request could not connect');}
- finally{clearTimeout(timer);outer?.removeEventListener('abort',abort)}
- if(result)return result;
- const left=cap-(Date.now()-began);if(left<100)throw stalled();
- if(opts.onStall)opts.onStall();
- return new Promise((resolve,reject)=>{
-  const x=new XMLHttpRequest();let stop;
-  const finish=(fn,v)=>{clearTimeout(stop);outer?.removeEventListener('abort',cancel);fn(v)};
-  const cancel=()=>{finish(reject,cancelled());x.abort()};
-  if(outer?.aborted){cancel();return}
-  outer?.addEventListener('abort',cancel,{once:true});
-  x.onload=()=>{try{if(x.responseURL&&new URL(x.responseURL).origin!=='https://generativelanguage.googleapis.com')throw Error();finish(resolve,new Response(JSON.stringify(JSON.parse(x.responseText)),{status:x.status,headers:{'Content-Type':'application/json'}}))}catch(e){finish(reject,new Error('Invalid text response'))}};
-  x.onerror=()=>finish(reject,stalled());x.onabort=()=>finish(reject,cancelled());
-  stop=setTimeout(()=>{finish(reject,stalled());x.abort()},left);
-  try{x.open('POST',url,true);x.withCredentials=false;x.setRequestHeader('Content-Type','text/plain;charset=UTF-8');x.send(body)}catch(e){finish(reject,stalled())}
- });
+ const failed=()=>Object.assign(new Error('Text request could not connect'),{textNetwork:true});
+ async function send(url,payload,ms){
+  if(outer?.aborted)throw cancelled();
+  const ctl=new AbortController();let timer,abort;
+  try{return await Promise.race([(async()=>{
+   let r;
+   try{r=await fetch(url,{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:ctl.signal,headers:{'Content-Type':'text/plain;charset=UTF-8'},body:payload})}catch(_){throw failed()}
+   let j;
+   try{j=await r.json()}catch(e){if(e instanceof SyntaxError)throw new Error('Invalid text response');throw failed()}
+   return new Response(JSON.stringify(j),{status:r.status,headers:{'Content-Type':'application/json'}});
+  })(),new Promise((_,reject)=>{abort=()=>{reject(cancelled());ctl.abort()};outer?.addEventListener('abort',abort,{once:true});if(outer?.aborted)abort();timer=setTimeout(()=>{reject(stalled());ctl.abort()},ms)})]);}
+  finally{clearTimeout(timer);if(abort)outer?.removeEventListener('abort',abort)}
+ }
+ function relayPayload(){
+  if(!RELAY_MODELS_90.has(model)||opts.relayState?.used)return null;
+  const parsed=JSON.parse(body);
+  if(!Array.isArray(parsed.contents)||!parsed.contents.every(c=>Array.isArray(c.parts)&&c.parts.every(p=>typeof p.text==='string'&&Object.keys(p).length===1)))return null;
+  const payload=JSON.stringify({key,payload:parsed});
+  return new TextEncoder().encode(payload).length<=1048576?payload:null;
+ }
+ const via=relayPayload();
+ const retryable=e=>!outer?.aborted&&(e.textNetwork||e.textTimeout);
+ async function throughRelay(ms){
+  if(opts.relayState)opts.relayState.used=true;
+  const r=await send(relay,via,ms);
+  if(r.ok&&relayKey90===key)relayWorked90=true;
+  return r;
+ }
+ if(relayWorked90&&via){
+  try{return await throughRelay(Math.min(15000,budget))}
+  catch(e){const left=budget-(Date.now()-started);if(!retryable(e)||left<100)throw e;
+   if(opts.onStall)opts.onStall();
+   const r=await send(direct,body,Math.min(15000,left));
+   if(r.ok&&relayKey90===key)relayWorked90=false;
+   return r;
+  }
+ }
+ try{return await send(direct,body,Math.min(15000,budget))}
+ catch(e){const left=budget-(Date.now()-started);if(!retryable(e)||!via||left<100)throw e;
+  if(opts.onStall)opts.onStall();
+  return await throughRelay(Math.min(15000,left));
+ }
 }
 async function gen(prompt,{maxTokens=8192,system='',json=false,signal,audio,tools,yt,onRetry,fallbackModel}={}){let model=S.tmodel;
  const pts=[{text:prompt}];if(yt)pts.unshift({fileData:{fileUri:yt}});if(audio)pts.unshift({inlineData:{mimeType:audio.mime,data:audio.data}});
@@ -1263,8 +1285,9 @@ async function gen(prompt,{maxTokens=8192,system='',json=false,signal,audio,tool
  if(system)body.systemInstruction={parts:[{text:system}]};
  if(json)body.generationConfig.responseMimeType='application/json';
  if(Array.isArray(tools)){const kept=tools.map(t=>{const {googleSearch,google_search,googleSearchRetrieval,google_search_retrieval,...rest}=t||{};return rest}).filter(t=>Object.keys(t).length);if(kept.length)body.tools=kept;}
+ const relayState={used:false};
  for(let a=0;a<5;a++){
-  const r=await geminiText88(model,S.key,JSON.stringify(body),{signal});
+  const r=await geminiText88(model,S.key,JSON.stringify(body),{signal,relayState});
   if(r.status===429||r.status===503){let eb=null;try{eb=await r.clone().json()}catch(e){}const txt=JSON.stringify(eb||{});
    if(r.status===429&&/PerDay|per day|RequestsPerDay/i.test(txt)){if(fallbackModel&&model===S.tmodel&&fallbackModel!==S.tmodel){model=fallbackModel;continue}const e=new Error('DAILY_QUOTA: the free daily quota for this key is finished');e.daily=true;throw e}
    const rd=/"retryDelay"\s*:\s*"(\d+(?:\.\d+)?)s"/.exec(txt);const hint=rd?Math.min(60000,Math.ceil(+rd[1]*1000)+1000):0;
@@ -2625,7 +2648,7 @@ VC.unshift(
 })();
 
 /* ===== build 52: no MRCOG text in the UI, stored-settings scrub, version self-heal ===== */
-const BUILD='89';
+const BUILD='90';
 (function(){
  const clean=x=>String(x||'').replace(/\s*(?:-|–|,|·)?\s*\(?\bMRCOG\b\)?/gi,'').replace(/\s{2,}/g,' ').trim();
  /* 1. old saved settings on his phone still carry the old subtitle */
@@ -3805,7 +3828,7 @@ async function drainText86(){
 }
 async function requestText86(t,key,ui){
  const models=[...new Set([S.tmodel||'gemini-3.8-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite'])];
- const start=Date.now(), budget=20000;let last='network';
+ const start=Date.now(), budget=30000, relayState={used:false};let last='network';
  const system=sysPrompt()+NO_SEARCH_87+'\n\nTEXT-ONLY MODE: Answer in writing only, in Egyptian Arabic unless he writes English. Keep it short and warm. Do not imply you can hear him, speak, or use live tools.';
  const body=JSON.stringify({contents:[{role:'user',parts:[{text:t}]}],systemInstruction:{parts:[{text:system}]},generationConfig:{maxOutputTokens:1500,temperature:0.8}});
  for(let i=0;i<models.length;i++){
@@ -3813,7 +3836,7 @@ async function requestText86(t,key,ui){
   if(i)ui.textContent='بجرّب موديل كتابة بديل…';
   const slow=setTimeout(()=>{ui.textContent='الرد الكتابي بيتأخر، لسه بحاول…';},3800);
   try{
-   const r=await geminiText88(models[i],key,body,{timeout:remaining,onStall:()=>{ui.textContent='الرد اتأخر، بحاول مرة كمان…'}});
+   const r=await geminiText88(models[i],key,body,{timeout:remaining,relayState,onStall:()=>{ui.textContent='الرد اتأخر، بحاول مرة كمان…';clearTimeout(slow)}});
    const j=await r.json().catch(()=>({}));
    if(r.ok){const text=j.candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||'').join('').trim();return text?{text}:{error:'empty'};}
    const msg=String(j.error?.message||'');
