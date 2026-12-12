@@ -2648,7 +2648,7 @@ VC.unshift(
 })();
 
 /* ===== build 52: no MRCOG text in the UI, stored-settings scrub, version self-heal ===== */
-const BUILD='91';
+const BUILD='92';
 (function(){
  const clean=x=>String(x||'').replace(/\s*(?:-|–|,|·)?\s*\(?\bMRCOG\b\)?/gi,'').replace(/\s{2,}/g,' ').trim();
  /* 1. old saved settings on his phone still carry the old subtitle */
@@ -3882,10 +3882,32 @@ body.myg-keyboard91 #txt{min-width:0;font-size:max(16px,1em)}
  const observer=new MutationObserver(records=>{const changed=records.some(r=>r.type==='characterData'||r.addedNodes.length);if(!changed||!talk.classList.contains('on'))return;
  if(body.classList.contains('myg-keyboard91')){requestAnimationFrame(bottom);return;}
  const reply=records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&n.matches('.b.m,.b.s')));
- if(reply&&body.dataset.mygTyped91==='1'){body.classList.add('showlog');requestAnimationFrame(()=>{bottom();log.scrollIntoView({block:'nearest'});});}
+ if(reply){if(body.dataset.mygTyped91==='1')body.classList.add('showlog');requestAnimationFrame(bottom);}
  }); observer.observe(log,{childList:true,subtree:true,characterData:true});
  function typed(){if(input.value.trim()){body.dataset.mygTyped91='1';body.classList.add('showlog');schedule();}}
  document.getElementById('send')?.addEventListener('click',typed,true);
  input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)typed()},true);
 })();
-</script></body></html>
+</script><style>
+html,body{overflow:hidden!important;overscroll-behavior:none}
+body{position:fixed;inset:0 0 auto;height:100dvh!important;min-height:0!important}
+body.myg-keyboard91{height:var(--myg-vh91,100dvh)!important}
+body > main{min-height:0;overscroll-behavior:contain}
+body:has(#talk.on) > main{overflow:hidden!important;display:flex;padding-bottom:2px}
+body #talk.on{height:100%!important;min-height:0!important;width:100%;overflow:hidden;flex:1 1 0}
+body #talk.on #ctl{min-height:0!important;flex:1 1 0!important;overflow:hidden;gap:4px!important;padding-bottom:0!important}
+body #talk.on #ctl > :not(#log){flex-shrink:0}
+body:not(.fx) #talk.on #ctl #log{display:flex!important}
+body #talk.on #ctl #log{flex:1 1 0!important;min-height:0!important;max-height:none!important;order:5!important;overscroll-behavior:contain}
+body #talk.on #ctl #log > *{flex-shrink:0}
+body #talk.on #ctl #txrow{order:6!important;margin:0;max-width:100%}
+body #talk.on #txt{min-width:0}
+body:not(.myg-keyboard91):not(.drive) #talk.on #ctl #avatar{width:clamp(45px,14vh,122px)!important;height:clamp(45px,14vh,122px)!important}
+body:not(.myg-keyboard91):not(.drive) #talk.on #ctrl #orb{width:clamp(46px,9vh,72px)!important;height:clamp(46px,9vh,72px)!important}
+body #talk.on #search87-notice{margin:0!important;padding:2px 8px!important;font-size:.7rem!important}
+body #talk.on #ctl #volrow{order:4!important}
+body.myg-keyboard91 #talk.on #ctl #log{order:0!important}
+body.myg-keyboard91 #talk.on #ctl #txrow{order:1!important}
+@media(max-height:700px){body:not(.myg-keyboard91):not(.drive) #talk.on #ctl #avatar{width:48px!important;height:48px!important}body #talk.on #bigc{display:none!important}body #talk.on #ctl details.modes .mwrap{padding-block:2px}body #talk.on #ctl details.modes .mwrap .btn{height:42px!important}body #talk.on > #dash{margin-block:2px}body:not(.myg-keyboard91):not(.drive) #talk.on #ctl #avatar{display:none!important}}
+@media(max-height:610px){body #talk.on > #dash,body #talk.on #ctl #volrow{display:none!important}body:not(.myg-keyboard91):not(.drive) #talk.on #ctl #avatar{display:none!important}}
+</style></body></html>
