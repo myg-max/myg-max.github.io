@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8">
+<meta name="referrer" content="no-referrer"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
 <title>MYG AI</title>
@@ -1234,6 +1234,38 @@ async function needVault(name){if(!VK){document.querySelector('[data-p=vault]').
 vrender();
 
 /* ---------- Gemini text helper with retry ---------- */
+/* Talk transport: simple CORS request directly to Google, with one bounded fallback. */
+async function geminiText88(model,key,body,opts={}){
+ const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(key);
+ const outer=opts.signal, cap=Math.max(1,Math.min(20000,opts.timeout||20000)), began=Date.now();
+ const cancelled=()=>new DOMException('Aborted','AbortError');
+ const stalled=()=>Object.assign(new Error('Text request timed out'),{textTimeout:true});
+ if(outer?.aborted)throw cancelled();
+ const ctl=new AbortController();let timer, expired=false;
+ const abort=()=>ctl.abort();outer?.addEventListener('abort',abort,{once:true});
+ let result;
+ try{
+  result=await Promise.race([(async()=>{
+   const r=await fetch(url,{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:ctl.signal,headers:{'Content-Type':'text/plain;charset=UTF-8'},body});
+   const j=await r.json();return new Response(JSON.stringify(j),{status:r.status,headers:{'Content-Type':'application/json'}});
+  })(),new Promise((_,reject)=>{timer=setTimeout(()=>{expired=true;reject(stalled());ctl.abort()},Math.ceil(cap/2))})]);
+ }catch(e){if(outer?.aborted)throw cancelled();if(!expired)throw new Error('Text request could not connect');}
+ finally{clearTimeout(timer);outer?.removeEventListener('abort',abort)}
+ if(result)return result;
+ const left=cap-(Date.now()-began);if(left<100)throw stalled();
+ if(opts.onStall)opts.onStall();
+ return new Promise((resolve,reject)=>{
+  const x=new XMLHttpRequest();let stop;
+  const finish=(fn,v)=>{clearTimeout(stop);outer?.removeEventListener('abort',cancel);fn(v)};
+  const cancel=()=>{finish(reject,cancelled());x.abort()};
+  if(outer?.aborted){cancel();return}
+  outer?.addEventListener('abort',cancel,{once:true});
+  x.onload=()=>{try{if(x.responseURL&&new URL(x.responseURL).origin!=='https://generativelanguage.googleapis.com')throw Error();finish(resolve,new Response(JSON.stringify(JSON.parse(x.responseText)),{status:x.status,headers:{'Content-Type':'application/json'}}))}catch(e){finish(reject,new Error('Invalid text response'))}};
+  x.onerror=()=>finish(reject,stalled());x.onabort=()=>finish(reject,cancelled());
+  stop=setTimeout(()=>{finish(reject,stalled());x.abort()},left);
+  try{x.open('POST',url,true);x.withCredentials=false;x.setRequestHeader('Content-Type','text/plain;charset=UTF-8');x.send(body)}catch(e){finish(reject,stalled())}
+ });
+}
 async function gen(prompt,{maxTokens=8192,system='',json=false,signal,audio,tools,yt,onRetry,fallbackModel}={}){let model=S.tmodel;
  const pts=[{text:prompt}];if(yt)pts.unshift({fileData:{fileUri:yt}});if(audio)pts.unshift({inlineData:{mimeType:audio.mime,data:audio.data}});
  const body={contents:[{role:'user',parts:pts}],generationConfig:{maxOutputTokens:maxTokens,temperature:0.8}};
@@ -1241,7 +1273,7 @@ async function gen(prompt,{maxTokens=8192,system='',json=false,signal,audio,tool
  if(json)body.generationConfig.responseMimeType='application/json';
  if(Array.isArray(tools)){const kept=tools.map(t=>{const {googleSearch,google_search,googleSearchRetrieval,google_search_retrieval,...rest}=t||{};return rest}).filter(t=>Object.keys(t).length);if(kept.length)body.tools=kept;}
  for(let a=0;a<5;a++){
-  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',signal,headers:{'Content-Type':'application/json','x-goog-api-key':S.key},body:JSON.stringify(body)});
+  const r=await geminiText88(model,S.key,JSON.stringify(body),{signal});
   if(r.status===429||r.status===503){let eb=null;try{eb=await r.clone().json()}catch(e){}const txt=JSON.stringify(eb||{});
    if(r.status===429&&/PerDay|per day|RequestsPerDay/i.test(txt)){if(fallbackModel&&model===S.tmodel&&fallbackModel!==S.tmodel){model=fallbackModel;continue}const e=new Error('DAILY_QUOTA: the free daily quota for this key is finished');e.daily=true;throw e}
    const rd=/"retryDelay"\s*:\s*"(\d+(?:\.\d+)?)s"/.exec(txt);const hint=rd?Math.min(60000,Math.ceil(+rd[1]*1000)+1000):0;
@@ -2602,7 +2634,7 @@ VC.unshift(
 })();
 
 /* ===== build 52: no MRCOG text in the UI, stored-settings scrub, version self-heal ===== */
-const BUILD='87';
+const BUILD='88';
 (function(){
  const clean=x=>String(x||'').replace(/\s*(?:-|–|,|·)?\s*\(?\bMRCOG\b\)?/gi,'').replace(/\s{2,}/g,' ').trim();
  /* 1. old saved settings on his phone still carry the old subtitle */
@@ -3777,21 +3809,20 @@ async function drainText86(){
   try{reply=await requestText86(t,S.key,ui)}catch(_){reply={error:'network'}}
   ui.remove();
   if(reply.text){bub('m',reply.text);commit('assistant',reply.text);}
-  else{const msgs={quota:'جوجل رجّع حدّ الاستخدام للكتابة على الموديلات المتاحة. جرّب تاني بعد شوية أو راجع الحصة في Google AI Studio.',busy:'خدمة الكتابة عند جوجل مشغولة مؤقتًا. جرّب الرسالة تاني بعد شوية.',auth:'جوجل رفض مفتاح Gemini للكتابة. راجع المفتاح وصلاحياته في الإعدادات من غير ما تبعته في الشات.',model:'موديلات الكتابة المتاحة مش شغالة مع المفتاح ده دلوقتي. راجع إعدادات Gemini أو جرّب بعد شوية.',network:'مفيش رد من خدمة الكتابة. اتأكد من النت وجرب تاني.',empty:'جوجل رجّع رد فاضي. جرّب تعيد صياغة الرسالة.',other:'جوجل رفض طلب الكتابة. جرّب رسالة أقصر أو راجع إعدادات Gemini.'};say(msgs[reply.error]||msgs.other)}
+  else{const msgs={quota:'جوجل رجّع حدّ الاستخدام للكتابة على الموديلات المتاحة. جرّب تاني بعد شوية أو راجع الحصة في Google AI Studio.',busy:'خدمة الكتابة عند جوجل مشغولة مؤقتًا. جرّب الرسالة تاني بعد شوية.',auth:'جوجل رفض مفتاح Gemini للكتابة. راجع المفتاح وصلاحياته في الإعدادات من غير ما تبعته في الشات.',model:'موديلات الكتابة المتاحة مش شغالة مع المفتاح ده دلوقتي. راجع إعدادات Gemini أو جرّب بعد شوية.',timeout:'الطلب اتأخر. جرّب تاني أو بدّل الشبكة أو المتصفح.',network:'مفيش رد من خدمة الكتابة. اتأكد من النت وجرب تاني.',empty:'جوجل رجّع رد فاضي. جرّب تعيد صياغة الرسالة.',other:'جوجل رفض طلب الكتابة. جرّب رسالة أقصر أو راجع إعدادات Gemini.'};say(msgs[reply.error]||msgs.other)}
  }}finally{textActive86=false;}
 }
 async function requestText86(t,key,ui){
  const models=[...new Set([S.tmodel||'gemini-3.8-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite'])];
- const start=Date.now(), budget=21000;let last='network';
+ const start=Date.now(), budget=20000;let last='network';
  const system=sysPrompt()+NO_SEARCH_87+'\n\nTEXT-ONLY MODE: Answer in writing only, in Egyptian Arabic unless he writes English. Keep it short and warm. Do not imply you can hear him, speak, or use live tools.';
  const body=JSON.stringify({contents:[{role:'user',parts:[{text:t}]}],systemInstruction:{parts:[{text:system}]},generationConfig:{maxOutputTokens:1500,temperature:0.8}});
  for(let i=0;i<models.length;i++){
   const remaining=budget-(Date.now()-start);if(remaining<350)break;
   if(i)ui.textContent='بجرّب موديل كتابة بديل…';
   const slow=setTimeout(()=>{ui.textContent='الرد الكتابي بيتأخر، لسه بحاول…';},3800);
-  const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),Math.min(7000,remaining));
   try{
-   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(models[i])+':generateContent',{method:'POST',cache:'no-store',credentials:'omit',signal:ctl.signal,headers:{'Content-Type':'application/json','x-goog-api-key':key},body});
+   const r=await geminiText88(models[i],key,body,{timeout:remaining,onStall:()=>{ui.textContent='الرد اتأخر، بحاول مرة كمان…'}});
    const j=await r.json().catch(()=>({}));
    if(r.ok){const text=j.candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||'').join('').trim();return text?{text}:{error:'empty'};}
    const msg=String(j.error?.message||'');
@@ -3800,8 +3831,8 @@ async function requestText86(t,key,ui){
    if(r.status===503||r.status===502||r.status===504||r.status===500){if(last!=='quota')last='busy';continue}
    if(r.status===404||(r.status===400&&/model.+(?:not found|unsupported|not supported|not available)|not supported.+model/i.test(msg))){if(last!=='quota'&&last!=='busy')last='model';continue}
    return {error:'other'};
-  }catch(_){if(!['quota','busy','model'].includes(last))last='network';}
-  finally{clearTimeout(timer);clearTimeout(slow);}
+  }catch(e){if(e.textTimeout)return {error:'timeout'};if(!['quota','busy','model'].includes(last))last='network';}
+  finally{clearTimeout(slow);}
  }
  return {error:last};
 }
