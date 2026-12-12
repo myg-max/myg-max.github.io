@@ -2648,7 +2648,7 @@ VC.unshift(
 })();
 
 /* ===== build 52: no MRCOG text in the UI, stored-settings scrub, version self-heal ===== */
-const BUILD='90';
+const BUILD='91';
 (function(){
  const clean=x=>String(x||'').replace(/\s*(?:-|–|,|·)?\s*\(?\bMRCOG\b\)?/gi,'').replace(/\s{2,}/g,' ').trim();
  /* 1. old saved settings on his phone still carry the old subtitle */
@@ -3851,4 +3851,41 @@ async function requestText86(t,key,ui){
  return {error:last};
 }
 </script>
-</body></html>
+<style>
+body.myg-keyboard91{height:var(--myg-vh91,100dvh)!important;min-height:0!important;overflow:hidden!important;position:fixed;inset:var(--myg-top91,0px) 0 auto}
+body.myg-keyboard91 > :not(main){display:none!important}
+body.myg-keyboard91 main{display:flex!important;min-height:0!important;flex:1;overflow:hidden!important;padding:0 12px 4px}
+body.myg-keyboard91 #talk.on,body.myg-keyboard91 #talk.on #ctl{display:flex!important;flex:1 1 0!important;min-height:0!important;height:auto!important;width:100%;overflow:hidden!important;flex-direction:column;align-items:stretch}
+body.myg-keyboard91 #talk.on > :not(#ctl),body.myg-keyboard91 #ctl > :not(#log):not(#txrow){display:none!important}
+body.myg-keyboard91 #ctl #log{display:flex!important;flex:1 1 0!important;order:0!important;min-height:0!important;max-height:none!important;overflow:auto!important;width:100%;overscroll-behavior:contain}
+body.myg-keyboard91 #ctl #log > *{flex-shrink:0}
+body.myg-keyboard91 #ctl #txrow{display:flex!important;order:1!important;flex-shrink:0;width:100%;margin:0}
+body.myg-keyboard91 #txt{min-width:0;font-size:max(16px,1em)}
+</style><script>
+(function(){
+ const input=document.getElementById('txt'), log=document.getElementById('log'), talk=document.getElementById('talk'), main=talk?.parentElement, body=document.body, vv=window.visualViewport;
+ if(!input||!log||!main)return;
+ let maxHeight=vv?.height||innerHeight,width=innerWidth,raf=0;
+ function bottom(){log.scrollTop=log.scrollHeight}
+ function sync(){
+  raf=0;const h=vv?.height||innerHeight;if(innerWidth!==width){width=innerWidth;maxHeight=h;}
+  const focused=document.activeElement===input, active=talk.classList.contains('on');
+  if(!focused&&h>=maxHeight-90)maxHeight=h;else maxHeight=Math.max(h,maxHeight);
+  const keyboard=active&&focused&&(!vv||maxHeight-h>90)&&(!vv||vv.scale<1.15);
+  const was=body.classList.contains('myg-keyboard91');body.classList.toggle('myg-keyboard91',keyboard);
+  if(keyboard){body.style.setProperty('--myg-vh91',Math.floor(h)+'px');body.style.setProperty('--myg-top91',Math.floor(vv?.offsetTop||0)+'px');bottom();}
+  else if(was){body.style.removeProperty('--myg-vh91');body.style.removeProperty('--myg-top91');bottom();}
+ }
+ function schedule(){if(!raf)raf=requestAnimationFrame(sync)}
+ vv?.addEventListener('resize',schedule);vv?.addEventListener('scroll',schedule);window.addEventListener('resize',schedule);
+ input.addEventListener('focus',schedule);input.addEventListener('blur',schedule);
+ const observer=new MutationObserver(records=>{const changed=records.some(r=>r.type==='characterData'||r.addedNodes.length);if(!changed||!talk.classList.contains('on'))return;
+ if(body.classList.contains('myg-keyboard91')){requestAnimationFrame(bottom);return;}
+ const reply=records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&n.matches('.b.m,.b.s')));
+ if(reply&&body.dataset.mygTyped91==='1'){body.classList.add('showlog');requestAnimationFrame(()=>{bottom();log.scrollIntoView({block:'nearest'});});}
+ }); observer.observe(log,{childList:true,subtree:true,characterData:true});
+ function typed(){if(input.value.trim()){body.dataset.mygTyped91='1';body.classList.add('showlog');schedule();}}
+ document.getElementById('send')?.addEventListener('click',typed,true);
+ input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)typed()},true);
+})();
+</script></body></html>
