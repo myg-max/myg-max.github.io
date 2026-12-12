@@ -2648,7 +2648,7 @@ VC.unshift(
 })();
 
 /* ===== build 52: no MRCOG text in the UI, stored-settings scrub, version self-heal ===== */
-const BUILD='92';
+const BUILD='93';
 (function(){
  const clean=x=>String(x||'').replace(/\s*(?:-|–|,|·)?\s*\(?\bMRCOG\b\)?/gi,'').replace(/\s{2,}/g,' ').trim();
  /* 1. old saved settings on his phone still carry the old subtitle */
@@ -3829,7 +3829,7 @@ async function drainText86(){
 async function requestText86(t,key,ui){
  const models=[...new Set([S.tmodel||'gemini-3.8-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite'])];
  const start=Date.now(), budget=30000, relayState={used:false};let last='network';
- const system=sysPrompt()+NO_SEARCH_87+'\n\nTEXT-ONLY MODE: Answer in writing only, in Egyptian Arabic unless he writes English. Keep it short and warm. Do not imply you can hear him, speak, or use live tools.';
+ const system=sysPrompt()+NO_SEARCH_87+'\n\nTEXT-ONLY MODE: Answer in writing only, in Egyptian Arabic unless he writes English. Keep it short and warm. In this written chat you cannot hear him or use live tools, so do not imply that you did. The app DOES have live voice: it is available any time from the mic button. If voice comes up, say it is there from the mic button. If voice is temporarily resting because the free daily quota is finished, say it is resting now and will be back when the quota resets. Never say the app does not support voice, voice calls or speaking.';
  const body=JSON.stringify({contents:[{role:'user',parts:[{text:t}]}],systemInstruction:{parts:[{text:system}]},generationConfig:{maxOutputTokens:1500,temperature:0.8}});
  for(let i=0;i<models.length;i++){
   const remaining=budget-(Date.now()-start);if(remaining<350)break;
